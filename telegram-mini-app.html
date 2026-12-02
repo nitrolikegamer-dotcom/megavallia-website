@@ -219,6 +219,19 @@ button:disabled{opacity:.55}
       </button>
     </form>
   </div>
+  
+<div class="info-card" id="match-admin-panel" style="display:none">
+  <h3>Megavallia Admin — Age Verification</h3>
+  <p>Review private age-verification submissions.</p>
+
+  <button type="button" id="match-admin-refresh">
+    Refresh submissions
+  </button>
+
+  <div id="match-admin-status" class="status info"></div>
+  <div id="match-admin-submissions"></div>
+</div>
+  
 </section>
 
 <section class="view" id="view-clubs">
@@ -324,6 +337,116 @@ async function loadMatchVerificationStatus() {
   }
 }
 
+    
+async function loadMatchAdminSubmissions() {
+  const panel = $("match-admin-panel");
+  const area = $("match-admin-submissions");
+  const status = $("match-admin-status");
+
+  try {
+    const result = await matchRequest("/admin/verifications");
+
+    panel.style.display = "block";
+    area.replaceChildren();
+
+    const submissions = result.submissions || [];
+
+    if (!submissions.length) {
+      status.textContent = "No pending verification submissions.";
+      return;
+    }
+
+    status.textContent =
+      `${submissions.length} pending submission(s).`;
+
+    submissions.forEach(submission => {
+      const card = document.createElement("div");
+      card.className = "info-card";
+
+      const heading = document.createElement("h3");
+      heading.textContent = "Verification submission";
+
+      const date = document.createElement("p");
+      date.textContent =
+        `Submitted: ${new Date(submission.submitted_at).toLocaleString()}`;
+
+      const user = document.createElement("p");
+      user.textContent = `User ID: ${submission.user_id}`;
+
+      const image = document.createElement("img");
+      image.src = submission.document_url;
+      image.alt = "Private age verification document";
+      image.style.width = "100%";
+      image.style.maxHeight = "400px";
+      image.style.objectFit = "contain";
+      image.referrerPolicy = "no-referrer";
+
+      const note = document.createElement("textarea");
+      note.placeholder = "Optional review note";
+      note.maxLength = 500;
+
+      const actions = document.createElement("div");
+      actions.style.display = "grid";
+      actions.style.gridTemplateColumns = "1fr 1fr";
+      actions.style.gap = "10px";
+
+      const approve = document.createElement("button");
+      approve.textContent = "Approve";
+
+      const reject = document.createElement("button");
+      reject.textContent = "Reject";
+      reject.className = "secondary";
+
+      approve.onclick = () =>
+        reviewMatchSubmission(
+          submission.id,
+          "approved",
+          note.value
+        );
+
+      reject.onclick = () =>
+        reviewMatchSubmission(
+          submission.id,
+          "rejected",
+          note.value
+        );
+
+      actions.append(approve, reject);
+      card.append(heading, date, user, image, note, actions);
+      area.appendChild(card);
+    });
+
+  } catch (error) {
+    panel.style.display = "none";
+    status.textContent = error.message;
+  }
+}
+
+async function reviewMatchSubmission(id, decision, note) {
+  if (!confirm(`Are you sure you want to ${decision} this submission?`)) {
+    return;
+  }
+
+  try {
+    const result = await matchRequest(
+      `/admin/verifications/${encodeURIComponent(id)}/review`,
+      {
+        method: "POST",
+        body: JSON.stringify({ decision, note })
+      }
+    );
+
+    alert(result.message || "Review completed.");
+
+    await loadMatchAdminSubmissions();
+    await loadMatchVerificationStatus();
+    await loadMyMatchProfile();
+
+  } catch (error) {
+    alert(error.message);
+  }
+  }
+  
 async function submitMatchVerification() {
   const input = $("match-id-document");
   const button = $("match-submit-verification");
@@ -451,6 +574,10 @@ async function saveMatchProfile(event) {
 
     $("match-profile-editor").classList.add("hidden");
     await loadMyMatchProfile();
+    $("match-admin-refresh").addEventListener(
+  "click",
+  loadMatchAdminSubmissions
+);
   } catch (error) {
     matchStatus(error.message, "error");
   } finally {
@@ -641,6 +768,9 @@ function activateView(name){
 if (name === "match") {
   loadMyMatchProfile();
   loadMatchVerificationStatus();
+  if (name === "match") {
+  loadMatchAdminSubmissions();
+  }
 }
 }
 document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>activateView(b.dataset.view)));
