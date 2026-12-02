@@ -120,6 +120,30 @@ button:disabled{opacity:.55}
     Loading your Match profile…
   </div>
 
+<div class="info-card" id="match-verification-card">
+  <h3>18+ Age Verification</h3>
+  <p>
+    Submit a clear photo of your government-issued ID.
+    Your document is private and will only be accessible
+    to authorized Megavallia reviewers.
+  </p>
+
+  <label for="match-id-document">Choose ID photo</label>
+  <input
+    type="file"
+    id="match-id-document"
+    accept="image/jpeg,image/png,image/webp"
+  >
+
+  <button id="match-submit-verification" type="button">
+    Submit for verification
+  </button>
+
+  <p id="match-verification-status">
+    Your profile remains hidden until verification is approved.
+  </p>
+</div>
+  
   <div id="match-home">
 
     <div class="info-card">
