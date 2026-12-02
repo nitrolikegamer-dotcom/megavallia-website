@@ -296,6 +296,103 @@ async function loadMyMatchProfile() {
       return;
     }
 
+async function loadMatchVerificationStatus() {
+  const status = $("match-verification-status");
+
+  try {
+    const result = await matchRequest("/verification/status");
+    const verification = result.verification;
+
+    if (!verification) {
+      status.textContent =
+        "No ID submitted yet. Your profile remains hidden.";
+      return;
+    }
+
+    if (verification.status === "pending") {
+      status.textContent =
+        "Your ID has been submitted. Waiting for admin review.";
+    } else if (verification.status === "approved") {
+      status.textContent =
+        "Your age verification is approved!";
+    } else {
+      status.textContent =
+        "Your verification was rejected. You may submit new evidence.";
+    }
+  } catch (error) {
+    status.textContent = error.message;
+  }
+}
+
+async function submitMatchVerification() {
+  const input = $("match-id-document");
+  const button = $("match-submit-verification");
+  const status = $("match-verification-status");
+  const file = input.files?.[0];
+
+  if (!file) {
+    status.textContent = "Please select an ID photo first.";
+    return;
+  }
+
+  const allowedTypes = [
+    "image/jpeg",
+    "image/png",
+    "image/webp"
+  ];
+
+  if (!allowedTypes.includes(file.type)) {
+    status.textContent = "Choose a JPG, PNG or WEBP image.";
+    return;
+  }
+
+  if (file.size > 10 * 1024 * 1024) {
+    status.textContent = "The image must be 10 MB or smaller.";
+    return;
+  }
+
+  const formData = new FormData();
+  formData.append("document", file);
+
+  button.disabled = true;
+  button.textContent = "Uploading…";
+  status.textContent = "Submitting your private verification document…";
+
+  try {
+    const response = await fetch(
+      `${API_BASE_URL}/api/match/verification/submit`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${accessToken}`
+        },
+        body: formData
+      }
+    );
+
+    const result = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      throw new Error(
+        result.error || `Upload failed (${response.status}).`
+      );
+    }
+
+    input.value = "";
+    status.textContent =
+      "Your ID was submitted successfully. Waiting for admin review.";
+
+    await loadMatchVerificationStatus();
+    await loadMyMatchProfile();
+
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    button.disabled = false;
+    button.textContent = "Submit for verification";
+  }
+  }
+  
     $("match-name").value = profile.display_name || "";
     $("match-dob").value = profile.date_of_birth || "";
     $("match-gender").value = profile.gender || "";
@@ -541,7 +638,10 @@ function activateView(name){
  document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===name));
  if(name==="discover")loadFeed();
  if(name==="creators")renderCreators();
-  if(name==="match")loadMyMatchProfile();
+if (name === "match") {
+  loadMyMatchProfile();
+  loadMatchVerificationStatus();
+}
 }
 document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>activateView(b.dataset.view)));
 
@@ -659,6 +759,12 @@ $("create-form").addEventListener("submit",async event=>{
   $("post-content").value="";$("char-count").textContent="0/500";clearPreview();
   showCreateStatus("Your post was published successfully to Megavallia!","ok");
   await loadFeed();activateView("discover");
+   
+$("match-submit-verification").addEventListener(
+  "click",
+  submitMatchVerification
+);
+  
  }catch(error){showCreateStatus(error?.message||"Could not publish your post. Please try again.","error");}
  finally{button.disabled=false;button.textContent="Publish post";}
 });
