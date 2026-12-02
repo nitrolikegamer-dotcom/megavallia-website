@@ -218,15 +218,15 @@ function renderCreators(){
   card.append(name,count);grid.appendChild(card);
  });
 }
-function clearPreview(){
+function clearPreview(clearInput=true){
  if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null;}
  $("media-preview-wrap").classList.add("hidden");$("image-preview").classList.add("hidden");$("video-preview").classList.add("hidden");
  $("image-preview").removeAttribute("src");$("video-preview").pause();$("video-preview").removeAttribute("src");
- $("post-media").value="";
+ if(clearInput) $("post-media").value="";
 }
 $("post-content").addEventListener("input",()=>{$("char-count").textContent=`${$("post-content").value.length}/500`;});
 $("post-media").addEventListener("change",()=>{
- clearPreview();
+ clearPreview(false);
  const file=$("post-media").files?.[0];if(!file)return;
  const isImage=["image/jpeg","image/png","image/webp"].includes(file.type);
  const isVideo=["video/mp4","video/quicktime","video/webm","video/x-m4v"].includes(file.type);
