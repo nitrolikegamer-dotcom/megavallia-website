@@ -109,10 +109,92 @@ button:disabled{opacity:.55}
 <div id="creator-status" class="hint">Finding creators from public posts…</div><div class="creator-grid" id="creator-grid"></div>
 </section>
 
+
 <section class="view" id="view-match">
-<div class="section-head"><h2>Megavallia Match</h2><span>18+ only</span></div>
-<div class="info-card"><h3>Separate matching experience</h3><p>Match profiles remain separate from ordinary Megavallia social profiles. The matching service, age assurance and safety controls must be connected before discovery is enabled.</p></div>
-<div class="empty">Match is not connected to the Mini App backend yet. Your existing account link is ready; the next development step is the Match API and 18+ verification.</div>
+  <div class="section-head">
+    <h2>Megavallia Match</h2>
+    <span>18+ only</span>
+  </div>
+
+  <div id="match-status" class="status info">
+    Loading your Match profile…
+  </div>
+
+  <div id="match-home">
+
+    <div class="info-card">
+      <h3>Your Match profile</h3>
+      <p>Create a separate profile for Match. It will remain private until age verification is approved.</p>
+      <button id="edit-match-profile" class="primary">
+        Create my Match profile
+      </button>
+    </div>
+
+    <div class="section-head">
+      <h2>Explore people</h2>
+      <span>Verified profiles only</span>
+    </div>
+
+    <div style="display:flex;gap:8px;margin-bottom:12px">
+      <input id="match-country-filter" placeholder="Country (optional)">
+      <input id="match-city-filter" placeholder="City (optional)">
+    </div>
+
+    <button id="match-explore" class="secondary" style="width:100%">
+      Explore profiles
+    </button>
+
+    <div id="match-card-area" style="margin-top:15px"></div>
+
+    <button id="match-connections" class="secondary" style="width:100%;margin-top:15px">
+      My mutual matches
+    </button>
+
+    <div id="match-connections-area" style="margin-top:12px"></div>
+  </div>
+
+  <div id="match-profile-editor" class="panel hidden" style="margin-top:14px">
+    <h3>Create your Match profile</h3>
+    <p class="hint">Your Match profile is separate from your ordinary social profile.</p>
+
+    <form id="match-profile-form">
+      <label for="match-name">Display name</label>
+      <input id="match-name" maxlength="40" required placeholder="Your display name">
+
+      <label for="match-dob">Date of birth</label>
+      <input id="match-dob" type="date" required>
+
+      <label for="match-gender">Gender</label>
+      <input id="match-gender" maxlength="40" placeholder="Your gender">
+
+      <label for="match-interested">Interested in</label>
+      <input id="match-interested" maxlength="40" placeholder="Who you want to meet">
+
+      <label for="match-country">Country</label>
+      <input id="match-profile-country" maxlength="80" placeholder="Country">
+
+      <label for="match-profile-city">City</label>
+      <input id="match-profile-city" maxlength="80" placeholder="City">
+
+      <label for="match-bio">About you</label>
+      <textarea id="match-bio" maxlength="500" placeholder="Introduce yourself…"></textarea>
+
+      <label for="match-photos">Photo URLs (one HTTPS URL per line, maximum 6)</label>
+      <textarea id="match-photos" placeholder="https://example.com/photo1.jpg"></textarea>
+
+      <div class="notice">
+        You must be at least 18. Saving your profile does not verify your age or make your profile visible. Independent age verification and approval are required.
+      </div>
+
+      <button class="primary" id="match-save" type="submit">
+        Save Match profile
+      </button>
+
+      <button class="secondary" id="match-cancel" type="button" style="width:100%;margin-top:10px">
+        Cancel
+      </button>
+    </form>
+  </div>
 </section>
 
 <section class="view" id="view-clubs">
