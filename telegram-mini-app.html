@@ -223,6 +223,287 @@ const $=id=>document.getElementById(id);
 const loginPanel=$("login-panel"),appPanel=$("app-panel"),bottomNav=$("bottom-nav"),form=$("login-form"),connectBtn=$("connect-btn"),statusEl=$("status");
 let supabaseClient=null,accessToken=null,cachedPosts=[],previewUrl=null;
 
+let matchProfiles = [];
+let currentMatchIndex = 0;
+
+function matchHeaders() {
+  return {
+    Authorization: `Bearer ${accessToken}`,
+    Accept: "application/json",
+    "Content-Type": "application/json"
+  };
+}
+
+function matchStatus(message, type = "info") {
+  const el = $("match-status");
+  el.textContent = message;
+  el.className = `status ${type}`;
+}
+
+async function matchRequest(path, options = {}) {
+  if (!accessToken) {
+    throw new Error("Please sign in to Megavallia again.");
+  }
+
+  const response = await fetch(`${API_BASE_URL}/api/match${path}`, {
+    ...options,
+    headers: {
+      ...matchHeaders(),
+      ...(options.headers || {})
+    }
+  });
+
+  const result = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(result.error || `Request failed (${response.status}).`);
+  }
+
+  return result;
+}
+
+async function loadMyMatchProfile() {
+  try {
+    const result = await matchRequest("/profile/me");
+    const profile = result.profile;
+
+    if (!profile) {
+      matchStatus("You haven't created a Match profile yet.");
+      return;
+    }
+
+    $("match-name").value = profile.display_name || "";
+    $("match-dob").value = profile.date_of_birth || "";
+    $("match-gender").value = profile.gender || "";
+    $("match-interested").value = profile.interested_in || "";
+    $("match-profile-country").value = profile.country || "";
+    $("match-profile-city").value = profile.city || "";
+    $("match-bio").value = profile.bio || "";
+    $("match-photos").value = Array.isArray(profile.photos)
+      ? profile.photos.join("\n")
+      : "";
+
+    matchStatus(
+      profile.age_verification_status === "verified"
+        ? "Your age verification is approved."
+        : "Your profile is saved but hidden until independent age verification is approved.",
+      profile.age_verification_status === "verified" ? "ok" : "info"
+    );
+  } catch (error) {
+    matchStatus(error.message, "error");
+  }
+}
+
+async function saveMatchProfile(event) {
+  event.preventDefault();
+
+  const photos = $("match-photos").value
+    .split("\n")
+    .map(url => url.trim())
+    .filter(Boolean);
+
+  const payload = {
+    display_name: $("match-name").value.trim(),
+    date_of_birth: $("match-dob").value,
+    gender: $("match-gender").value.trim() || null,
+    interested_in: $("match-interested").value.trim() || null,
+    country: $("match-profile-country").value.trim() || null,
+    city: $("match-profile-city").value.trim() || null,
+    bio: $("match-bio").value.trim() || null,
+    photos
+  };
+
+  const button = $("match-save");
+  button.disabled = true;
+  button.textContent = "Saving…";
+
+  try {
+    const result = await matchRequest("/profile", {
+      method: "POST",
+      body: JSON.stringify(payload)
+    });
+
+    matchStatus(
+      result.message || "Match profile saved.",
+      "ok"
+    );
+
+    $("match-profile-editor").classList.add("hidden");
+    await loadMyMatchProfile();
+  } catch (error) {
+    matchStatus(error.message, "error");
+  } finally {
+    button.disabled = false;
+    button.textContent = "Save Match profile";
+  }
+}
+
+function renderMatchCard(profile) {
+  const area = $("match-card-area");
+  area.replaceChildren();
+
+  const card = document.createElement("article");
+  card.className = "post";
+  card.style.borderRadius = "22px";
+  card.style.overflow = "hidden";
+
+  const photos = Array.isArray(profile.photos) ? profile.photos : [];
+
+  if (photos.length) {
+    const img = document.createElement("img");
+    img.src = photos[0];
+    img.alt = "Match profile photo";
+    img.style.width = "100%";
+    img.style.height = "430px";
+    img.style.objectFit = "cover";
+    img.onerror = () => img.remove();
+    card.appendChild(img);
+  } else {
+    const placeholder = document.createElement("div");
+    placeholder.style.height = "260px";
+    placeholder.style.display = "grid";
+    placeholder.style.placeItems = "center";
+    placeholder.style.background = "#211334";
+    placeholder.style.fontSize = "65px";
+    placeholder.textContent = "♡";
+    card.appendChild(placeholder);
+  }
+
+  const body = document.createElement("div");
+  body.className = "post-body";
+
+  const name = document.createElement("h2");
+  name.textContent = profile.display_name || "Megavallia member";
+
+  const location = document.createElement("p");
+  location.className = "post-meta";
+  location.textContent = [profile.city, profile.country]
+    .filter(Boolean)
+    .join(", ");
+
+  const bio = document.createElement("p");
+  bio.className = "post-title";
+  bio.textContent = profile.bio || "No introduction yet.";
+
+  body.append(name, location, bio);
+  card.appendChild(body);
+
+  const actions = document.createElement("div");
+  actions.style.display = "grid";
+  actions.style.gridTemplateColumns = "1fr 1fr";
+  actions.style.gap = "10px";
+  actions.style.padding = "12px";
+
+  const pass = document.createElement("button");
+  pass.className = "secondary";
+  pass.textContent = "✕ Pass";
+
+  pass.onclick = () => interactWithProfile("pass", profile.user_id);
+
+  const like = document.createElement("button");
+  like.textContent = "♥ Like";
+  like.onclick = () => interactWithProfile("like", profile.user_id);
+
+  actions.append(pass, like);
+  card.appendChild(actions);
+  area.appendChild(card);
+}
+
+async function loadMatchDiscovery() {
+  try {
+    matchStatus("Looking for verified profiles…");
+
+    const params = new URLSearchParams({ limit: "20" });
+    const country = $("match-country-filter").value.trim();
+    const city = $("match-city-filter").value.trim();
+
+    if (country) params.set("country", country);
+    if (city) params.set("city", city);
+
+    const result = await matchRequest(`/discover?${params}`);
+
+    matchProfiles = result.profiles || [];
+    currentMatchIndex = 0;
+
+    if (!matchProfiles.length) {
+      $("match-card-area").innerHTML =
+        '<div class="empty">No verified profiles are available yet. Please check again later.</div>';
+      matchStatus("Discovery is working. No eligible profiles found.");
+      return;
+    }
+
+    showNextMatch();
+    matchStatus(`${matchProfiles.length} verified profiles found.`, "ok");
+  } catch (error) {
+    matchStatus(error.message, "error");
+  }
+}
+
+function showNextMatch() {
+  if (currentMatchIndex >= matchProfiles.length) {
+    $("match-card-area").innerHTML =
+      '<div class="empty">You have viewed all available profiles. Explore again later.</div>';
+    return;
+  }
+
+  renderMatchCard(matchProfiles[currentMatchIndex]);
+}
+
+async function interactWithProfile(action, userId) {
+  try {
+    const result = await matchRequest(`/${action}/${encodeURIComponent(userId)}`, {
+      method: "POST",
+      body: JSON.stringify({})
+    });
+
+    currentMatchIndex++;
+
+    if (action === "like" && result.matched) {
+      matchStatus("It's a mutual match! You can now message each other.", "ok");
+    } else {
+      matchStatus(action === "like" ? "Like sent!" : "Profile passed.", "info");
+    }
+
+    showNextMatch();
+  } catch (error) {
+    matchStatus(error.message, "error");
+  }
+}
+
+async function loadMatchConnections() {
+  try {
+    const result = await matchRequest("/connections");
+    const area = $("match-connections-area");
+    area.replaceChildren();
+
+    const connections = result.connections || [];
+
+    if (!connections.length) {
+      area.innerHTML = '<div class="empty">No mutual matches yet.</div>';
+      return;
+    }
+
+    connections.forEach(connection => {
+      const profile = connection.profile;
+      const item = document.createElement("div");
+      item.className = "info-card";
+
+      const title = document.createElement("h3");
+      title.textContent = profile.display_name || "Megavallia member";
+
+      const place = document.createElement("p");
+      place.textContent = [profile.city, profile.country]
+        .filter(Boolean)
+        .join(", ");
+
+      item.append(title, place);
+      area.appendChild(item);
+    });
+  } catch (error) {
+    matchStatus(error.message, "error");
+  }
+  }
+  
 function showStatus(message,type="info"){statusEl.textContent=message;statusEl.className=`status ${type}`;}
 function showCreateStatus(message,type="info"){$("create-status").textContent=message;$("create-status").className=`status ${type}`;}
 function showApp(){
@@ -236,9 +517,25 @@ function activateView(name){
  document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===name));
  if(name==="discover")loadFeed();
  if(name==="creators")renderCreators();
+  if(name==="match")loadMyMatchProfile();
 }
 document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>activateView(b.dataset.view)));
 
+$("edit-match-profile").addEventListener("click", async () => {
+  $("match-profile-editor").classList.remove("hidden");
+  await loadMyMatchProfile();
+});
+
+$("match-cancel").addEventListener("click", () => {
+  $("match-profile-editor").classList.add("hidden");
+});
+
+$("match-profile-form").addEventListener("submit", saveMatchProfile);
+
+$("match-explore").addEventListener("click", loadMatchDiscovery);
+
+$("match-connections").addEventListener("click", loadMatchConnections);
+  
 function safeText(value,fallback=""){
  return typeof value==="string"&&value.trim()?value.trim():fallback;
 }
