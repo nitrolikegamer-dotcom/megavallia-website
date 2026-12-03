@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090512">
+<title>Megavallia on Telegram</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{color-scheme:dark;--bg:#090512;--panel:#171027;--panel2:#211334;--pink:#ff4fa3;--purple:#9b6cff;--muted:#b9abc9;--line:#342447;--green:#75e5a6}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#352052 0%,var(--bg) 58%);color:#fff;font-family:Arial,Helvetica,sans-serif;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom)}
+.wrap{width:100%;max-width:560px;margin:0 auto;padding:18px 0 28px}
+.brand{display:flex;align-items:center;gap:12px;margin:7px 3px 20px}
+.logo{width:46px;height:46px;flex:0 0 46px;border-radius:16px;display:grid;place-items:center;font-size:23px;font-weight:800;background:linear-gradient(135deg,var(--purple),var(--pink));box-shadow:0 12px 35px #ff4fa333}
+h1{font-size:21px;margin:0 0 3px}.sub{color:var(--muted);font-size:12px;margin:0}
+.panel{background:linear-gradient(160deg,#1c1230,#120c1d);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 18px 50px #0005}
+.panel h2{font-size:18px;margin:0 0 7px}.hint{font-size:13px;color:var(--muted);line-height:1.5;margin:0 0 16px}
+label{display:block;font-size:13px;color:#e7d9f5;margin:14px 0 7px}
+input,textarea{width:100%;border-radius:12px;border:1px solid #49345e;background:#0d0816;color:white;padding:12px 14px;font-size:16px;outline:none}
+input{height:48px}textarea{min-height:112px;resize:vertical;line-height:1.45}
+input:focus,textarea:focus{border-color:var(--pink)}
+button{border:0;border-radius:13px;min-height:45px;padding:0 16px;color:white;font-weight:700;font-size:14px;background:linear-gradient(100deg,var(--purple),var(--pink));cursor:pointer}
+button:disabled{opacity:.55}
+.primary{width:100%;margin-top:18px}.secondary{background:#2a1d3a;border:1px solid #49345e}
+.status{display:none;margin-top:14px;padding:12px;border-radius:12px;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+.status.error{display:block;background:#4a182b;color:#ffd4e4;border:1px solid #8a3156}.status.ok{display:block;background:#143526;color:#caffdf;border:1px solid #286a49}.status.info{display:block;background:#241a3a;color:#e4d8ff;border:1px solid #49346e}
+.secure{display:flex;gap:9px;color:var(--muted);font-size:12px;line-height:1.5;margin:16px 2px 0}
+.hidden{display:none!important}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 2px 16px}
+.userline{color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pill{font-size:11px;color:var(--green);border:1px solid #286a49;background:#143526;padding:6px 9px;border-radius:20px;white-space:nowrap}
+.tabs{display:none!important}
+.tab{min-height:42px;padding:0 3px;background:#1b1229;border:1px solid var(--line);border-radius:12px;font-size:11px}
+.tab.active{background:linear-gradient(100deg,#7548b9,#b83d83);border-color:transparent}
+.view{display:none}.view.active{display:block}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:3px 2px 13px}
+.section-head h2{font-size:18px;margin:0}.section-head span{font-size:11px;color:var(--muted)}
+.post{overflow:hidden;border:1px solid var(--line);border-radius:17px;background:#171027;margin-bottom:13px}
+.post-media{width:100%;max-height:360px;object-fit:cover;display:block;background:#0d0816}
+.post-body{padding:14px}.post-label{font-size:10px;letter-spacing:.8px;color:#d7a6ff;font-weight:700}
+.post-title{font-size:15px;line-height:1.45;margin:7px 0 8px;white-space:pre-wrap;overflow-wrap:anywhere}
+.post-meta{font-size:11px;color:var(--muted)}
+.empty{padding:22px 16px;text-align:center;background:#171027;border:1px dashed #49345e;border-radius:16px;color:var(--muted);font-size:13px;line-height:1.55}
+.creator-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.creator{padding:14px;background:#171027;border:1px solid var(--line);border-radius:15px;min-width:0}
+.avatar{width:46px;height:46px;border-radius:50%;object-fit:cover;background:#342447;margin-bottom:9px}
+.creator strong{display:block;font-size:13px;overflow-wrap:anywhere}.creator small{display:block;color:var(--muted);font-size:11px;margin-top:5px}
+.info-card{padding:17px;background:#171027;border:1px solid var(--line);border-radius:16px;margin-bottom:11px}
+.info-card h3{margin:0 0 7px;font-size:15px}.info-card p{margin:0;color:var(--muted);font-size:12px;line-height:1.5}
+.foot{text-align:center;color:#8f80a1;font-size:11px;margin-top:20px}
+.bottom{position:fixed;left:0;right:0;bottom:0;padding:9px 12px calc(9px + env(safe-area-inset-bottom));background:#0d0816ed;border-top:1px solid var(--line);backdrop-filter:blur(12px);z-index:5}
+.bottom-inner{max-width:560px;margin:auto;display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.bottom button{min-height:43px;background:transparent;color:var(--muted);font-size:10px;padding:3px}
+.bottom button.active{color:white;background:#29183c}
+.file-pick{display:block;padding:14px;border:1px dashed #795a98;border-radius:13px;background:#100a1b;color:#e7d9f5;text-align:center;font-size:13px}
+.file-pick input{display:none}
+.preview{width:100%;max-height:300px;object-fit:contain;border-radius:12px;margin-top:12px;background:#08050d}
+.counter{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin-top:6px}
+.notice{padding:11px;border-radius:12px;background:#241a3a;border:1px solid #49346e;color:#dfd2f6;font-size:12px;line-height:1.5;margin-top:12px}
+
+.match-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}
+.match-actions button{width:100%;padding:8px;min-height:46px}
+.match-subhead{margin-top:22px}
+.match-filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.match-filters input{min-width:0}
+.match-note{margin-top:12px!important;color:var(--muted);font-size:12px;line-height:1.5}
+.match-profile-card{overflow:hidden;border:1px solid var(--line);border-radius:18px;background:#171027;margin-bottom:14px}
+.match-profile-photo{width:100%;height:min(68vh,520px);object-fit:cover;display:block;background:#211334}
+.match-profile-body{padding:15px}
+.match-profile-body h3{font-size:21px;margin:0 0 6px}
+.match-profile-body p{font-size:13px;line-height:1.5;color:var(--muted);white-space:pre-wrap}
+.match-profile-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px}
+.match-profile-actions button{font-size:17px;min-height:52px}
+.match-connection{padding:13px;border:1px solid var(--line);border-radius:14px;background:#171027;margin-bottom:9px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.match-connection strong{display:block;font-size:14px}
+.match-connection small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+.match-connection button{flex:0 0 auto}
+.match-chat-messages{max-height:42vh;overflow:auto;display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.match-message{max-width:88%;padding:10px 12px;border-radius:13px;background:#2a1d3a;font-size:13px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.match-message.mine{align-self:flex-end;background:#603a8b}
+.match-message time{display:block;font-size:10px;color:#d8c8e8;margin-top:5px}
+#match-profile-editor{margin:14px 0}
+#match-profile-editor h3{margin:0 0 10px}
+#match-profile-editor button{width:100%;margin-top:10px}
+#match-verification-card input[type=file]{height:auto;padding:12px}
+#match-admin-submissions .info-card{margin-top:12px}
+#match-admin-submissions img{display:block;width:100%;max-height:420px;object-fit:contain;background:#08050d;border-radius:12px;margin:12px 0}
+#match-admin-submissions textarea{margin:10px 0}
+@media(max-width:390px){.tabs{gap:4px}.tab{font-size:10px}.match-actions{grid-template-columns:1fr}.match-filters{grid-template-columns:1fr}}
+
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="brand"><div class="logo">M</div><div><h1>Megavallia</h1><p class="sub">Your social world, now inside Telegram.</p></div></header>
+
+<section class="panel" id="login-panel">
+<h2>Connect your account</h2>
+<p class="hint">Sign in with the same Megavallia account you already use. This links your Telegram identity to that account.</p>
+<form id="login-form">
+<label for="email">Megavallia email</label><input id="email" type="email" autocomplete="username" placeholder="you@example.com" required>
+<label for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Your Megavallia password" required>
+<button class="primary" id="connect-btn" type="submit">Sign in and connect Telegram</button>
+</form>
+<div id="status" class="status" role="status" aria-live="polite"></div>
+<p class="secure"><span>🔒</span><span>Your password is sent to Supabase over HTTPS. Telegram identity is verified by Megavallia's server using Telegram's signed launch data.</span></p>
+</section>
+
+<section id="app-panel" class="hidden">
+<div class="topline"><div class="userline" id="welcome-user">Connected to Megavallia</div><span class="pill">● Telegram linked</span></div>
+<nav class="tabs" aria-label="Megavallia sections">
+<button class="tab active" data-view="discover">Discover</button><button class="tab" data-view="create">＋ Create</button><button class="tab" data-view="creators">Creators</button><button class="tab" data-view="match">Match 18+</button><button class="tab" data-view="clubs">Clubs</button>
+</nav>
+
+<section class="view active" id="view-discover">
+<div class="section-head"><h2>Discover</h2><span>Public community feed</span></div>
+<div id="feed-status" class="hint">Loading public posts…</div><div id="feed"></div>
+</section>
+
+<section class="view" id="view-create">
+<div class="section-head"><h2>Create a post</h2><span>Share with Megavallia</span></div>
+<div class="panel">
+<form id="create-form">
+<label for="post-content">What's happening?</label>
+<textarea id="post-content" maxlength="500" placeholder="Share a moment, thought or update…"></textarea>
+<div class="counter"><span>Up to 500 characters</span><span id="char-count">0/500</span></div>
+<label class="file-pick" for="post-media">＋ Add a photo or video (optional)<input id="post-media" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm,video/x-m4v"></label>
+<div id="media-preview-wrap" class="hidden"><img id="image-preview" class="preview hidden" alt="Selected image preview"><video id="video-preview" class="preview hidden" controls playsinline></video><button type="button" id="remove-media" class="secondary" style="width:100%;margin-top:9px">Remove attachment</button></div>
+<div class="notice">Posts remain on Megavallia for 24 hours. Images: maximum 10 MB. Videos: maximum 50 MB and 60 seconds. Your current server automatically copies new posts to the Megavallia Telegram channel.</div>
+<button class="primary" id="publish-btn" type="submit">Publish post</button>
+<div id="create-status" class="status" role="status" aria-live="polite"></div>
+</form>
+</div>
+</section>
+
+<section class="view" id="view-creators">
+<div class="section-head"><h2>Creators</h2><span>People behind the posts</span></div>
+<div id="creator-status" class="hint">Finding creators from public posts…</div><div class="creator-grid" id="creator-grid"></div>
+</section>
+
+<section class="view" id="view-match">
+<div class="section-head"><h2>Megavallia Match</h2><span>18+ only · separate profile</span></div>
+<div id="match-status" class="status info" role="status" aria-live="polite">Your Match profile is separate from your ordinary Megavallia social profile.</div>
+
+<div class="info-card">
+ <h3>Age verification and privacy</h3>
+ <p>Match is restricted to adults. Your profile stays hidden from discovery until an authorized Megavallia reviewer approves your age verification. A date of birth alone is not verification. ID images are stored privately and are intended to be deleted after review.</p>
+</div>
+
+<div class="match-actions">
+ <button type="button" id="edit-match-profile">Create / edit my Match profile</button>
+ <button type="button" class="secondary" id="match-explore">Explore verified profiles</button>
+ <button type="button" class="secondary" id="match-connections">My matches</button>
+</div>
+
+<div class="info-card" id="match-verification-card">
+ <h3>18+ age verification</h3>
+ <p>Choose a clear image of your government-issued ID. Submit only through this private upload. Do not send your ID to a Telegram group or to another member. You may cover ID numbers and other details that are not needed to check your name, photo and date of birth.</p>
+ <label for="match-id-document">ID image (JPG, PNG or WEBP; maximum 10 MB)</label>
+ <input type="file" id="match-id-document" accept="image/jpeg,image/png,image/webp">
+ <button type="button" id="match-submit-verification">Submit for verification</button>
+ <p id="match-verification-status" class="match-note">Your profile remains hidden until verification is approved.</p>
+</div>
+
+<div id="match-profile-editor" class="panel hidden">
+ <h3>Create your separate Match profile</h3>
+ <form id="match-profile-form">
+  <label for="match-name">Display name</label>
+  <input id="match-name" maxlength="40" minlength="2" required placeholder="How you want to appear">
+  <label for="match-dob">Date of birth</label>
+  <input id="match-dob" type="date" required>
+  <label for="match-gender">Gender (optional)</label>
+  <input id="match-gender" maxlength="40" placeholder="Your gender">
+  <label for="match-interested">Interested in (optional)</label>
+  <input id="match-interested" maxlength="80" placeholder="Who you would like to meet">
+  <label for="match-profile-country">Country</label>
+  <input id="match-profile-country" maxlength="80" placeholder="Country">
+  <label for="match-profile-city">City</label>
+  <input id="match-profile-city" maxlength="80" placeholder="City">
+  <label for="match-bio">About you</label>
+  <textarea id="match-bio" maxlength="500" placeholder="A short introduction (up to 500 characters)"></textarea>
+  <label for="match-photos">Profile photo HTTPS URLs (one per line, up to 6)</label>
+  <textarea id="match-photos" placeholder="https://example.com/photo.jpg"></textarea>
+  <div class="notice">This form saves profile details only. Photos must already be hosted at HTTPS URLs; ID verification is a separate private upload.</div>
+  <button type="submit" id="match-save">Save Match profile</button>
+  <button type="button" class="secondary" id="match-cancel">Cancel</button>
+ </form>
+</div>
+
+<div class="section-head match-subhead"><h2>Explore</h2><span>Approved adult profiles only</span></div>
+<div class="match-filters">
+ <input id="match-country-filter" placeholder="Filter by country">
+ <input id="match-city-filter" placeholder="Filter by city">
+</div>
+<div id="match-card-area"><div class="empty">Create your profile and complete age verification to become eligible for Match discovery.</div></div>
+
+<div class="section-head match-subhead"><h2>My matches</h2><span>Mutual likes</span></div>
+<div id="match-connections-area"><div class="empty">Your mutual matches will appear here.</div></div>
+
+<div id="match-chat-panel" class="panel hidden">
+ <div class="section-head"><h2 id="match-chat-title">Match messages</h2><button type="button" class="secondary" id="match-chat-close">Close</button></div>
+ <div id="match-chat-messages" class="match-chat-messages"></div>
+ <form id="match-chat-form">
+  <label for="match-chat-input">Message</label>
+  <textarea id="match-chat-input" maxlength="5000" required placeholder="Write a message…"></textarea>
+  <button type="submit" id="match-chat-send">Send message</button>
+ </form>
+</div>
+
+<div class="info-card" id="match-admin-panel" style="display:none">
+ <h3>Megavallia Admin — age verification</h3>
+ <p>Private submissions are visible only to the configured Match administrator.</p>
+ <button type="button" id="match-admin-refresh" class="secondary">Refresh submissions</button>
+ <div id="match-admin-status" class="status info"></div>
+ <div id="match-admin-submissions"></div>
+</div>
+</section>
+
+<section class="view" id="view-clubs">
+<div class="section-head"><h2>Private Clubs</h2><span>Communities</span></div>
+<div class="info-card"><h3>Create and join communities</h3><p>Private Clubs will support club owners, member access, posts, moderation and subscriptions.</p></div>
+<div class="empty">Private Clubs are not connected to the Mini App backend yet. We'll connect them through server routes rather than exposing database credentials in this page.</div>
+</section>
+
+<section class="view" id="view-placeholder">
+ <div class="section-head"><h2 id="placeholder-title">Megavallia</h2></div>
+ <div class="empty" id="placeholder-copy">This feature will open here.</div>
+</section>
+
+<div style="margin-top:15px"><button class="secondary" id="signout-btn" style="width:100%">Sign out of this Mini App</button></div>
+</section>
+<p class="foot">MEGAVALLIA · Connect once, use your existing account</p>
+</main>
+
+<div class="bottom hidden" id="bottom-nav"><div class="bottom-inner">
+<button class="active" data-view="discover">⌂<br>Discover</button><button data-view="create">＋<br>Create</button><button data-view="creators">♙<br>Creators</button><button data-view="match">♡<br>Match</button><button data-view="clubs">♧<br>Clubs</button>
+</div></div>
+
+<script>
+(() => {
+"use strict";
+const API_BASE_URL="https://megavallia.onrender.com";
+const SUPABASE_URL="https://jyakhjzzqzfaeowjukav.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_ZNZC-JAidbHmQOWgTm_k_g_y1W-IwhJ";
+const tg=window.Telegram?.WebApp;
+// Safe launch diagnostics: never log Telegram's signed initData itself.
+console.log("Megavallia Telegram diagnostic:", {
+ telegramAvailable: !!tg,
+ initDataAvailable: !!tg?.initData,
+ initDataLength: tg?.initData?.length || 0,
+ platform: tg?.platform || "unknown",
+ version: tg?.version || "unknown"
+});
+if(tg){tg.ready();tg.expand();}
+const $=id=>document.getElementById(id);
+const loginPanel=$("login-panel"),appPanel=$("app-panel"),bottomNav=$("bottom-nav"),form=$("login-form"),connectBtn=$("connect-btn"),statusEl=$("status");
+let supabaseClient=null,accessToken=null,cachedPosts=[],previewUrl=null;
+
+function showStatus(message,type="info"){statusEl.textContent=message;statusEl.className=`status ${type}`;}
+function showCreateStatus(message,type="info"){$("create-status").textContent=message;$("create-status").className=`status ${type}`;}
+function getRequestedView(){
+ const requested=(new URLSearchParams(window.location.search).get("view")||"join").toLowerCase();
+ // Join Megavallia opens the Home/Discover screen.
+ if(requested==="join"||requested==="home") return "discover";
+ const allowedViews=["discover","create","creators","match","clubs","messages","invite","profile"];
+ return allowedViews.includes(requested)?requested:"discover";
+}
+function showApp(){
+ loginPanel.classList.add("hidden");appPanel.classList.remove("hidden");bottomNav.classList.add("hidden");
+ const u=tg?.initDataUnsafe?.user;
+ $("welcome-user").textContent=u?`Welcome${u.first_name?`, ${u.first_name}`:""} · Your account is connected`:"Your Megavallia account is connected";
+ activateView(getRequestedView());
+}
+function activateView(name){
+ document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===`view-${name}`));
+ document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===name));
+ const placeholder=$("view-placeholder");
+ if(placeholder){
+  const labels={messages:"Messages",invite:"Invite & Earn",profile:"My Profile"};
+  if(labels[name]){placeholder.classList.add("active");$("placeholder-title").textContent=labels[name];$("placeholder-copy").textContent=`${labels[name]} will open here as its own Megavallia Mini App screen. This section is not connected to the backend yet.`;}
+  else placeholder.classList.remove("active");
+ }
+ if(name==="discover")loadFeed();
+ if(name==="creators")renderCreators();
+ if(name==="match"){
+  loadMyMatchProfile();
+  loadMatchVerificationStatus();
+  loadMatchAdminSubmissions();
+ }
+}
+document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>activateView(b.dataset.view)));
+
+function safeText(value,fallback=""){
+ return typeof value==="string"&&value.trim()?value.trim():fallback;
+}
+function getProfile(post){return post?.profile||post?.profiles||{};}
+function getMedia(post){return safeText(post?.media_url||post?.image_url||post?.imageUrl||post?.thumbnail_url||post?.video_url);}
+function renderPost(post){
+ const card=document.createElement("article");card.className="post";
+ const mediaUrl=getMedia(post);
+ if(mediaUrl&&/^https?:\/\//i.test(mediaUrl)){
+  const isVideo=String(post.media_type||"").toLowerCase()==="video"||/\.(mp4|webm|mov|m4v)(?:$|\?)/i.test(mediaUrl);
+  const media=document.createElement(isVideo?"video":"img");media.className="post-media";media.src=mediaUrl;media.loading="lazy";
+  if(isVideo){media.controls=true;media.playsInline=true;media.preload="metadata";}else media.alt="Megavallia public post";
+  media.onerror=()=>media.remove();card.appendChild(media);
+ }
+ const body=document.createElement("div");body.className="post-body";
+ const label=document.createElement("div");label.className="post-label";label.textContent=String(post.media_type||"").toLowerCase()==="video"?"PUBLIC VIDEO":"PUBLIC POST";
+ const title=document.createElement("div");title.className="post-title";title.textContent=safeText(post.content||post.caption,"A moment on Megavallia");
+ const p=getProfile(post);const username=safeText(p.username||post.username);
+ const meta=document.createElement("div");meta.className="post-meta";meta.textContent=(username?`@${username}`:"Megavallia member")+` · ♥ ${Number(post.like_count||0)} · ${Number(post.views_count||0)} views`;
+ body.append(label,title,meta);card.appendChild(body);return card;
+}
+function isPublicActive(post){
+ if(!post||typeof post!=="object")return false;
+ if(post.expires_at){const expiry=new Date(post.expires_at).getTime();if(!Number.isFinite(expiry)||expiry<=Date.now())return false;}
+ const visibility=post.visibility??post.privacy??post.audience;
+ if(visibility!=null&&!["public","everyone","world"].includes(String(visibility).toLowerCase()))return false;
+ if(post.is_public===false||post.is_private===true)return false;
+ return true;
+}
+async function loadFeed(){
+ const feed=$("feed"),status=$("feed-status");status.textContent="Loading public posts…";
+ try{
+  const response=await fetch(`${API_BASE_URL}/api/posts`,{headers:{Accept:"application/json"}});
+  if(!response.ok)throw new Error(`Feed request failed (${response.status})`);
+  const result=await response.json();const posts=Array.isArray(result)?result:result.posts;
+  if(!Array.isArray(posts))throw new Error("The API did not return a posts list.");
+  cachedPosts=posts.filter(isPublicActive);feed.replaceChildren();
+  if(!cachedPosts.length){status.textContent="No active public posts are available right now.";return;}
+  cachedPosts.slice(0,30).forEach(p=>feed.appendChild(renderPost(p)));
+  status.textContent="Latest public posts from Megavallia";
+ }catch(error){status.textContent="The public feed could not be loaded. Please try again later.";feed.replaceChildren();}
+}
+function renderCreators(){
+ const grid=$("creator-grid"),status=$("creator-status");grid.replaceChildren();
+ const creators=new Map();
+ cachedPosts.forEach(post=>{
+  const p=getProfile(post),username=safeText(p.username||post.username);if(!username)return;
+  if(!creators.has(username))creators.set(username,{username,photo:safeText(p.avatar_url||p.profile_photo||p.photo_url||post.avatar_url),posts:0});
+  creators.get(username).posts++;
+ });
+ const list=[...creators.values()];
+ if(!list.length){status.textContent="Creator profiles will appear here as public posts include creator usernames.";return;}
+ status.textContent=`${list.length} creators found in the public feed`;
+ list.forEach(c=>{
+  const card=document.createElement("article");card.className="creator";
+  if(c.photo&&/^https?:\/\//i.test(c.photo)){const img=document.createElement("img");img.className="avatar";img.src=c.photo;img.alt="";img.onerror=()=>img.remove();card.appendChild(img);}
+  const name=document.createElement("strong");name.textContent="@"+c.username;
+  const count=document.createElement("small");count.textContent=`${c.posts} public post${c.posts===1?"":"s"}`;
+  card.append(name,count);grid.appendChild(card);
+ });
+}
+let matchProfiles = [];
+let currentMatchIndex = 0;
+let currentMatchConnectionId = null;
+let currentMatchOtherUserId = null;
+let currentMatchName = "";
+let myMatchProfile = null;
+
+function matchStatus(message, type = "info") {
+ const el = $("match-status");
+ el.textContent = message;
+ el.className = `status ${type}`;
+}
+function matchHeaders() {
+ return {
+  Authorization: `Bearer ${accessToken}`,
+  Accept: "application/json",
+  "Content-Type": "application/json"
+ };
+}
+async function matchRequest(path, options = {}) {
+ if (!accessToken) throw new Error("Please sign in to Megavallia again.");
+ const response = await fetch(`${API_BASE_URL}/api/match${path}`, {
+  ...options,
+  headers: { ...matchHeaders(), ...(options.headers || {}) }
+ });
+ const result = await response.json().catch(() => ({}));
+ if (!response.ok) throw new Error(result.error || `Request failed (${response.status}).`);
+ return result;
+}
+async function loadMyMatchProfile() {
+ try {
+  const result = await matchRequest("/profile/me");
+  myMatchProfile = result.profile || null;
+  if (!myMatchProfile) {
+   matchStatus("You haven't created a Match profile yet. Create one to get started.", "info");
+   return;
+  }
+  $("match-name").value = myMatchProfile.display_name || "";
+  $("match-dob").value = myMatchProfile.date_of_birth || "";
+  $("match-gender").value = myMatchProfile.gender || "";
+  $("match-interested").value = myMatchProfile.interested_in || "";
+  $("match-profile-country").value = myMatchProfile.country || "";
+  $("match-profile-city").value = myMatchProfile.city || "";
+  $("match-bio").value = myMatchProfile.bio || "";
+  $("match-photos").value = Array.isArray(myMatchProfile.photos) ? myMatchProfile.photos.join("\n") : "";
+  if (myMatchProfile.age_verification_status === "verified" && myMatchProfile.is_active) {
+   matchStatus("Your Match profile is approved and active.", "ok");
+  } else {
+   matchStatus("Your profile is saved but hidden until independent age verification is approved.", "info");
+  }
+ } catch (error) { matchStatus(error.message, "error"); }
+}
+async function saveMatchProfile(event) {
+ event.preventDefault();
+ const photos = $("match-photos").value.split("\n").map(url => url.trim()).filter(Boolean);
+ const payload = {
+  display_name: $("match-name").value.trim(),
+  date_of_birth: $("match-dob").value,
+  gender: $("match-gender").value.trim() || null,
+  interested_in: $("match-interested").value.trim() || null,
+  country: $("match-profile-country").value.trim() || null,
+  city: $("match-profile-city").value.trim() || null,
+  bio: $("match-bio").value.trim() || null,
+  photos
+ };
+ const button = $("match-save");
+ button.disabled = true; button.textContent = "Saving…";
+ try {
+  const result = await matchRequest("/profile", { method: "POST", body: JSON.stringify(payload) });
+  myMatchProfile = result.profile || myMatchProfile;
+  $("match-profile-editor").classList.add("hidden");
+  matchStatus(result.message || "Match profile saved. It remains hidden until verification is approved.", "ok");
+  await loadMyMatchProfile();
+ } catch (error) { matchStatus(error.message, "error"); }
+ finally { button.disabled = false; button.textContent = "Save Match profile"; }
+}
+async function loadMatchVerificationStatus() {
+ const status = $("match-verification-status");
+ try {
+  const result = await matchRequest("/verification/status");
+  const verification = result.verification;
+  if (!verification) {
+   status.textContent = "No ID submitted yet. Your profile remains hidden.";
+   return;
+  }
+  if (verification.status === "pending") {
+   status.textContent = "Your ID has been submitted. Waiting for admin review.";
+  } else if (verification.status === "approved") {
+   status.textContent = "Your age verification is approved.";
+  } else {
+   status.textContent = "Your verification was rejected. You may submit new evidence.";
+   if (verification.reviewer_note) status.textContent += ` Review note: ${verification.reviewer_note}`;
+  }
+ } catch (error) { status.textContent = error.message; }
+}
+async function submitMatchVerification() {
+ const input = $("match-id-document");
+ const button = $("match-submit-verification");
+ const status = $("match-verification-status");
+ const file = input.files?.[0];
+ if (!file) { status.textContent = "Please select an ID image first."; return; }
+ if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+  status.textContent = "Choose a JPG, PNG or WEBP image."; return;
+ }
+ if (file.size > 10 * 1024 * 1024) { status.textContent = "The image must be 10 MB or smaller."; return; }
+ if (!accessToken) { status.textContent = "Please sign in again."; return; }
+ const formData = new FormData();
+ formData.append("document", file);
+ button.disabled = true; button.textContent = "Uploading…";
+ status.textContent = "Submitting your private verification document…";
+ try {
+  const response = await fetch(`${API_BASE_URL}/api/match/verification/submit`, {
+   method: "POST",
+   headers: { Authorization: `Bearer ${accessToken}`, Accept: "application/json" },
+   body: formData
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(result.error || `Upload failed (${response.status}).`);
+  input.value = "";
+  status.textContent = result.message || "Your ID was submitted. Waiting for admin review.";
+  await loadMatchVerificationStatus();
+  await loadMyMatchProfile();
+ } catch (error) { status.textContent = error.message; }
+ finally { button.disabled = false; button.textContent = "Submit for verification"; }
+}
+function renderMatchCard(profile) {
+ const area = $("match-card-area"); area.replaceChildren();
+ const card = document.createElement("article"); card.className = "match-profile-card";
+ const photos = Array.isArray(profile.photos) ? profile.photos : [];
+ const photoUrl = photos.find(url => typeof url === "string" && /^https:\/\//i.test(url));
+ if (photoUrl) {
+  const img = document.createElement("img"); img.className = "match-profile-photo";
+  img.src = photoUrl; img.alt = "Match profile photo"; img.loading = "lazy";
+  img.onerror = () => img.remove(); card.appendChild(img);
+ } else {
+  const placeholder = document.createElement("div"); placeholder.className = "match-profile-photo";
+  placeholder.style.display = "grid"; placeholder.style.placeItems = "center";
+  placeholder.style.fontSize = "72px"; placeholder.textContent = "♡"; card.appendChild(placeholder);
+ }
+ const body = document.createElement("div"); body.className = "match-profile-body";
+ const name = document.createElement("h3"); name.textContent = profile.display_name || "Megavallia member";
+ const location = document.createElement("div"); location.className = "post-meta";
+ location.textContent = [profile.city, profile.country].filter(Boolean).join(", ");
+ const bio = document.createElement("p"); bio.textContent = profile.bio || "No introduction yet.";
+ body.append(name, location, bio); card.appendChild(body);
+ const actions = document.createElement("div"); actions.className = "match-profile-actions";
+ const pass = document.createElement("button"); pass.className = "secondary"; pass.textContent = "✕ Pass";
+ pass.addEventListener("click", () => interactWithProfile("pass", profile.user_id));
+ const like = document.createElement("button"); like.textContent = "♥ Like";
+ like.addEventListener("click", () => interactWithProfile("like", profile.user_id));
+ actions.append(pass, like); card.appendChild(actions); area.appendChild(card);
+}
+async function loadMatchDiscovery() {
+ try {
+  if (!myMatchProfile) await loadMyMatchProfile();
+  if (!myMatchProfile || myMatchProfile.age_verification_status !== "verified" || !myMatchProfile.is_active) {
+   matchStatus("You must have an approved 18+ Match profile before exploring other profiles.", "info");
+   $("match-card-area").innerHTML = '<div class="empty">Complete independent age verification before using Match discovery.</div>';
+   return;
+  }
+  matchStatus("Looking for verified profiles…");
+  const params = new URLSearchParams({ limit: "20" });
+  const country = $("match-country-filter").value.trim();
+  const city = $("match-city-filter").value.trim();
+  if (country) params.set("country", country);
+  if (city) params.set("city", city);
+  const result = await matchRequest(`/discover?${params}`);
+  matchProfiles = result.profiles || []; currentMatchIndex = 0;
+  if (!matchProfiles.length) {
+   $("match-card-area").innerHTML = '<div class="empty">No verified profiles are available right now. Please check again later.</div>';
+   matchStatus("Discovery is working. No eligible profiles found.", "info"); return;
+  }
+  showNextMatch(); matchStatus(`${matchProfiles.length} verified profiles found.`, "ok");
+ } catch (error) { matchStatus(error.message, "error"); }
+}
+function showNextMatch() {
+ if (currentMatchIndex >= matchProfiles.length) {
+  $("match-card-area").innerHTML = '<div class="empty">You have viewed all available profiles. Explore again later.</div>';
+  return;
+ }
+ renderMatchCard(matchProfiles[currentMatchIndex]);
+}
+async function interactWithProfile(action, userId) {
+ try {
+  const result = await matchRequest(`/${action}/${encodeURIComponent(userId)}`, { method: "POST", body: JSON.stringify({}) });
+  currentMatchIndex++;
+  if (action === "like" && result.matched) matchStatus("It's a mutual match! Open My matches to message each other.", "ok");
+  else matchStatus(action === "like" ? "Like sent!" : "Profile passed.", "info");
+  showNextMatch();
+ } catch (error) { matchStatus(error.message, "error"); }
+}
+async function loadMatchConnections() {
+ try {
+  const result = await matchRequest("/connections");
+  const area = $("match-connections-area"); area.replaceChildren();
+  const connections = result.connections || [];
+  if (!connections.length) { area.innerHTML = '<div class="empty">No mutual matches yet.</div>'; return; }
+  connections.forEach(connection => {
+   const profile = connection.profile; if (!profile) return;
+   const item = document.createElement("div"); item.className = "match-connection";
+   const details = document.createElement("div");
+   const title = document.createElement("strong"); title.textContent = profile.display_name || "Megavallia member";
+   const place = document.createElement("small"); place.textContent = [profile.city, profile.country].filter(Boolean).join(", ");
+   details.append(title, place);
+   const open = document.createElement("button"); open.textContent = "Message";
+   open.addEventListener("click", () => openMatchChat(connection.id, profile.user_id, profile.display_name || "Match"));
+   item.append(details, open); area.appendChild(item);
+  });
+ } catch (error) { matchStatus(error.message, "error"); }
+}
+async function openMatchChat(connectionId, otherUserId, name) {
+ currentMatchConnectionId = connectionId; currentMatchOtherUserId = otherUserId; currentMatchName = name;
+ $("match-chat-title").textContent = `Chat with ${name}`;
+ $("match-chat-panel").classList.remove("hidden");
+ await loadMatchMessages();
+}
+async function loadMatchMessages() {
+ if (!currentMatchConnectionId) return;
+ const area = $("match-chat-messages"); area.replaceChildren();
+ try {
+  const result = await matchRequest(`/messages/${encodeURIComponent(currentMatchConnectionId)}`);
+  (result.messages || []).forEach(message => {
+   const bubble = document.createElement("div");
+   bubble.className = `match-message${message.sender_id === (myMatchProfile?.user_id) ? " mine" : ""}`;
+   const content = document.createElement("div"); content.textContent = message.message;
+   const time = document.createElement("time");
+   time.textContent = message.created_at ? new Date(message.created_at).toLocaleString() : "";
+   bubble.append(content, time); area.appendChild(bubble);
+  });
+  area.scrollTop = area.scrollHeight;
+ } catch (error) { matchStatus(error.message, "error"); }
+}
+async function sendMatchMessage(event) {
+ event.preventDefault();
+ const input = $("match-chat-input"); const message = input.value.trim();
+ if (!message || !currentMatchConnectionId) return;
+ const button = $("match-chat-send"); button.disabled = true;
+ try {
+  await matchRequest(`/messages/${encodeURIComponent(currentMatchConnectionId)}`, {
+   method: "POST", body: JSON.stringify({ message })
+  });
+  input.value = ""; await loadMatchMessages();
+ } catch (error) { matchStatus(error.message, "error"); }
+ finally { button.disabled = false; }
+}
+async function loadMatchAdminSubmissions() {
+ const panel = $("match-admin-panel"); const area = $("match-admin-submissions");
+ const status = $("match-admin-status");
+ try {
+  const result = await matchRequest("/admin/verifications");
+  panel.style.display = "block"; area.replaceChildren();
+  const submissions = result.submissions || [];
+  if (!submissions.length) { status.textContent = "No pending verification submissions."; return; }
+  status.textContent = `${submissions.length} pending submission(s).`;
+  submissions.forEach(submission => {
+   const card = document.createElement("div"); card.className = "info-card";
+   const heading = document.createElement("h3"); heading.textContent = "Verification submission";
+   const date = document.createElement("p"); date.textContent = `Submitted: ${new Date(submission.submitted_at).toLocaleString()}`;
+   const user = document.createElement("p"); user.textContent = `User ID: ${submission.user_id}`;
+   const image = document.createElement("img"); image.src = submission.document_url;
+   image.alt = "Private age verification document"; image.referrerPolicy = "no-referrer";
+   image.onerror = () => { image.alt = "The private preview expired. Refresh submissions to generate a new preview."; image.removeAttribute("src"); };
+   const note = document.createElement("textarea"); note.placeholder = "Optional review note (avoid recording ID numbers or sensitive details)"; note.maxLength = 500;
+   const actions = document.createElement("div"); actions.className = "match-profile-actions";
+   const approve = document.createElement("button"); approve.textContent = "Approve";
+   const reject = document.createElement("button"); reject.textContent = "Reject"; reject.className = "secondary";
+   approve.addEventListener("click", () => reviewMatchSubmission(submission.id, "approved", note.value));
+   reject.addEventListener("click", () => reviewMatchSubmission(submission.id, "rejected", note.value));
+   actions.append(approve, reject); card.append(heading, date, user, image, note, actions); area.appendChild(card);
+  });
+ } catch (error) {
+  panel.style.display = "none";
+  if (!String(error.message).includes("Administrator access required")) matchStatus(error.message, "error");
+ }
+}
+async function reviewMatchSubmission(id, decision, note) {
+ if (!confirm(`Are you sure you want to ${decision} this submission?`)) return;
+ try {
+  const result = await matchRequest(`/admin/verifications/${encodeURIComponent(id)}/review`, {
+   method: "POST", body: JSON.stringify({ decision, note })
+  });
+  alert(result.message || "Review completed.");
+  await loadMatchAdminSubmissions(); await loadMatchVerificationStatus(); await loadMyMatchProfile();
+ } catch (error) { alert(error.message); }
+}
+
+$("edit-match-profile").addEventListener("click", async () => {
+ $("match-profile-editor").classList.remove("hidden");
+ await loadMyMatchProfile();
+});
+$("match-cancel").addEventListener("click", () => $("match-profile-editor").classList.add("hidden"));
+$("match-profile-form").addEventListener("submit", saveMatchProfile);
+$("match-explore").addEventListener("click", loadMatchDiscovery);
+$("match-connections").addEventListener("click", loadMatchConnections);
+$("match-submit-verification").addEventListener("click", submitMatchVerification);
+$("match-admin-refresh").addEventListener("click", loadMatchAdminSubmissions);
+$("match-chat-form").addEventListener("submit", sendMatchMessage);
+$("match-chat-close").addEventListener("click", () => $("match-chat-panel").classList.add("hidden"));
+
+function clearPreview(clearInput=true){
+ if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null;}
+ $("media-preview-wrap").classList.add("hidden");$("image-preview").classList.add("hidden");$("video-preview").classList.add("hidden");
+ $("image-preview").removeAttribute("src");$("video-preview").pause();$("video-preview").removeAttribute("src");
+ if(clearInput) $("post-media").value="";
+}
+$("post-content").addEventListener("input",()=>{$("char-count").textContent=`${$("post-content").value.length}/500`;});
+$("post-media").addEventListener("change",()=>{
+ clearPreview(false);
+ const file=$("post-media").files?.[0];if(!file)return;
+ const isImage=["image/jpeg","image/png","image/webp"].includes(file.type);
+ const isVideo=["video/mp4","video/quicktime","video/webm","video/x-m4v"].includes(file.type);
+ if(!isImage&&!isVideo){showCreateStatus("Unsupported file. Choose JPG, PNG, WEBP, MP4, MOV or WEBM.","error");$("post-media").value="";return;}
+ const limit=isImage?10*1024*1024:50*1024*1024;
+ if(file.size>limit){showCreateStatus(`File is too large. Maximum ${isImage?"image":"video"} size is ${isImage?"10":"50"} MB.`,"error");$("post-media").value="";return;}
+ previewUrl=URL.createObjectURL(file);$("media-preview-wrap").classList.remove("hidden");
+ if(isImage){$("image-preview").src=previewUrl;$("image-preview").classList.remove("hidden");}
+ else{
+  const video=$("video-preview");video.src=previewUrl;video.classList.remove("hidden");
+  video.onloadedmetadata=()=>{if(video.duration>60){showCreateStatus("Video is too long. Maximum duration is 60 seconds.","error");clearPreview();}};
+ }
+ showCreateStatus("Attachment ready to publish.","info");
+});
+$("remove-media").addEventListener("click",()=>{clearPreview();showCreateStatus("Attachment removed.","info");});
+$("create-form").addEventListener("submit",async event=>{
+ event.preventDefault();
+ const content=$("post-content").value.trim(),file=$("post-media").files?.[0]||null;
+ if(!content&&!file){showCreateStatus("Write something or attach a photo/video first.","error");return;}
+ if(!accessToken){showCreateStatus("Your Megavallia session is missing. Sign in again.","error");return;}
+ const button=$("publish-btn");button.disabled=true;button.textContent="Publishing…";
+ try{
+  const body=new FormData();body.append("content",content);if(file)body.append("media",file);
+  const response=await fetch(`${API_BASE_URL}/api/posts`,{method:"POST",headers:{Authorization:`Bearer ${accessToken}`,Accept:"application/json"},body});
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(result.error||`Publishing failed (${response.status}).`);
+  $("post-content").value="";$("char-count").textContent="0/500";clearPreview();
+  showCreateStatus("Your post was published successfully to Megavallia!","ok");
+  await loadFeed();activateView("discover");
+ }catch(error){showCreateStatus(error?.message||"Could not publish your post. Please try again.","error");}
+ finally{button.disabled=false;button.textContent="Publish post";}
+});
+// Give immediate feedback so a tap never appears to do nothing.
+connectBtn.addEventListener("click", () => {
+ if (!connectBtn.disabled) showStatus("Sign-in started. Checking your Telegram session…", "info");
+});
+
+if(!tg || !tg.initData){
+ showStatus("Telegram did not provide signed launch data. Close this page and reopen it using a feature button inside the MegavalliaAssistantBot chat.", "error");
+ connectBtn.disabled=true;
+ return;
+}
+tg.ready();
+tg.expand();
+
+if(!window.supabase?.createClient){
+ showStatus("Megavallia sign-in could not load. Check your internet connection, refresh, and try again.", "error");
+ connectBtn.disabled=true;
+ return;
+}
+
+supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{
+ auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}
+});
+supabaseClient.auth.onAuthStateChange((_event, session) => {
+ accessToken = session?.access_token || null;
+});
+
+async function linkTelegram(token){
+ const response=await fetch(`${API_BASE_URL}/api/telegram/link`,{
+  method:"POST",
+  headers:{"Content-Type":"application/json","Accept":"application/json","Authorization":`Bearer ${token}`},
+  body:JSON.stringify({initData:tg.initData})
+ });
+ const result=await response.json().catch(()=>({}));
+ if(!response.ok || !result.success) throw new Error(result.error || `Account connection failed (${response.status}).`);
+}
+
+form.addEventListener("submit",async event=>{
+ event.preventDefault();
+ if (!supabaseClient) {
+  showStatus("The secure sign-in service is not ready. Refresh this page and try again.", "error");
+  return;
+ }
+ connectBtn.disabled=true;
+ connectBtn.textContent="Connecting…";
+ showStatus("Signing in to Megavallia and linking your Telegram account…", "info");
+ try{
+  const {data,error}=await supabaseClient.auth.signInWithPassword({
+   email:$("email").value.trim(),
+   password:$("password").value
+  });
+  if(error) throw error;
+  accessToken=data?.session?.access_token;
+  if(!accessToken) throw new Error("Supabase did not return an active session. Please sign in again.");
+  await linkTelegram(accessToken);
+  showStatus("Telegram is connected. Opening Megavallia…", "ok");
+  showApp();
+ }catch(error){
+  showStatus(error?.message || "Could not connect your account. Please try again.", "error");
+ }finally{
+  connectBtn.disabled=false;
+  connectBtn.textContent="Sign in and connect Telegram";
+ }
+});
+
+// Restore an existing Supabase session in this Telegram WebView, then link it.
+(async()=>{
+ try{
+  const {data,error}=await supabaseClient.auth.getSession();
+  if(error) throw error;
+  const savedToken=data?.session?.access_token;
+  if(!savedToken) return;
+  accessToken=savedToken;
+  connectBtn.disabled=true;
+  connectBtn.textContent="Restoring session…";
+  showStatus("Your saved Megavallia session was found. Connecting Telegram…", "info");
+  await linkTelegram(savedToken);
+  showApp();
+ }catch(error){
+  showStatus(error?.message || "Your saved session could not be restored. Please sign in below.", "error");
+ }finally{
+  connectBtn.disabled=false;
+  connectBtn.textContent="Sign in and connect Telegram";
+ }
+})();
+$("signout-btn").addEventListener("click",async()=>{
+ const button=$("signout-btn");button.disabled=true;
+ try{await supabaseClient.auth.signOut();accessToken=null;appPanel.classList.add("hidden");bottomNav.classList.add("hidden");loginPanel.classList.remove("hidden");$("password").value="";showStatus("You have signed out of this Mini App.","info");}
+ catch(error){alert(error?.message||"Could not sign out. Please try again.");}
+ finally{button.disabled=false;}
+});
+})();
+</script>
+</body>
+</html>
