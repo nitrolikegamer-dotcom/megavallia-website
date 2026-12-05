@@ -35,6 +35,19 @@ footer{text-align:center;color:#8e8198;font-size:12px;line-height:1.8;margin-top
 <div class="field"><label for="introduction">Tell us about your creator work *</label><textarea id="introduction" maxlength="500" minlength="10" required placeholder="Briefly describe your content and what kind of feature you are applying for."></textarea><div class="hint">Maximum 500 characters.</div></div>
 <div class="field"><label for="telegramContact">Telegram username or contact link *</label><input id="telegramContact" maxlength="100" required placeholder="@yourusername or https://t.me/yourusername"></div>
 <div class="checks">
+  <div class="field">
+  <label for="mediaFiles">Upload pictures or videos</label>
+  <input
+    id="mediaFiles"
+    type="file"
+    accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm"
+    multiple
+  >
+  <div class="hint">
+    You can select multiple pictures and videos. Maximum 5 files, 50 MB per file.
+    Only upload content you own or have permission to share.
+  </div>
+  </div>
 <label class="check"><input type="checkbox" id="confirms18" required><span>I confirm that I am at least 18 years old.</span></label>
 <label class="check"><input type="checkbox" id="rightsConfirmed" required><span>I confirm that I own or have permission to share the submitted profile and any material I ask Private TG to promote, and that identifiable people have consented.</span></label>
 <label class="check"><input type="checkbox" id="contactConsent" required><span>I agree that the Private TG team may review this application and contact me about it.</span></label>
@@ -45,30 +58,100 @@ footer{text-align:center;color:#8e8198;font-size:12px;line-height:1.8;margin-top
 <a href="https://t.me/+qW_0cP01bUkxMjhk" target="_blank" rel="noopener noreferrer">Visit Private TG</a> ·
 <a href="https://t.me/xundersyfer" target="_blank" rel="noopener noreferrer">Contact the admin</a></footer>
 </main>
+
 <script>
-const form=document.getElementById("applicationForm"),button=document.getElementById("submitButton"),statusBox=document.getElementById("status");
-form.addEventListener("submit",async event=>{
-event.preventDefault();statusBox.className="";statusBox.style.display="none";
-const payload={
-creatorName:document.getElementById("creatorName").value.trim(),
-country:document.getElementById("country").value.trim(),
-profileUrl:document.getElementById("profileUrl").value.trim(),
-introduction:document.getElementById("introduction").value.trim(),
-telegramContact:document.getElementById("telegramContact").value.trim(),
-confirms18:document.getElementById("confirms18").checked,
-rightsConfirmed:document.getElementById("rightsConfirmed").checked,
-contactConsent:document.getElementById("contactConsent").checked
-};
-button.disabled=true;button.textContent="Submitting...";
-try{
-const response=await fetch("https://megavallia.onrender.com/api/private-tg/applications",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
-const result=await response.json().catch(()=>({}));
-if(!response.ok||!result.success)throw new Error(result.error||"Application could not be submitted. Please try again.");
-statusBox.textContent="Your application has been received. The Private TG team will review it and contact you on Telegram.";
-statusBox.className="success";statusBox.style.display="block";form.reset();
-}catch(error){statusBox.textContent=error.message||"Network error. Please try again later.";statusBox.className="error";statusBox.style.display="block";}
-finally{button.disabled=false;button.textContent="Submit creator application";}
+const form = document.getElementById("applicationForm");
+const button = document.getElementById("submitButton");
+const statusBox = document.getElementById("status");
+const mediaFiles = document.getElementById("mediaFiles");
+
+form.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  statusBox.className = "";
+  statusBox.style.display = "none";
+
+  const files = Array.from(mediaFiles.files || []);
+  const allowedTypes = [
+    "image/jpeg",
+    "image/png",
+    "image/webp",
+    "video/mp4",
+    "video/quicktime",
+    "video/webm"
+  ];
+
+  if (files.length > 5) {
+    statusBox.textContent = "Please select no more than 5 files.";
+    statusBox.className = "error";
+    return;
+  }
+
+  for (const file of files) {
+    if (!allowedTypes.includes(file.type)) {
+      statusBox.textContent = "Unsupported file: " + file.name;
+      statusBox.className = "error";
+      return;
+    }
+
+    if (file.size > 50 * 1024 * 1024) {
+      statusBox.textContent = file.name + " is larger than 50 MB.";
+      statusBox.className = "error";
+      return;
+    }
+  }
+
+  const data = new FormData();
+
+  data.append("creatorName", document.getElementById("creatorName").value.trim());
+  data.append("country", document.getElementById("country").value.trim());
+  data.append("profileUrl", document.getElementById("profileUrl").value.trim());
+  data.append("introduction", document.getElementById("introduction").value.trim());
+  data.append("telegramContact", document.getElementById("telegramContact").value.trim());
+
+  data.append("confirms18", document.getElementById("confirms18").checked ? "true" : "false");
+  data.append("rightsConfirmed", document.getElementById("rightsConfirmed").checked ? "true" : "false");
+  data.append("contactConsent", document.getElementById("contactConsent").checked ? "true" : "false");
+
+  for (const file of files) {
+    data.append("media", file);
+  }
+
+  button.disabled = true;
+  button.textContent = "Submitting application and uploading...";
+
+  try {
+    const response = await fetch(
+      "https://megavallia.onrender.com/api/private-tg/applications-with-media",
+      {
+        method: "POST",
+        body: data
+      }
+    );
+
+    const result = await response.json().catch(() => ({}));
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.error || "Application and upload failed. Please try again.");
+    }
+
+    statusBox.textContent =
+      "Your application and media have been received. The Private TG team will review them before any promotion is published.";
+
+    statusBox.className = "success";
+    statusBox.style.display = "block";
+    form.reset();
+
+  } catch (error) {
+    statusBox.textContent = error.message || "Network error. Please try again.";
+    statusBox.className = "error";
+    statusBox.style.display = "block";
+  } finally {
+    button.disabled = false;
+    button.textContent = "Submit creator application";
+  }
 });
-</script>
+  </script>
+  
 </body>
 </html>
