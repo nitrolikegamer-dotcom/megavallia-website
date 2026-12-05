@@ -41,6 +41,40 @@ a{color:#ff8bdc;text-decoration:none;overflow-wrap:anywhere}a:hover{text-decorat
 .small{font-size:12px;color:var(--muted);margin-top:12px}
 .empty{text-align:center;padding:35px 15px;color:var(--muted);line-height:1.6}
 .hidden{display:none!important}
+  .submission-media{
+  width:100%;
+  max-height:480px;
+  object-fit:contain;
+  background:#000;
+  border-radius:12px;
+  margin-top:12px;
+}
+.submission-card{
+  background:#10091a;
+  border:1px solid var(--border);
+  border-radius:15px;
+  padding:16px;
+  min-width:0;
+}
+.submission-link-box{
+  display:none;
+  background:#123326;
+  border:1px solid #286d4a;
+  padding:15px;
+  border-radius:12px;
+  margin-top:14px;
+  overflow-wrap:anywhere;
+}
+.submission-link-box.show{display:block}
+.submission-link-box input{
+  width:100%;
+  margin:10px 0;
+  padding:12px;
+  border-radius:8px;
+  background:#090511;
+  color:white;
+  border:1px solid var(--border);
+  }
 @media(max-width:560px){.wrap{padding:13px}.panel{padding:14px}.app-head{align-items:flex-start}.name{font-size:16px}}
 </style>
 </head>
@@ -79,6 +113,35 @@ a{color:#ff8bdc;text-decoration:none;overflow-wrap:anywhere}a:hover{text-decorat
       </div>
       <div id="applicationList" class="list" style="margin-top:16px"></div>
       <div class="small">Only accounts authorized by the server-side PRIVATE_TG_ADMIN_USER_IDS setting can view or update applications.</div>
+   <section class="panel">
+  <h2>Creator content submissions</h2>
+  <div class="sub">Review uploaded images and videos before publishing them to Private TG.</div>
+
+  <div class="toolbar" style="margin-top:15px">
+    <label for="submissionFilter">Show:
+      <select id="submissionFilter">
+        <option value="pending">Pending review</option>
+        <option value="publishing">Publishing</option>
+        <option value="published">Published</option>
+        <option value="rejected">Rejected</option>
+        <option value="failed">Failed</option>
+        <option value="all">All submissions</option>
+      </select>
+    </label>
+    <button class="primary" id="refreshSubmissions" type="button">Refresh submissions</button>
+  </div>
+
+  <div id="submissionList" class="list" style="margin-top:16px">
+    <div class="empty">Sign in to load submissions.</div>
+  </div>
+</section>
+
+<div id="submissionLinkBox" class="submission-link-box">
+  <strong>Creator submission link</strong>
+  <p>Copy this link and send it to the approved creator. It expires after 30 days.</p>
+  <input id="submissionLink" readonly>
+  <button class="primary" id="copySubmissionLink" type="button">Copy submission link</button>
+  </div>
     </div>
   </section>
 </div>
@@ -251,10 +314,18 @@ a{color:#ff8bdc;text-decoration:none;overflow-wrap:anywhere}a:hover{text-decorat
     busy = true;
     button.disabled = true;
     try {
-      await request("/admin/applications/" + encodeURIComponent(id), {
-        method: "PATCH",
-        body: JSON.stringify({status})
-      });
+      const result = await request("/admin/applications/" + encodeURIComponent(id), {
+  method: "PATCH",
+  body: JSON.stringify({status})
+});
+
+if (status === "approved" && result.submissionUrl) {
+  $("submissionLink").value = result.submissionUrl;
+  $("submissionLinkBox").classList.add("show");
+  message("Creator approved. Copy their private submission link below.", "success");
+} else {
+  message("Application " + status + ".", "success");
+  }
       message("Application " + status + ".", "success");
       await loadApplicationsAfterUpdate();
     } catch (error) {
@@ -281,6 +352,209 @@ a{color:#ff8bdc;text-decoration:none;overflow-wrap:anywhere}a:hover{text-decorat
       apps.forEach(app => list.appendChild(makeCard(app)));
     }
   }
+  
+function makeSubmissionCard(item) {
+  const card = document.createElement("article");
+  card.className = "submission-card";
+
+  const creator = Array.isArray(item.private_tg_creator_applications)
+    ? item.private_tg_creator_applications[0]
+    : item.private_tg_creator_applications;
+
+  const heading = document.createElement("div");
+  heading.className = "app-head";
+
+  const identity = document.createElement("div");
+  const name = document.createElement("div");
+  name.className = "name";
+  name.textContent = creator?.creator_name || "Creator";
+
+  const meta = document.createElement("div");
+  meta.className = "meta";
+  meta.textContent =
+    (item.media_type || "Media") + " · " +
+    (item.created_at ? new Date(item.created_at).toLocaleString() : "");
+
+  identity.append(name, meta);
+
+  const badge = document.createElement("span");
+  badge.className = "status " + (item.status || "pending");
+  badge.textContent = item.status || "pending";
+
+  heading.append(identity, badge);
+  card.appendChild(heading);
+
+  if (item.caption) {
+    const caption = document.createElement("p");
+    caption.className = "bio";
+    caption.textContent = item.caption;
+    card.appendChild(caption);
+  }
+
+  const mediaUrl = safeHttpUrl(item.media_url || "");
+
+  if (mediaUrl && item.media_type === "image") {
+    const img = document.createElement("img");
+    img.className = "submission-media";
+    img.src = mediaUrl;
+    img.alt = "Creator submission";
+    img.loading = "lazy";
+    card.appendChild(img);
+  } else if (mediaUrl && item.media_type === "video") {
+    const video = document.createElement("video");
+    video.className = "submission-media";
+    video.src = mediaUrl;
+    video.controls = true;
+    video.preload = "metadata";
+    card.appendChild(video);
+  } else {
+    const missing = document.createElement("p");
+    missing.className = "small";
+    missing.textContent = "Media preview unavailable.";
+    card.appendChild(missing);
+  }
+
+  if (item.status === "pending") {
+    const actions = document.createElement("div");
+    actions.className = "actions";
+
+    const approve = document.createElement("button");
+    approve.className = "approve";
+    approve.textContent = "Approve & Publish";
+    approve.type = "button";
+    approve.addEventListener("click", () =>
+      reviewSubmission(item.id, "approve", approve)
+    );
+
+    const reject = document.createElement("button");
+    reject.className = "reject";
+    reject.textContent = "Reject";
+    reject.type = "button";
+    reject.addEventListener("click", () =>
+      reviewSubmission(item.id, "reject", reject)
+    );
+
+    actions.append(approve, reject);
+    card.appendChild(actions);
+  }
+
+  if (item.status === "published" && item.telegram_message_id) {
+    const published = document.createElement("div");
+    published.className = "small";
+    published.textContent =
+      "Telegram message ID: " + item.telegram_message_id;
+    card.appendChild(published);
+  }
+
+  return card;
+}
+
+async function loadSubmissions() {
+  const list = $("submissionList");
+  const button = $("refreshSubmissions");
+
+  if (busy) return;
+
+  busy = true;
+  button.disabled = true;
+  list.replaceChildren();
+
+  const loading = document.createElement("div");
+  loading.className = "empty";
+  loading.textContent = "Loading submissions…";
+  list.appendChild(loading);
+
+  try {
+    const result = await request("/admin/submissions");
+    const all = Array.isArray(result.submissions)
+      ? result.submissions
+      : [];
+
+    const filter = $("submissionFilter").value;
+    const items = filter === "all"
+      ? all
+      : all.filter(item => item.status === filter);
+
+    list.replaceChildren();
+
+    if (!items.length) {
+      const empty = document.createElement("div");
+      empty.className = "empty";
+      empty.textContent = "No submissions in this category.";
+      list.appendChild(empty);
+    } else {
+      items.forEach(item => list.appendChild(makeSubmissionCard(item)));
+    }
+  } catch (error) {
+    list.replaceChildren();
+    message(error.message || "Could not load submissions.", "error");
+  } finally {
+    busy = false;
+    button.disabled = false;
+  }
+}
+
+async function reviewSubmission(id, action, button) {
+  if (busy) return;
+
+  const wording = action === "approve"
+    ? "publish this content to the Private TG Telegram channel"
+    : "reject this submission and delete its uploaded media";
+
+  if (!window.confirm("Are you sure you want to " + wording + "?")) {
+    return;
+  }
+
+  busy = true;
+  button.disabled = true;
+
+  try {
+    const result = await request(
+      "/admin/submissions/" + encodeURIComponent(id),
+      {
+        method: "PATCH",
+        body: JSON.stringify({ action })
+      }
+    );
+
+    message(
+      result.message || "Submission review completed.",
+      "success"
+    );
+
+    await loadSubmissionsAfterReview();
+  } catch (error) {
+    message(error.message || "Submission review failed.", "error");
+  } finally {
+    busy = false;
+    button.disabled = false;
+  }
+}
+
+async function loadSubmissionsAfterReview() {
+  const result = await request("/admin/submissions");
+  const all = Array.isArray(result.submissions)
+    ? result.submissions
+    : [];
+
+  const filter = $("submissionFilter").value;
+  const items = filter === "all"
+    ? all
+    : all.filter(item => item.status === filter);
+
+  const list = $("submissionList");
+  list.replaceChildren();
+
+  if (!items.length) {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = "No submissions in this category.";
+    list.appendChild(empty);
+  } else {
+    items.forEach(item => list.appendChild(makeSubmissionCard(item)));
+  }
+  }
+  
   async function initialize() {
     if (!supabase || typeof window.getMegavalliaAccessToken !== "function") {
       message("Megavallia authentication could not initialize. Check the shared /app.js setup.", "error");
@@ -295,12 +569,25 @@ a{color:#ff8bdc;text-decoration:none;overflow-wrap:anywhere}a:hover{text-decorat
       }
       $("dashboard").classList.remove("hidden");
       await loadApplications();
+      await loadSubmissions();
     } catch (error) {
       message(error.message || "Unable to verify your Megavallia session.", "error");
     }
   }
   $("refreshButton").addEventListener("click", loadApplications);
   $("statusFilter").addEventListener("change", loadApplications);
+  $("refreshSubmissions").addEventListener("click", loadSubmissions);
+$("submissionFilter").addEventListener("change", loadSubmissions);
+
+$("copySubmissionLink").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText($("submissionLink").value);
+    message("Submission link copied.", "success");
+  } catch (_) {
+    $("submissionLink").select();
+    message("Select and copy the submission link manually.", "error");
+  }
+});
   if (supabase) {
     supabase.auth.onAuthStateChange((event) => {
       if (event === "SIGNED_OUT") {
