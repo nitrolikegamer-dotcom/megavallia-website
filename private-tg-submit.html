@@ -1,0 +1,236 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090511">
+<title>Private TG Submission | Megavallia</title>
+<style>
+:root {
+  --bg:#090511;
+  --panel:#171022;
+  --panel2:#21142e;
+  --pink:#ff4fc8;
+  --purple:#9257ff;
+  --muted:#c0b5ce;
+  --border:rgba(255,255,255,.12);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  min-height:100vh;
+  background:var(--bg);
+  color:#fff;
+  font-family:Arial,Helvetica,sans-serif;
+}
+.wrap{max-width:650px;margin:auto;padding:22px 15px}
+.brand{font-size:23px;font-weight:900}
+.brand span{color:var(--pink)}
+.panel{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:19px;
+  padding:22px;
+  margin-top:22px;
+}
+h1{font-size:25px;margin:0 0 8px}
+.sub{color:var(--muted);font-size:14px;line-height:1.6}
+label{display:block;font-size:14px;font-weight:700;margin:19px 0 8px}
+textarea,input[type=file]{
+  width:100%;
+  padding:13px;
+  border:1px solid var(--border);
+  border-radius:11px;
+  background:var(--panel2);
+  color:#fff;
+  font:inherit;
+}
+textarea{min-height:120px;resize:vertical}
+button{
+  width:100%;
+  margin-top:18px;
+  padding:14px;
+  border:0;
+  border-radius:12px;
+  background:linear-gradient(110deg,var(--purple),var(--pink));
+  color:#fff;
+  font-size:15px;
+  font-weight:800;
+}
+button:disabled{opacity:.5}
+.notice{
+  display:none;
+  padding:13px;
+  border-radius:11px;
+  margin-top:16px;
+  background:#211b2b;
+  overflow-wrap:anywhere;
+  line-height:1.5;
+}
+.notice.show{display:block}
+.notice.error{color:#ffaaaa}
+.notice.success{color:#9bf0bd}
+.preview{width:100%;max-height:400px;object-fit:contain;background:#000;border-radius:12px;margin-top:12px;display:none}
+.rules{font-size:12px;color:var(--muted);line-height:1.7;margin-top:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">MEGA<span>VALLIA</span></div>
+
+  <section class="panel">
+    <h1>Private TG Creator Submission</h1>
+    <p class="sub" id="welcome">Verifying your private creator link…</p>
+
+    <div id="notice" class="notice" role="status"></div>
+
+    <form id="uploadForm" hidden>
+      <label for="caption">Caption (optional)</label>
+      <textarea id="caption" maxlength="900" placeholder="Write a caption for your post…"></textarea>
+
+      <label for="media">Select image or video</label>
+      <input id="media" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm,video/x-m4v" required>
+
+      <p class="sub">Images: JPG, PNG or WEBP. Videos: MP4, MOV or WEBM. Maximum size: 50 MB.</p>
+
+      <img id="imagePreview" class="preview" alt="Image preview">
+      <video id="videoPreview" class="preview" controls></video>
+
+      <button id="submitButton" type="submit">Submit for review</button>
+    </form>
+
+    <div class="rules">
+      By submitting, you confirm that you are at least 18 years old,
+      that you own or have permission to share the content, and that
+      everyone depicted has consented to its publication.
+      Illegal, non-consensual, or underage content is prohibited.
+      Submission does not guarantee publication.
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const API = "https://megavallia.onrender.com/api/private-tg";
+  const params = new URLSearchParams(window.location.search);
+  const token = params.get("token");
+
+  const $ = id => document.getElementById(id);
+
+  function showMessage(text, type) {
+    const notice = $("notice");
+    notice.textContent = text;
+    notice.className = "notice show " + (type || "");
+  }
+
+  async function initialize() {
+    if (!token || !/^[a-f0-9]{64}$/i.test(token)) {
+      $("welcome").textContent = "This submission link is invalid.";
+      showMessage("Please ask the Private TG administrator for a valid link.", "error");
+      return;
+    }
+
+    try {
+      const response = await fetch(
+        API + "/submission-access/" + encodeURIComponent(token)
+      );
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.error || "Your link could not be verified.");
+      }
+
+      $("welcome").textContent =
+        "Welcome, " + data.creatorName +
+        ". Upload your content below for administrator review.";
+
+      $("uploadForm").hidden = false;
+    } catch (error) {
+      $("welcome").textContent = "Access verification failed.";
+      showMessage(error.message, "error");
+    }
+  }
+
+  $("media").addEventListener("change", () => {
+    const file = $("media").files[0];
+
+    $("imagePreview").style.display = "none";
+    $("videoPreview").style.display = "none";
+    $("imagePreview").removeAttribute("src");
+    $("videoPreview").removeAttribute("src");
+
+    if (!file) return;
+
+    if (file.type.startsWith("image/")) {
+      $("imagePreview").src = URL.createObjectURL(file);
+      $("imagePreview").style.display = "block";
+    } else if (file.type.startsWith("video/")) {
+      $("videoPreview").src = URL.createObjectURL(file);
+      $("videoPreview").style.display = "block";
+    }
+  });
+
+  $("uploadForm").addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const file = $("media").files[0];
+
+    if (!file) {
+      showMessage("Please select an image or video.", "error");
+      return;
+    }
+
+    if (file.size > 50 * 1024 * 1024) {
+      showMessage("The selected file exceeds 50 MB.", "error");
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append("media", file);
+    formData.append("caption", $("caption").value.trim());
+
+    const button = $("submitButton");
+    button.disabled = true;
+    button.textContent = "Uploading…";
+
+    try {
+      const response = await fetch(
+        API + "/submissions/" + encodeURIComponent(token),
+        {
+          method: "POST",
+          body: formData
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.error || "Upload failed.");
+      }
+
+      showMessage(
+        "Your content has been submitted successfully. The Private TG administrator will review it.",
+        "success"
+      );
+
+      $("uploadForm").reset();
+      $("imagePreview").style.display = "none";
+      $("videoPreview").style.display = "none";
+    } catch (error) {
+      showMessage(error.message, "error");
+    } finally {
+      button.disabled = false;
+      button.textContent = "Submit for review";
+    }
+  });
+
+  initialize();
+})();
+</script>
+</body>
+  </html>
+  
