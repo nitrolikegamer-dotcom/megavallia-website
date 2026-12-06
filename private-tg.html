@@ -37,16 +37,8 @@ footer{text-align:center;color:#8e8198;font-size:12px;line-height:1.8;margin-top
 <div class="checks">
   <div class="field">
   <label for="mediaFiles">Upload pictures or videos</label>
-  <input
-    id="mediaFiles"
-    type="file"
-    accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm"
-    multiple
-  >
-  <div class="hint">
-    You can select multiple pictures and videos. Maximum 5 files, 50 MB per file.
-    Only upload content you own or have permission to share.
-  </div>
+  <input id="mediaFiles" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm" multiple>
+  <div class="hint">You can select multiple pictures and videos. Maximum 5 files, 50 MB per file. Only upload content you own or have permission to share.</div>
   </div>
 <label class="check"><input type="checkbox" id="confirms18" required><span>I confirm that I am at least 18 years old.</span></label>
 <label class="check"><input type="checkbox" id="rightsConfirmed" required><span>I confirm that I own or have permission to share the submitted profile and any material I ask Private TG to promote, and that identifiable people have consented.</span></label>
@@ -60,6 +52,9 @@ footer{text-align:center;color:#8e8198;font-size:12px;line-height:1.8;margin-top
 </main>
 
 <script>
+const PRIVATE_TG_CHANNEL_URL = "https://t.me/+qW_0cP01bUkxMjhk";
+const REDIRECT_DELAY_MS = 2500;
+
 const form = document.getElementById("applicationForm");
 const button = document.getElementById("submitButton");
 const statusBox = document.getElementById("status");
@@ -102,13 +97,11 @@ form.addEventListener("submit", async event => {
   }
 
   const data = new FormData();
-
   data.append("creatorName", document.getElementById("creatorName").value.trim());
   data.append("country", document.getElementById("country").value.trim());
   data.append("profileUrl", document.getElementById("profileUrl").value.trim());
   data.append("introduction", document.getElementById("introduction").value.trim());
   data.append("telegramContact", document.getElementById("telegramContact").value.trim());
-
   data.append("confirms18", document.getElementById("confirms18").checked ? "true" : "false");
   data.append("rightsConfirmed", document.getElementById("rightsConfirmed").checked ? "true" : "false");
   data.append("contactConsent", document.getElementById("contactConsent").checked ? "true" : "false");
@@ -136,22 +129,26 @@ form.addEventListener("submit", async event => {
     }
 
     statusBox.textContent =
-      "Your application and media have been received. The Private TG team will review them before any promotion is published.";
-
+      "Your application and media have been received successfully. Your application is pending review. Redirecting you to the Private TG channel...";
     statusBox.className = "success";
     statusBox.style.display = "block";
+
+    button.textContent = "Application received — redirecting...";
     form.reset();
+
+    // Redirect only after the API confirms successful receipt.
+    window.setTimeout(() => {
+      window.location.assign(PRIVATE_TG_CHANNEL_URL);
+    }, REDIRECT_DELAY_MS);
 
   } catch (error) {
     statusBox.textContent = error.message || "Network error. Please try again.";
     statusBox.className = "error";
     statusBox.style.display = "block";
-  } finally {
     button.disabled = false;
     button.textContent = "Submit creator application";
   }
 });
-  </script>
-  
+</script>
 </body>
 </html>
