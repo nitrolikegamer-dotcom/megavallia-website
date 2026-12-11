@@ -1,123 +1,45 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#151020">
-<title>Stickler — Group Moderation</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#151020"><title>Stickler — Group Moderation Desk</title>
 <style>
-:root{--bg:#0f0c16;--panel:#191522;--panel2:#211b2c;--line:#342b42;--text:#f5f0fb;--muted:#aaa0b8;--pink:#ff4f9a;--purple:#9b75ff;--red:#ff6577;--green:#5bd6a1;--amber:#ffc46b}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 90% 0%,#2a1740 0,transparent 32%),var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
-header{padding:22px max(18px,calc((100vw - 1100px)/2));border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:14px;background:#100d18dd;position:sticky;top:0;z-index:2;backdrop-filter:blur(12px)}
-.brand{display:flex;align-items:center;gap:11px}.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,var(--pink),var(--purple));display:grid;place-items:center;font-weight:900;font-size:22px}.brand strong{font-size:20px;letter-spacing:.2px}.brand small{display:block;color:var(--muted);font-size:11px}
-main{max-width:1100px;margin:auto;padding:24px 18px 60px}.hero{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;flex-wrap:wrap;margin-bottom:22px}.hero h1{font-size:27px;margin:0 0 6px}.hero p{margin:0;color:var(--muted);max-width:650px;line-height:1.5}
-.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid #5c426f;background:#2a1c37;color:#e7d6ff;padding:8px 11px;border-radius:999px;font-size:12px}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}.stat,.card{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:17px}.stat{padding:16px}.stat span{color:var(--muted);font-size:12px}.stat b{display:block;font-size:27px;margin-top:6px}.stat em{font-style:normal;color:var(--muted);font-size:11px}
-.layout{display:grid;grid-template-columns:1.15fr .85fr;gap:15px}.card{padding:18px;margin-bottom:15px}.card h2{font-size:16px;margin:0 0 14px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;flex:1;min-width:130px}.field label{font-size:12px;color:var(--muted)}input,select,textarea{width:100%;background:#100d18;border:1px solid var(--line);border-radius:10px;color:var(--text);padding:11px;font:inherit;outline:none}input:focus,select:focus,textarea:focus{border-color:var(--purple)}textarea{min-height:72px;resize:vertical}
-button,.button{border:0;border-radius:10px;padding:11px 14px;background:linear-gradient(110deg,var(--pink),#a66cff);color:white;font-weight:700;font-size:13px;cursor:pointer;text-decoration:none;display:inline-flex;justify-content:center;align-items:center;gap:7px}button.secondary{background:#30273c;border:1px solid #493d58;color:var(--text)}button.danger{background:#512431;color:#ffdce1;border:1px solid #873c51}button.small{padding:7px 9px;font-size:11px}.actions{display:flex;gap:8px;flex-wrap:wrap}
-.notice{background:#251d30;border:1px solid #4c3b60;border-radius:12px;padding:12px;color:#d9cce8;font-size:12px;line-height:1.5;margin:12px 0 16px}
-.list{display:flex;flex-direction:column;gap:9px}.item{background:#15111e;border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;justify-content:space-between;gap:12px;align-items:center}.item strong{display:block;font-size:13px}.item small{color:var(--muted);font-size:11px}.tag{font-size:10px;padding:4px 7px;border-radius:999px;background:#33273f;color:#ddc8ff;white-space:nowrap}.tag.red{background:#49232f;color:#ffb6c2}.tag.green{background:#173d32;color:#9af0c8}.tag.amber{background:#49371e;color:#ffd99c}
-.empty{color:var(--muted);font-size:13px;padding:15px;text-align:center;border:1px dashed var(--line);border-radius:12px}
-.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}.tab{background:#211b2c;color:var(--muted);border:1px solid var(--line)}.tab.active{background:#422444;color:#fff;border-color:#9c4f91}
-footer{color:var(--muted);font-size:11px;text-align:center;padding:20px}
-@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}header{padding:14px 18px}.hero h1{font-size:23px}.stat b{font-size:23px}}
-</style>
-</head>
-<body>
-<header><div class="brand"><div class="logo">S</div><div><strong>Stickler</strong><small>GROUP MODERATION DESK</small></div></div><span class="pill">● Admin workspace</span></header>
+:root{--bg:#100d17;--panel:#1d1728;--line:#382d48;--txt:#f7f1ff;--muted:#b4a9c2;--pink:#ff4f9a;--purple:#9d79ff}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 90% 0,#321943 0,transparent 34%),var(--bg);color:var(--txt);font:15px system-ui,sans-serif}header{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#100d17ed;z-index:2}.brand{display:flex;gap:10px;align-items:center}.logo{width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,var(--pink),var(--purple));display:grid;place-items:center;font-size:22px;font-weight:900}.brand small{display:block;color:var(--muted);font-size:10px}main{max-width:1080px;margin:auto;padding:22px 16px 50px}.card,.stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}.login{max-width:430px;margin:38px auto}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.stat span,.muted,label{color:var(--muted);font-size:12px}.stat b{display:block;font-size:26px;margin-top:5px}.layout{display:grid;grid-template-columns:1.1fr .9fr;gap:14px}.hero{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.hero h1{margin:0 0 6px;font-size:25px}.hero p{margin:0;color:var(--muted)}h2{font-size:16px;margin:0 0 13px}.row,.actions{display:flex;gap:9px;flex-wrap:wrap}.field{display:flex;flex-direction:column;gap:6px;flex:1;min-width:130px;margin-bottom:10px}input,select,textarea{width:100%;padding:11px;background:#100c17;color:var(--txt);border:1px solid var(--line);border-radius:10px;font:inherit}textarea{min-height:68px}button,.btn{border:0;border-radius:10px;padding:10px 13px;background:linear-gradient(110deg,var(--pink),#9b70ff);color:white;font-weight:700;cursor:pointer;text-decoration:none;font-size:13px}button.secondary{background:#30263c;border:1px solid #514260}.notice{padding:12px;border:1px solid #59436c;border-radius:12px;background:#251c31;color:#e4d7ef;font-size:12px;line-height:1.5;margin:15px 0}.item{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#15111e;border:1px solid var(--line);border-radius:11px;padding:11px;margin:8px 0}.item strong{display:block;font-size:13px}.item small{display:block;color:var(--muted);font-size:11px;margin-top:4px}.tag{font-size:10px;border-radius:20px;padding:4px 7px;background:#392846;color:#f1d8ff;white-space:nowrap}.tabs{display:flex;gap:7px;margin-bottom:10px}.tabs button{background:#30263c;color:#c8bbd4}.tabs button.active{background:#873c78;color:white}.empty{text-align:center;color:var(--muted);padding:18px;border:1px dashed var(--line);border-radius:10px;font-size:13px}#app{display:none}footer{text-align:center;color:var(--muted);font-size:11px;margin:25px}@media(max-width:720px){.grid{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}}
+</style></head><body>
+<header><div class="brand"><div class="logo">S</div><div><b>Stickler</b><small>GROUP MODERATION DESK</small></div></div><span class="muted" id="status">Secure admin workspace</span></header>
 <main>
-<section class="hero"><div><h1>Keep the group under control.</h1><p>Track reports, warnings and repeat offenders for your WhatsApp group from one simple dashboard.</p></div><a class="button" href="https://chat.whatsapp.com/D9xOE2MajYF5vSQvxhDTxj?s=cl&p=a&iam=2" target="_blank" rel="noopener">Open WhatsApp group ↗</a></section>
-<div class="notice"><b>How Stickler works:</b> This dashboard does not connect to or read WhatsApp messages. Admins review reports and perform deletions, restrictions or removals directly in WhatsApp. Records are saved in this browser on this device.</div>
-<section class="grid">
-<div class="stat"><span>Members tracked</span><b id="membersCount">0</b><em>Added to this dashboard</em></div>
-<div class="stat"><span>Open reports</span><b id="reportsCount">0</b><em>Awaiting admin review</em></div>
-<div class="stat"><span>Warnings issued</span><b id="warningsCount">0</b><em>Recorded warnings</em></div>
-<div class="stat"><span>Active restrictions</span><b id="restrictionsCount">0</b><em>Tracked by admins</em></div>
-</section>
-<div class="layout">
-<div>
-<section class="card">
-<h2>Add / track a member</h2>
-<form id="memberForm">
-<div class="row"><div class="field"><label>WhatsApp name or display name</label><input id="memberName" required maxlength="60" placeholder="e.g. John"></div><div class="field"><label>Phone number (optional)</label><input id="memberPhone" maxlength="25" placeholder="+254…"></div></div>
-<div class="actions"><button type="submit">＋ Add member</button></div>
-</form>
-</section>
-<section class="card">
-<h2>Record a report or violation</h2>
-<form id="reportForm">
-<div class="row"><div class="field"><label>Member</label><select id="reportMember" required><option value="">Select member</option></select></div><div class="field"><label>Issue</label><select id="reportType"><option>Message flooding</option><option>Repeated messages</option><option>Unwanted links</option><option>Abusive language</option><option>Scam / suspicious activity</option><option>Off-topic spam</option><option>Other</option></select></div></div>
-<div class="field"><label>Details / evidence note</label><textarea id="reportDetails" placeholder="Briefly describe what happened. Do not paste private information unnecessarily."></textarea></div>
-<div class="actions"><button type="submit">＋ Log violation</button></div>
-</form>
-</section>
-<section class="card">
-<h2>Moderation records</h2>
-<div class="tabs"><button class="tab active" data-filter="all">All</button><button class="tab" data-filter="open">Open</button><button class="tab" data-filter="resolved">Resolved</button></div>
-<div id="reportsList" class="list"><div class="empty">No reports recorded yet.</div></div>
-</section>
-</div>
-<div>
-<section class="card">
-<h2>Member watchlist</h2>
-<div id="membersList" class="list"><div class="empty">No members added yet.</div></div>
-</section>
-<section class="card">
-<h2>Admin actions checklist</h2>
-<div class="notice">Use these steps in WhatsApp after reviewing a report.</div>
-<div class="list">
-<div class="item"><div><strong>1. Review the message</strong><small>Confirm the report and identify the member.</small></div><span class="tag">Review</span></div>
-<div class="item"><div><strong>2. Delete spam if appropriate</strong><small>In WhatsApp, long-press the message and choose Delete for everyone when available.</small></div><span class="tag">Manual</span></div>
-<div class="item"><div><strong>3. Warn or remove the member</strong><small>Send a warning, or remove repeat offenders using Group Info.</small></div><span class="tag amber">Admin</span></div>
-<div class="item"><div><strong>4. Limit group messages if needed</strong><small>Temporarily set group permissions so only admins can send messages.</small></div><span class="tag">Control</span></div>
-</div>
-</section>
-<section class="card">
-<h2>Backup & data</h2>
-<p style="color:var(--muted);font-size:12px;line-height:1.5">Your records are stored only in this browser. Export a backup regularly. Other admins will not automatically see your records on their devices.</p>
-<div class="actions"><button class="secondary" id="exportBtn">Export backup</button><label class="button" for="importFile" style="background:#30273c;border:1px solid #493d58">Import backup</label><input id="importFile" type="file" accept="application/json" hidden></div>
-<div class="actions" style="margin-top:10px"><button class="secondary" id="csvBtn">Export reports CSV</button><button class="danger" id="clearBtn">Clear all data</button></div>
-</section>
-</div>
-</div>
-<footer>Stickler • WhatsApp moderation companion • Local browser storage</footer>
-</main>
+<section id="login" class="card login"><h1 style="margin:0 0 6px">Admin sign in</h1><p class="muted">Only approved Stickler administrators can access this workspace.</p><form id="loginForm"><div class="field"><label>Email</label><input id="email" type="email" value="nitrolikegamer@gmail.com" autocomplete="username" required></div><div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password" required></div><div class="actions"><button id="loginBtn">Sign in</button><button type="button" class="secondary" id="resetBtn">Reset password</button></div></form><p class="muted" id="loginMsg" aria-live="polite"></p></section>
+<section id="app">
+<div class="hero"><div><h1>Keep the group under control.</h1><p>Shared reports and member records for approved moderators.</p></div><div class="actions"><a class="btn" href="https://chat.whatsapp.com/D9xOE2MajYF5vSQvxhDTxj?s=cl&p=a&iam=2" target="_blank" rel="noopener">Open WhatsApp group ↗</a><button class="secondary" id="logoutBtn">Sign out</button></div></div>
+<div class="notice"><b>WhatsApp status:</b> This dashboard does not read WhatsApp messages or automatically delete, mute or remove members. Admins must take those actions in WhatsApp. Restriction entries here are reminders only.</div>
+<div class="grid"><div class="stat"><span>Members tracked</span><b id="mc">0</b></div><div class="stat"><span>Open reports</span><b id="rc">0</b></div><div class="stat"><span>Warnings marked</span><b id="wc">0</b></div><div class="stat"><span>Active restriction records</span><b id="xc">0</b></div></div>
+<div class="layout"><div>
+<section class="card"><h2>Add / track a member</h2><form id="memberForm"><div class="row"><div class="field"><label>WhatsApp display name</label><input id="memberName" maxlength="80" required></div><div class="field"><label>Phone (optional)</label><input id="memberPhone" maxlength="25" placeholder="+254…"></div></div><button>Add member</button></form></section>
+<section class="card"><h2>Record a report or violation</h2><form id="reportForm"><div class="row"><div class="field"><label>Member</label><select id="reportMember" required><option value="">Select member</option></select></div><div class="field"><label>Issue</label><select id="category"><option>Message flooding</option><option>Repeated messages</option><option>Unwanted links</option><option>Abusive language</option><option>Scam / suspicious activity</option><option>Off-topic spam</option><option>Other</option></select></div></div><div class="field"><label>Evidence note</label><textarea id="details" maxlength="1500" placeholder="Briefly describe what happened."></textarea></div><button>Log violation</button></form></section>
+<section class="card"><h2>Moderation records</h2><div class="tabs"><button type="button" class="active" data-filter="all">All</button><button type="button" data-filter="open">Open</button><button type="button" data-filter="resolved">Resolved</button></div><div id="reportsList" class="empty">Loading…</div></section></div>
+<div><section class="card"><h2>Member watchlist</h2><div id="membersList" class="empty">Loading…</div></section>
+<section class="card"><h2>Admin action guide</h2><div class="item"><div><strong>1. Review the message</strong><small>Confirm the report and identify the member.</small></div><span class="tag">Review</span></div><div class="item"><div><strong>2. Remove spam</strong><small>Use WhatsApp's available delete option.</small></div><span class="tag">Manual</span></div><div class="item"><div><strong>3. Warn or remove</strong><small>Use WhatsApp Group Info and admin controls.</small></div><span class="tag">Manual</span></div><div class="item"><div><strong>4. Restrict group messages</strong><small>Change group permissions in WhatsApp when needed.</small></div><span class="tag">Manual</span></div></section>
+<section class="card"><h2>Backup</h2><p class="muted">Download a copy of the shared records.</p><button class="secondary" id="exportBtn">Export JSON backup</button></section></div></div></section>
+<footer>Stickler • Shared moderation workspace</footer></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.min.js"></script>
 <script>
-const KEY='stickler_dashboard_v1';
-let db=load(), filter='all';
-function load(){try{return JSON.parse(localStorage.getItem(KEY))||{members:[],reports:[]}}catch(e){return{members:[],reports:[]}}}
-function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
-function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function date(s){return new Date(s).toLocaleString()}
-function memberName(mid){return db.members.find(m=>m.id===mid)?.name||'Unknown member'}
-function activeRestriction(m){return m.restrictedUntil&&m.restrictedUntil>Date.now()}
-function render(){
- document.getElementById('membersCount').textContent=db.members.length;
- document.getElementById('reportsCount').textContent=db.reports.filter(r=>r.status==='open').length;
- document.getElementById('warningsCount').textContent=db.reports.filter(r=>r.warned).length;
- document.getElementById('restrictionsCount').textContent=db.members.filter(activeRestriction).length;
- const sel=document.getElementById('reportMember'), old=sel.value;
- sel.innerHTML='<option value="">Select member</option>'+db.members.map(m=>`<option value="${m.id}">${esc(m.name)}</option>`).join('');
- if(db.members.some(m=>m.id===old))sel.value=old;
- const ml=document.getElementById('membersList');
- ml.innerHTML=db.members.length?db.members.map(m=>{let n=db.reports.filter(r=>r.memberId===m.id).length;return `<div class="item"><div><strong>${esc(m.name)}</strong><small>${esc(m.phone||'No number')} · ${n} logged issue(s)</small>${activeRestriction(m)?`<small style="color:var(--amber)">Restriction tracked until ${date(m.restrictedUntil)}</small>`:''}</div><div class="actions"><button class="small secondary" onclick="warnMember('${m.id}')">Warn</button><button class="small secondary" onclick="restrictMember('${m.id}')">Restrict</button></div></div>`}).join(''):'<div class="empty">No members added yet.</div>';
- const rs=db.reports.filter(r=>filter==='all'||r.status===filter).sort((a,b)=>b.created-a.created);
- document.getElementById('reportsList').innerHTML=rs.length?rs.map(r=>`<div class="item"><div style="min-width:0"><strong>${esc(memberName(r.memberId))} · ${esc(r.type)}</strong><small>${date(r.created)}${r.details?' · '+esc(r.details):''}</small><div class="actions" style="margin-top:8px">${!r.warned?`<button class="small secondary" onclick="warnReport('${r.id}')">Mark warned</button>`:''}${r.status==='open'?`<button class="small" onclick="resolveReport('${r.id}')">Resolve</button>`:'<span class="tag green">Resolved</span>'}<button class="small danger" onclick="deleteReport('${r.id}')">Delete</button></div></div><span class="tag ${r.status==='open'?'red':'green'}">${r.status}</span></div>`).join(''):'<div class="empty">Nothing in this view.</div>';
-}
-document.getElementById('memberForm').addEventListener('submit',e=>{e.preventDefault();let name=document.getElementById('memberName').value.trim();if(!name)return;db.members.push({id:id(),name,phone:document.getElementById('memberPhone').value.trim(),created:Date.now()});e.target.reset();save()});
-document.getElementById('reportForm').addEventListener('submit',e=>{e.preventDefault();let memberId=document.getElementById('reportMember').value;if(!memberId)return;db.reports.push({id:id(),memberId,type:document.getElementById('reportType').value,details:document.getElementById('reportDetails').value.trim(),created:Date.now(),status:'open',warned:false});e.target.reset();save()});
-document.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===b));render()}));
-window.warnMember=mid=>{let r=db.reports.filter(x=>x.memberId===mid&&!x.warned).sort((a,b)=>b.created-a.created)[0];if(r){r.warned=true;save()}else alert('No un-warned report found for this member. Log a report first.')};
-window.warnReport=rid=>{let r=db.reports.find(x=>x.id===rid);if(r){r.warned=true;save()}};
-window.resolveReport=rid=>{let r=db.reports.find(x=>x.id===rid);if(r){r.status='resolved';r.resolved=Date.now();save()}};
-window.deleteReport=rid=>{if(confirm('Delete this moderation record?')){db.reports=db.reports.filter(x=>x.id!==rid);save()}};
-window.restrictMember=mid=>{let raw=prompt('Track a temporary restriction for how many hours? (This does not change WhatsApp permissions.)','24');if(raw===null)return;let h=Number(raw);if(!Number.isFinite(h)||h<=0||h>720){alert('Enter a number from 1 to 720 hours.');return}let m=db.members.find(x=>x.id===mid);m.restrictedUntil=Date.now()+h*3600000;save();alert('Restriction reminder saved. Apply the actual restriction in WhatsApp if appropriate.')};
-document.getElementById('exportBtn').onclick=()=>download('stickler-backup.json',JSON.stringify(db,null,2),'application/json');
-document.getElementById('csvBtn').onclick=()=>{let rows=[['Date','Member','Issue','Details','Status','Warned'],...db.reports.map(r=>[new Date(r.created).toISOString(),memberName(r.memberId),r.type,r.details,r.status,r.warned?'Yes':'No'])];download('stickler-reports.csv',rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv')};
-function download(name,data,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
-document.getElementById('importFile').addEventListener('change',async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!Array.isArray(x.members)||!Array.isArray(x.reports))throw Error();if(confirm('Replace current Stickler data with this backup?')){db=x;save()}}catch(_){alert('That file is not a valid Stickler backup.')}e.target.value=''});
-document.getElementById('clearBtn').onclick=()=>{if(confirm('Permanently clear all Stickler records in this browser? Export a backup first if needed.')){db={members:[],reports:[]};save()}};
-render();
-</script>
-</body></html>
+const sb=supabase.createClient("https://jyakhjzzqzfaeowjukav.supabase.co","sb_publishable_ZNZC-JAidbHmQOWgTm_k_g_y1W-IwhJ");
+const $=id=>document.getElementById(id);let members=[],reports=[],restrictions=[],filter="all",channel=null,admin=null;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function loginMsg(t){$("loginMsg").textContent=t}function show(on){$("login").style.display=on?"none":"block";$("app").style.display=on?"block":"none";$("status").textContent=on?(admin?.role==="owner"?"Owner workspace":"Admin workspace"):"Secure admin workspace"}
+async function checkAdmin(){const {data:{user}}=await sb.auth.getUser();if(!user){show(false);return}const {data,error}=await sb.from("stickler_admins").select("email,role").eq("user_id",user.id).maybeSingle();if(error||!data){await sb.auth.signOut();show(false);loginMsg("This account is not approved for Stickler. Ask the owner to approve it.");return}admin=data;show(true);await load();subscribe()}
+async function load(){const [m,r,x]=await Promise.all([sb.from("stickler_members").select("*").order("created_at",{ascending:false}),sb.from("stickler_reports").select("*").order("created_at",{ascending:false}),sb.from("stickler_restrictions").select("*").order("created_at",{ascending:false})]);const err=m.error||r.error||x.error;if(err){alert("Unable to load records: "+err.message);return}members=m.data||[];reports=r.data||[];restrictions=x.data||[];render()}
+function subscribe(){if(channel)sb.removeChannel(channel);channel=sb.channel("stickler-shared").on("postgres_changes",{event:"*",schema:"public",table:"stickler_members"},load).on("postgres_changes",{event:"*",schema:"public",table:"stickler_reports"},load).on("postgres_changes",{event:"*",schema:"public",table:"stickler_restrictions"},load).subscribe()}
+function render(){$("mc").textContent=members.length;$("rc").textContent=reports.filter(r=>r.status==="open").length;$("wc").textContent=reports.filter(r=>r.warned).length;$("xc").textContent=restrictions.filter(x=>new Date(x.ends_at)>new Date()).length;
+const sel=$("reportMember"),old=sel.value;sel.innerHTML='<option value="">Select member</option>'+members.map(m=>'<option value="'+m.id+'">'+esc(m.display_name)+'</option>').join("");if(members.some(m=>m.id===old))sel.value=old;
+$("membersList").innerHTML=members.length?members.map(m=>'<div class="item"><div><strong>'+esc(m.display_name)+'</strong><small>'+esc(m.phone||"No phone")+'</small></div><button class="secondary" onclick="trackRestriction(\\''+m.id+'\\')">Track restriction</button></div>').join(""):'<div class="empty">No members tracked yet.</div>';
+const list=reports.filter(r=>filter==="all"||r.status===filter);$("reportsList").className=list.length?"":"empty";$("reportsList").innerHTML=list.length?list.map(r=>{const n=members.find(m=>m.id===r.member_id)?.display_name||"Unknown";return '<div class="item"><div><strong>'+esc(n)+' · '+esc(r.category)+'</strong><small>'+new Date(r.created_at).toLocaleString()+' · '+esc(r.details||"No evidence note")+'</small><div class="actions" style="margin-top:7px">'+(r.warned?'<span class="tag">Warned</span>':'<button class="secondary" onclick="markWarned(\\''+r.id+'\\')">Mark warned</button>')+(r.status==="open"?'<button onclick="resolve(\\''+r.id+'\\')">Resolve</button>':'<span class="tag">Resolved</span>')+'</div></div></div>'}).join(""):'No records in this view.'}
+$("loginForm").onsubmit=async e=>{e.preventDefault();$("loginBtn").disabled=true;loginMsg("Signing in…");const {error}=await sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});$("loginBtn").disabled=false;if(error){loginMsg(error.message);return}await checkAdmin()};
+$("resetBtn").onclick=async()=>{const {error}=await sb.auth.resetPasswordForEmail($("email").value.trim(),{redirectTo:location.href.split("?")[0]});loginMsg(error?error.message:"If the email is registered, a password reset link has been sent.")};
+$("logoutBtn").onclick=async()=>{if(channel)await sb.removeChannel(channel);await sb.auth.signOut();admin=null;show(false)};
+$("memberForm").onsubmit=async e=>{e.preventDefault();const {error}=await sb.from("stickler_members").insert({display_name:$("memberName").value.trim(),phone:$("memberPhone").value.trim()||null});if(error){alert(error.message);return}e.target.reset();await load()};
+$("reportForm").onsubmit=async e=>{e.preventDefault();const {error}=await sb.from("stickler_reports").insert({member_id:$("reportMember").value,category:$("category").value,details:$("details").value.trim()||null});if(error){alert(error.message);return}e.target.reset();await load()};
+document.querySelectorAll("[data-filter]").forEach(b=>b.onclick=()=>{filter=b.dataset.filter;document.querySelectorAll("[data-filter]").forEach(x=>x.classList.toggle("active",x===b));render()});
+window.markWarned=async id=>{const {error}=await sb.from("stickler_reports").update({warned:true}).eq("id",id);if(error)alert(error.message);else load()};
+window.resolve=async id=>{const {error}=await sb.from("stickler_reports").update({status:"resolved",resolved_at:new Date().toISOString()}).eq("id",id);if(error)alert(error.message);else load()};
+window.trackRestriction=async id=>{const h=Number(prompt("Track for how many hours? This does not change WhatsApp permissions.","24"));if(!Number.isFinite(h)||h<1||h>720)return;const {error}=await sb.from("stickler_restrictions").insert({member_id:id,reason:"Temporary restriction tracked in Stickler",ends_at:new Date(Date.now()+h*3600000).toISOString(),applied_in_whatsapp:false});if(error)alert(error.message);else load()};
+$("exportBtn").onclick=()=>{const blob=new Blob([JSON.stringify({exported_at:new Date().toISOString(),members,reports,restrictions},null,2)],{type:"application/json"}),a=document.createElement("a"),u=URL.createObjectURL(blob);a.href=u;a.download="stickler-backup.json";a.click();URL.revokeObjectURL(u)};
+(async()=>{const {data:{session}}=await sb.auth.getSession();if(session)await checkAdmin();sb.auth.onAuthStateChange((_e,s)=>{if(!s){admin=null;show(false)}})})();
+</script></body></html>
