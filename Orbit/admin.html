@@ -1,50 +1,172 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Orbit Admin</title>
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orbit Admin — Demo</title>
 <style>
 :root{color-scheme:dark;--bg:#0c0915;--panel:#171126;--muted:#aaa0bb;--pink:#ff5bbd;--violet:#9d7bff;--line:#302641}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% 0%,#24133d 0,transparent 42%),var(--bg);color:#f8f5ff;font:15px system-ui,sans-serif}
-header{padding:18px 5vw;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.logo{font-size:22px;font-weight:900}.logo span{color:var(--pink)}main{max-width:1150px;margin:auto;padding:34px 18px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin:14px 0}.muted{color:var(--muted)}input,select,textarea{padding:12px;border:1px solid var(--line);background:#100c1b;color:white;border-radius:10px;font:inherit;width:100%;margin:6px 0}.btn{border:0;border-radius:10px;padding:10px 14px;background:linear-gradient(120deg,var(--violet),var(--pink));color:white;font-weight:800;cursor:pointer;margin:3px}.btn.alt{background:#302044}.btn.danger{background:#762d50}.tabs{display:flex;gap:8px;flex-wrap:wrap}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.stat{padding:14px;background:#100c1b;border:1px solid var(--line);border-radius:12px}.stat b{font-size:24px;display:block}.item{border-top:1px solid var(--line);padding:16px 0}.item:first-child{border:0}.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.hidden{display:none!important}.notice{padding:12px;background:#291b39;border-radius:10px;margin:10px 0}a{color:#ff9cda}@media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}}
-</style></head><body><header><a class="logo" href="index.html" style="text-decoration:none;color:white">orbit<span>.</span> <small class="muted">ADMIN</small></a><a href="index.html">View directory ↗</a></header>
-<main><h1>Admin dashboard</h1><p class="muted">Review submissions, moderate reports and manage the public directory.</p>
-<section id="login" class="panel"><h2>Administrator sign-in</h2><p class="muted">Enter your approved admin email. We’ll send a secure one-time sign-in link.</p><input id="email" type="email" value="nitrolikegamer@gmail.com" autocomplete="email"><button class="btn" id="send">Send sign-in link</button><p id="loginMsg" class="muted"></p></section>
-<section id="waiting" class="panel hidden"><h2>Checking administrator access…</h2><p class="muted" id="waitMsg"></p><button class="btn alt" id="signout">Sign out</button></section>
-<section id="dashboard" class="hidden">
-<div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><b id="who"></b><div class="muted">Administrator</div></div><button class="btn alt" id="logout">Sign out</button></div></div>
-<div class="stats"><div class="stat"><span class="muted">Pending</span><b id="pendingCount">0</b></div><div class="stat"><span class="muted">Approved</span><b id="approvedCount">0</b></div><div class="stat"><span class="muted">Rejected</span><b id="rejectedCount">0</b></div><div class="stat"><span class="muted">Open reports</span><b id="reportCount">0</b></div></div>
-<div class="panel"><div class="tabs"><button class="btn" data-tab="pending">Pending</button><button class="btn alt" data-tab="approved">Approved</button><button class="btn alt" data-tab="rejected">Rejected</button><button class="btn alt" data-tab="reports">Reports</button></div><div id="items" style="margin-top:16px"></div></div>
-</section></main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script>
-const db=window.supabase.createClient(window.ORBIT_SUPABASE_URL,window.ORBIT_SUPABASE_KEY);
-const $=id=>document.getElementById(id);let currentTab='pending',currentUser=null;
-function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-async function check(){
- const {data:{session}}=await db.auth.getSession();if(!session){$('login').classList.remove('hidden');$('dashboard').classList.add('hidden');$('waiting').classList.add('hidden');return}
- currentUser=session.user;$('login').classList.add('hidden');$('waiting').classList.remove('hidden');$('waitMsg').textContent='Signed in as '+session.user.email+'. Checking your admin role…';
- const {data,error}=await db.from('admin_profiles').select('role').eq('user_id',session.user.id).maybeSingle();
- if(error||!data){$('waitMsg').textContent='Your email is signed in, but administrator access has not yet been assigned. Keep this page open and ask the project owner to finish the one-time admin approval.';return}
- if(!['admin','moderator'].includes(data.role)){$('waitMsg').textContent='This account does not have an administrator role.';return}
- $('waiting').classList.add('hidden');$('dashboard').classList.remove('hidden');$('who').textContent=session.user.email;await refresh();
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 20% 0%,#24133d 0,transparent 42%),var(--bg);color:#f8f5ff;font:15px system-ui,sans-serif}
+header{padding:18px 5vw;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:22px;font-weight:900}.logo span{color:var(--pink)}
+main{max-width:1150px;margin:auto;padding:30px 18px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin:14px 0}
+.muted{color:var(--muted)}
+.btn{border:0;border-radius:10px;padding:10px 14px;background:linear-gradient(120deg,var(--violet),var(--pink));color:white;font-weight:800;cursor:pointer;margin:3px}
+.btn.alt{background:#302044}.btn.danger{background:#762d50}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{padding:14px;background:#100c1b;border:1px solid var(--line);border-radius:12px}
+.stat b{font-size:24px;display:block}
+.item{border-top:1px solid var(--line);padding:16px 0}
+.item:first-child{border:0}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.notice{padding:13px;background:#291b39;border:1px solid #58345e;border-radius:10px;margin:15px 0}
+.badge{display:inline-block;background:#49316b;padding:5px 10px;border-radius:20px;color:#fff;font-size:11px;font-weight:800}
+a{color:#ff9cda}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header>
+<a class="logo" href="index.html" style="text-decoration:none;color:white">orbit<span>.</span> <small class="muted">ADMIN</small></a>
+<a href="index.html">View directory ↗</a>
+</header>
+
+<main>
+<h1>Admin dashboard</h1>
+<p class="muted">Manage a demonstration of the Orbit directory dashboard.</p>
+
+<div class="notice">
+<span class="badge">DEMO MODE</span>
+<p>This is a trial dashboard. All listings and actions are sample data stored in this browser session. Nothing here changes the live directory or Supabase database.</p>
+</div>
+
+<div class="stats">
+<div class="stat"><span class="muted">Pending</span><b id="pendingCount">0</b></div>
+<div class="stat"><span class="muted">Approved</span><b id="approvedCount">0</b></div>
+<div class="stat"><span class="muted">Rejected</span><b id="rejectedCount">0</b></div>
+<div class="stat"><span class="muted">Open reports</span><b id="reportCount">0</b></div>
+</div>
+
+<section class="panel">
+<div class="tabs">
+<button class="btn" data-tab="pending">Pending</button>
+<button class="btn alt" data-tab="approved">Approved</button>
+<button class="btn alt" data-tab="rejected">Rejected</button>
+<button class="btn alt" data-tab="reports">Reports</button>
+</div>
+<div id="items" style="margin-top:16px"></div>
+</section>
+
+<button class="btn alt" id="reset">Reset demo data</button>
+</main>
+
+<script>
+const samples=[
+{id:1,name:"Kenya Tech Community",category:"Technology",description:"A community for technology discussions, news and learning.",invite_url:"https://t.me/",country:"Kenya",language:"English",age_rating:"all_ages",status:"pending"},
+{id:2,name:"Worldwide Gamers",category:"Gaming",description:"Meet gamers and discuss your favourite games.",invite_url:"https://t.me/",country:"Worldwide",language:"English",age_rating:"all_ages",status:"pending"},
+{id:3,name:"Business Network Africa",category:"Business",description:"Business discussions and networking.",invite_url:"https://t.me/",country:"Kenya",language:"English",age_rating:"all_ages",status:"approved"},
+{id:4,name:"Social Connections",category:"Social & Chat",description:"Meet new people and make friends.",invite_url:"https://t.me/",country:"Worldwide",language:"English",age_rating:"all_ages",status:"rejected"}
+];
+
+const demoReports=[
+{id:1,reason:"Broken link",details:"The Telegram invite link may no longer work.",status:"open"},
+{id:2,reason:"Misleading description",details:"The listing description may not match its content.",status:"open"}
+];
+
+let listings=JSON.parse(JSON.stringify(samples));
+let reports=JSON.parse(JSON.stringify(demoReports));
+let currentTab="pending";
+const $=id=>document.getElementById(id);
+
+function esc(s=""){
+return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
-async function refresh(){
- const {data:all}=await db.from('listings').select('id,status');const rows=all||[];
- $('pendingCount').textContent=rows.filter(x=>x.status==='pending').length;$('approvedCount').textContent=rows.filter(x=>x.status==='approved').length;$('rejectedCount').textContent=rows.filter(x=>x.status==='rejected').length;
- const {data:reports}=await db.from('listing_reports').select('id,status');$('reportCount').textContent=(reports||[]).filter(x=>['open','reviewing'].includes(x.status)).length;
- await render();
+
+function refresh(){
+$("pendingCount").textContent=listings.filter(x=>x.status==="pending").length;
+$("approvedCount").textContent=listings.filter(x=>x.status==="approved").length;
+$("rejectedCount").textContent=listings.filter(x=>x.status==="rejected").length;
+$("reportCount").textContent=reports.filter(x=>x.status==="open").length;
+render();
 }
-async function render(){
- const root=$('items');root.innerHTML='<p class="muted">Loading…</p>';
- if(currentTab==='reports'){
-  const {data,error}=await db.from('listing_reports').select('id,listing_id,reason,details,reporter_email,status,created_at').in('status',['open','reviewing']).order('created_at',{ascending:false}).limit(100);
-  if(error){root.textContent=error.message;return}if(!data?.length){root.innerHTML='<p class="muted">No open reports.</p>';return}
-  root.innerHTML=data.map(r=>`<div class="item"><b>${esc(r.reason)}</b> <span class="muted">· ${esc(r.status)}</span><p class="muted">${esc(r.details||'No extra details')} · listing ${esc(r.listing_id)}</p><div class="actions"><button class="btn" onclick="reportStatus('${r.id}','resolved')">Resolve</button><button class="btn alt" onclick="reportStatus('${r.id}','dismissed')">Dismiss</button></div></div>`).join('');return;
- }
- const {data,error}=await db.from('listings').select('*').eq('status',currentTab).order('created_at',{ascending:currentTab==='pending'}).limit(100);
- if(error){root.textContent=error.message;return}if(!data?.length){root.innerHTML='<p class="muted">No '+currentTab+' listings.</p>';return}
- root.innerHTML=data.map(r=>`<div class="item"><b>${esc(r.name)}</b> <span class="muted">· ${esc(r.category)} · ${r.age_rating==='18_plus'?'18+':'All ages'}</span><p class="muted">${esc(r.description)}</p><p><a href="${esc(r.invite_url)}" target="_blank" rel="noopener">Open Telegram link ↗</a> · ${esc([r.country,r.language].filter(Boolean).join(' / '))}</p>${r.contact_email?`<p class="muted">${esc(r.contact_email)}</p>`:''}<div class="actions">${currentTab!=='approved'?`<button class="btn" onclick="setStatus('${r.id}','approved')">Approve</button>`:''}${currentTab!=='rejected'?`<button class="btn alt" onclick="setStatus('${r.id}','rejected')">Reject</button>`:''}<button class="btn danger" onclick="setStatus('${r.id}','removed')">Remove</button></div></div>`).join('');
+
+function render(){
+const root=$("items");
+
+if(currentTab==="reports"){
+const rows=reports.filter(x=>x.status==="open");
+root.innerHTML=rows.length?rows.map(r=>`
+<div class="item">
+<b>${esc(r.reason)}</b>
+<p class="muted">${esc(r.details)}</p>
+<div class="actions">
+<button class="btn" onclick="resolveReport(${r.id})">Resolve</button>
+<button class="btn alt" onclick="dismissReport(${r.id})">Dismiss</button>
+</div>
+</div>`).join(""):'<p class="muted">No open reports.</p>';
+return;
 }
-window.setStatus=async(id,status)=>{const {error}=await db.from('listings').update({status,reviewed_by:currentUser.id,reviewed_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq('id',id);if(error)alert(error.message);else refresh()};
-window.reportStatus=async(id,status)=>{const {error}=await db.from('listing_reports').update({status,reviewed_by:currentUser.id}).eq('id',id);if(error)alert(error.message);else refresh()};
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{currentTab=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.className='btn alt');b.className='btn';render()});
-$('send').onclick=async()=>{const email=$('email').value.trim();$('loginMsg').textContent='Sending…';const {error}=await db.auth.signInWithOtp({email,options:{emailRedirectTo:location.href,shouldCreateUser:true}});$('loginMsg').textContent=error?error.message:'Check your email for the secure sign-in link.'};
-$('logout').onclick=$('signout').onclick=async()=>{await db.auth.signOut();location.reload()};
-db.auth.onAuthStateChange(()=>setTimeout(check,0));check();
-</script></body></html>
+
+const rows=listings.filter(x=>x.status===currentTab);
+root.innerHTML=rows.length?rows.map(r=>`
+<div class="item">
+<b>${esc(r.name)}</b>
+<span class="muted"> · ${esc(r.category)} · ${r.age_rating==="18_plus"?"18+":"All ages"}</span>
+<p class="muted">${esc(r.description)}</p>
+<p class="muted">${esc(r.country)} · ${esc(r.language)}</p>
+<div class="actions">
+${currentTab!=="approved"?`<button class="btn" onclick="changeStatus(${r.id},'approved')">Approve</button>`:""}
+${currentTab!=="rejected"?`<button class="btn alt" onclick="changeStatus(${r.id},'rejected')">Reject</button>`:""}
+<button class="btn danger" onclick="removeListing(${r.id})">Remove</button>
+</div>
+</div>`).join(""):`<p class="muted">No ${esc(currentTab)} demo listings.</p>`;
+}
+
+window.changeStatus=(id,status)=>{
+const item=listings.find(x=>x.id===id);
+if(item)item.status=status;
+refresh();
+};
+
+window.removeListing=id=>{
+listings=listings.filter(x=>x.id!==id);
+refresh();
+};
+
+window.resolveReport=id=>{
+const report=reports.find(x=>x.id===id);
+if(report)report.status="resolved";
+refresh();
+};
+
+window.dismissReport=id=>{
+const report=reports.find(x=>x.id===id);
+if(report)report.status="dismissed";
+refresh();
+};
+
+document.querySelectorAll("[data-tab]").forEach(btn=>{
+btn.onclick=()=>{
+currentTab=btn.dataset.tab;
+document.querySelectorAll("[data-tab]").forEach(x=>x.className="btn alt");
+btn.className="btn";
+render();
+};
+});
+
+$("reset").onclick=()=>{
+listings=JSON.parse(JSON.stringify(samples));
+reports=JSON.parse(JSON.stringify(demoReports));
+currentTab="pending";
+document.querySelectorAll("[data-tab]").forEach(x=>x.className=x.dataset.tab==="pending"?"btn":"btn alt");
+refresh();
+};
+
+refresh();
+</script>
+</body>
+</html>
