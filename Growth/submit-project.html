@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Publish a project | Megavallia Growth Hub</title>
+<link rel="stylesheet" href="styles.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script><script src="shared.js"></script>
+<script defer src="submit.js"></script>
+</head>
+<body>
+<header><a class="brand" href="builder.html">Megavallia <span>Growth Hub</span></a><nav><a href="my-projects.html">My projects</a><button data-logout>Log out</button></nav></header>
+<main class="wrap" style="max-width:760px">
+<h1>Publish a project</h1>
+<p class="muted">Show workers what you are building. Your project is reviewed before it appears in discovery.</p>
+<form id="projectForm" class="panel">
+<label>Project screenshot *</label>
+<input name="project_image" type="file" accept="image/jpeg,image/png,image/webp" required>
+<p class="small">Upload a screenshot of your app, website, game or product. JPG, PNG or WebP; maximum 5 MB.</p>
+<label>Project name *</label><input name="title" required minlength="3" maxlength="100">
+<label>Category *</label>
+<select name="category" required><option value="">Choose category</option><option>Mobile app</option><option>Website</option><option>SaaS</option><option>AI tool</option><option>Game</option><option>Other</option></select>
+<label>About this project *</label><textarea name="description" required minlength="30" maxlength="5000" rows="5" placeholder="Explain what your project does, who it helps and what you want to achieve."></textarea>
+<label>Website or app link</label><input name="website_url" type="url" placeholder="https://">
+<label>What help do you need?</label><textarea name="help_needed" rows="3" placeholder="For example: usability testing, bug reports, feedback or early users."></textarea>
+<div class="row">
+<div><label>Workers needed</label><input name="tester_slots" type="number" min="0" max="10000" value="0"></div>
+<div><label>Reward per worker</label><input name="reward_amount" type="number" min="0" step="0.01" value="0"></div>
+<div><label>Reward currency</label><select name="reward_currency"><option>USD</option><option>KES</option><option>EUR</option><option>GBP</option></select></div>
+</div>
+<label>Application deadline (optional)</label><input name="application_deadline" type="datetime-local">
+<div class="card">
+<h2>Featured placement payment (optional)</h2>
+<p class="small">Standard project review is separate from paid Featured placement. If you have already paid the Featured fee through PayPal, submit the transaction details below. You can also do this later from My Projects.</p>
+<label>PayPal transaction ID</label><input name="paypal_transaction_id" maxlength="200" placeholder="PayPal transaction ID">
+<div class="row">
+<div><label>Amount paid</label><input name="payment_amount" type="number" min="0.01" step="0.01" placeholder="Amount"></div>
+<div><label>Currency</label><select name="payment_currency"><option value="USD">USD</option></select></div>
+</div>
+<label>Message to admin</label><textarea name="payment_message" rows="3" maxlength="1000" placeholder="I have sent the Featured placement payment. Please verify this transaction."></textarea>
+<p class="small">A payment notification is not confirmation of payment. An admin must verify it in PayPal.</p>
+</div>
+<p class="small">Basic approved listings expire after 30 days. Featured placement has a separate expiry set by an admin. Unpaid projects are not Featured.</p>
+<button type="submit">Submit project</button><div id="notice" class="notice"></div>
+</form>
+</main>
+</body></html>
