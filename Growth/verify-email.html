@@ -1,0 +1,49 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Verify email · Growth Hub</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="shared.js"></script>
+  <script defer src="verify-email.js"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="index.html">Megavallia <span>Growth Hub</span></a>
+    <a href="login.html">Log in</a>
+  </header>
+
+  <main class="wrap" style="max-width:480px">
+    <div class="panel">
+      <h1>Verify your email</h1>
+      <p class="muted">Enter the six-digit code sent to your email address.</p>
+
+      <form id="verifyForm">
+        <label>Verification code</label>
+        <input
+          id="verificationCode"
+          type="text"
+          inputmode="numeric"
+          pattern="[0-9]{6}"
+          maxlength="6"
+          placeholder="000000"
+          required
+        >
+        <button type="submit">Verify email</button>
+      </form>
+
+      <button type="button" id="resendCode">Resend code</button>
+      <div id="notice" class="notice"></div>
+
+      <p class="small">
+        Already verified? <a href="login.html">Log in</a>.
+      </p>
+    </div>
+  </main>
+</body>
+                                                         </html>
+                                                         
