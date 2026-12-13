@@ -13,7 +13,13 @@ document.addEventListener("DOMContentLoaded", () => {
       body: JSON.stringify(body)
     });
 
-    const data = await response.json();
+    let data;
+
+    try {
+      data = await response.json();
+    } catch {
+      throw new Error("The server returned an invalid response. Please try again.");
+    }
 
     if (!response.ok) {
       throw new Error(data.error || "Request failed.");
@@ -25,6 +31,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (login) {
     login.addEventListener("submit", async (e) => {
       e.preventDefault();
+
       const btn = login.querySelector("button");
       btn.disabled = true;
 
@@ -41,6 +48,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         GH.message(notice, "Signed in. Opening your dashboard…");
         location.href = "choose-role.html";
+
       } catch (err) {
         GH.message(notice, err.message || "Login failed.", true);
       } finally {
@@ -52,6 +60,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (reg) {
     reg.addEventListener("submit", async (e) => {
       e.preventDefault();
+
       const btn = reg.querySelector("button");
       btn.disabled = true;
 
@@ -59,6 +68,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const email = document.getElementById("email").value.trim();
         const password = document.getElementById("password").value;
 
+        // Create the account using the shared Megavallia identity.
         const { data, error } = await gh.auth.signUp({
           email,
           password
@@ -66,23 +76,36 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (error) throw error;
 
-        if (!data.user || data.session) {
-          throw new Error(
-            "Registration could not be completed. If you already have a Megavallia account, please log in."
-          );
+        if (!data.user) {
+          throw new Error("Account creation failed. Please try again.");
         }
 
-        await gh.auth.signOut();
+        // Clear any automatically-created session.
+        if (data.session) {
+          await gh.auth.signOut();
+        }
 
+        // Request the six-digit verification code through Resend.
         await api("/verification/request", { email });
 
-        sessionStorage.setItem("gh_pending_verification_email", email);
+        sessionStorage.setItem(
+          "gh_pending_verification_email",
+          email
+        );
 
-        GH.message(notice, "Verification code sent. Opening verification…");
+        GH.message(
+          notice,
+          "Verification code sent. Opening verification…"
+        );
+
         location.href = "verify-email.html";
 
       } catch (err) {
-        GH.message(notice, err.message || "Registration failed.", true);
+        GH.message(
+          notice,
+          err.message || "Registration failed.",
+          true
+        );
       } finally {
         btn.disabled = false;
       }
