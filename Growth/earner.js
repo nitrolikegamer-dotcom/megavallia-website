@@ -1,0 +1,1 @@
+document.addEventListener("DOMContentLoaded",async()=>{const u=await GH.requireUser();if(!u)return;const m=await GH.membership(u.id);if(!m?.is_earner){location.href="choose-role.html"}});

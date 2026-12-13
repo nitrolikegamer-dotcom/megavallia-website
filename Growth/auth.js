@@ -1,0 +1,5 @@
+document.addEventListener("DOMContentLoaded",()=>{
+ const login=document.getElementById("loginForm"),reg=document.getElementById("registerForm"),notice=document.getElementById("notice");
+ async function submit(form,mode){form.addEventListener("submit",async e=>{e.preventDefault();const btn=form.querySelector("button");btn.disabled=true;try{const email=document.getElementById("email").value.trim(),password=document.getElementById("password").value;let r=mode==="login"?await gh.auth.signInWithPassword({email,password}):await gh.auth.signUp({email,password,options:{emailRedirectTo:location.origin+"/login.html"}});if(r.error)throw r.error;if(mode==="register"&&!r.data.session){GH.message(notice,"Account created. Check your email to confirm, then log in.");}else{GH.message(notice,"Signed in. Opening your dashboard…");location.href="choose-role.html";}}catch(err){GH.message(notice,err.message||"Could not authenticate.",true)}finally{btn.disabled=false}})}
+ if(login)submit(login,"login");if(reg)submit(reg,"register");
+});

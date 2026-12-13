@@ -1,0 +1,1 @@
+document.addEventListener("DOMContentLoaded",async()=>{const u=await GH.requireUser();if(!u)return;try{const m=await GH.membership(u.id);if(!m?.is_builder){location.href="choose-role.html";return}}catch(e){document.getElementById("notice").className="notice error";document.getElementById("notice").textContent=e.message}});
