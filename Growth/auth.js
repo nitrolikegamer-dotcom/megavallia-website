@@ -6,115 +6,87 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const AUTH_API = "https://megavallia.onrender.com/api/auth";
 
-  async function requestCode(email) {
-    const response = await fetch(
-      `${AUTH_API}/verification/request`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email })
-      }
-    );
+  async function api(path, body) {
+    const response = await fetch(`${AUTH_API}${path}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    });
 
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(data.error || "Could not send verification code.");
+      throw new Error(data.error || "Request failed.");
     }
 
     return data;
   }
 
-  async function verifyCode(email, code) {
-    const response = await fetch(
-      `${AUTH_API}/verification/verify`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, code })
-      }
-    );
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.error || "Email verification failed.");
-    }
-
-    return data;
-  }
-
-  async function submit(form, mode) {
-    form.addEventListener("submit", async (e) => {
+  if (login) {
+    login.addEventListener("submit", async (e) => {
       e.preventDefault();
-
-      const btn = form.querySelector("button");
+      const btn = login.querySelector("button");
       btn.disabled = true;
 
       try {
         const email = document.getElementById("email").value.trim();
         const password = document.getElementById("password").value;
 
-        if (mode === "login") {
-          const result = await gh.auth.signInWithPassword({
-            email,
-            password
-          });
-
-          if (result.error) throw result.error;
-
-          GH.message(notice, "Signed in. Opening your dashboard…");
-          location.href = "choose-role.html";
-          return;
-        }
-
-        // Register using the existing Megavallia Supabase account.
-        const result = await gh.auth.signUp({
+        const { error } = await gh.auth.signInWithPassword({
           email,
-          password,
-          options: {
-            emailRedirectTo: location.origin + "/login.html"
-          }
+          password
         });
 
-        if (result.error) throw result.error;
+        if (error) throw error;
 
-        // Do not create a second account if this email already exists.
-        if (!result.data.user || result.data.session) {
-          throw new Error(
-            "Registration could not be completed. Please try logging in."
-          );
-        }
-
-        // Prevent an unverified signup session from remaining active.
-        await gh.auth.signOut();
-
-        await requestCode(email);
-
-        // Keep the email for the verification form.
-        sessionStorage.setItem("gh_pending_verification_email", email);
-
-        GH.message(
-          notice,
-          "Account created. A six-digit verification code has been sent to your email."
-        );
-
-        // The verification page will be added separately.
-        location.href = "verify-email.html";
-
+        GH.message(notice, "Signed in. Opening your dashboard…");
+        location.href = "choose-role.html";
       } catch (err) {
-        GH.message(
-          notice,
-          err.message || "Could not authenticate.",
-          true
-        );
+        GH.message(notice, err.message || "Login failed.", true);
       } finally {
         btn.disabled = false;
       }
     });
   }
 
-  if (login) submit(login, "login");
-  if (reg) submit(reg, "register");
+  if (reg) {
+    reg.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = reg.querySelector("button");
+      btn.disabled = true;
+
+      try {
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value;
+
+        const { data, error } = await gh.auth.signUp({
+          email,
+          password
+        });
+
+        if (error) throw error;
+
+        if (!data.user || data.session) {
+          throw new Error(
+            "Registration could not be completed. If you already have a Megavallia account, please log in."
+          );
+        }
+
+        await gh.auth.signOut();
+
+        await api("/verification/request", { email });
+
+        sessionStorage.setItem("gh_pending_verification_email", email);
+
+        GH.message(notice, "Verification code sent. Opening verification…");
+        location.href = "verify-email.html";
+
+      } catch (err) {
+        GH.message(notice, err.message || "Registration failed.", true);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  }
 });
-       
+          
