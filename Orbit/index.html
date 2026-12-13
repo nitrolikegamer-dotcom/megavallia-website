@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orbit — Telegram Communities</title>
+<meta name="description" content="Discover Telegram groups and channels from around the world.">
+<style>
+:root{color-scheme:dark;--bg:#0c0915;--panel:#171126;--muted:#a9a0bb;--pink:#ff5bbd;--violet:#9d7bff;--line:#302641}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% 0%,#24133d 0,transparent 42%),var(--bg);color:#f8f5ff;font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px max(5vw,18px);border-bottom:1px solid var(--line);position:sticky;top:0;background:#0c0915eF;backdrop-filter:blur(12px);z-index:3}
+.logo{font-weight:900;font-size:24px;letter-spacing:.3px}.logo span{color:var(--pink)}a{color:inherit;text-decoration:none}.nav{display:flex;gap:20px;color:var(--muted);font-size:14px}
+main{max-width:1100px;margin:auto;padding:44px 18px 80px}.hero{text-align:center;padding:44px 0 28px}.eyebrow{color:var(--pink);font-weight:700;letter-spacing:2px;font-size:12px}.hero h1{font-size:clamp(36px,7vw,64px);line-height:1.04;margin:14px 0}.hero p{color:var(--muted);max-width:650px;margin:0 auto 24px;line-height:1.7}
+.search{display:flex;gap:8px;max-width:720px;margin:20px auto}.search input{flex:1;min-width:0}.field,select,textarea{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:#100c1b;color:white;font:inherit}.btn{border:0;border-radius:12px;padding:13px 18px;background:linear-gradient(120deg,var(--violet),var(--pink));color:white;font-weight:800;cursor:pointer}.btn.secondary{background:#211832;border:1px solid var(--line)}.filters{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0 28px}
+h2{font-size:24px;margin:30px 0 14px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}.card{padding:18px;border:1px solid var(--line);background:#171126;border-radius:18px}.card h3{margin:0 0 7px}.muted{color:var(--muted);font-size:14px;line-height:1.55}.tag{display:inline-block;background:#302044;color:#e7d9ff;border-radius:99px;padding:5px 9px;font-size:11px;margin:4px 5px 8px 0}.tag.adult{background:#52213f;color:#ffc7e7}.join{display:inline-block;margin-top:12px;color:#ff9cda;font-weight:700}.empty{color:var(--muted);padding:22px;border:1px dashed var(--line);border-radius:14px;text-align:center}
+section{margin-top:36px}.submitbox{background:linear-gradient(130deg,#24183a,#35152f);border:1px solid #58345e;padding:24px;border-radius:20px;display:flex;justify-content:space-between;gap:18px;align-items:center}
+footer{border-top:1px solid var(--line);padding:24px 18px;color:var(--muted);text-align:center;font-size:13px}
+dialog{border:1px solid var(--line);border-radius:18px;background:#171126;color:white;width:min(540px,calc(100% - 24px));padding:22px}dialog::backdrop{background:#05030bcc}form{display:grid;gap:11px}.formrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:650px){.nav{gap:10px;font-size:12px}.filters{grid-template-columns:1fr}.search{flex-direction:column}.submitbox{display:block}.formrow{grid-template-columns:1fr}}
+</style></head>
+<body>
+<header><a class="logo" href="#">orbit<span>.</span></a><nav class="nav"><a href="#directory">Explore</a><a href="#submit">Submit a group</a><a href="admin.html">Admin</a></nav></header>
+<main>
+<div class="hero"><div class="eyebrow">FIND YOUR PEOPLE</div><h1>Discover Telegram<br><span style="color:var(--pink)">communities</span> worldwide.</h1><p>Explore public groups and channels by topic, country and language. Listings are reviewed before they appear.</p>
+<div class="search"><input class="field" id="search" placeholder="Search communities, topics or keywords"><button class="btn" id="searchBtn">Search</button></div></div>
+<section id="directory"><h2>Explore the directory</h2><div class="filters">
+<select id="category"><option value="">All categories</option><option>Social & Chat</option><option>Dating & Singles</option><option>18+ Communities</option><option>Gaming</option><option>Technology</option><option>Education</option><option>Business</option><option>Entertainment</option><option>Other</option></select>
+<input class="field" id="country" placeholder="Country (e.g. Kenya)"><input class="field" id="language" placeholder="Language (e.g. English)">
+</div><div class="grid" id="listings"><div class="empty">Loading approved communities…</div></div></section>
+<section id="submit"><div class="submitbox"><div><h2 style="margin:0 0 8px">Have a Telegram community?</h2><div class="muted">Add your public group or channel for free. Every submission is reviewed.</div></div><button class="btn" id="openSubmit">Submit listing</button></div></section>
+<section><h2>Community safety</h2><div class="grid"><div class="card"><h3>Reviewed listings</h3><p class="muted">Submissions are checked before publication. Report broken, misleading or harmful links.</p></div><div class="card"><h3>Clear age labels</h3><p class="muted">Adult-rated listings are labelled 18+. Orbit does not host adult content or verify a visitor’s age.</p></div><div class="card"><h3>Use care</h3><p class="muted">Telegram communities are operated by third parties. Review their rules and protect your personal information.</p></div></div></section>
+</main><footer>© <span id="year"></span> Orbit Directory · Independent Telegram community directory</footer>
+<dialog id="submitDialog"><h2 style="margin-top:0">Submit a Telegram listing</h2><form id="submitForm">
+<input class="field" name="name" placeholder="Group or channel name" required maxlength="100">
+<input class="field" name="invite_url" placeholder="https://t.me/yourcommunity" required>
+<textarea class="field" name="description" placeholder="What is this community about? (10–1000 characters)" required minlength="10" maxlength="1000"></textarea>
+<div class="formrow"><select name="category" required><option value="">Choose category</option><option>Social & Chat</option><option>Dating & Singles</option><option>18+ Communities</option><option>Gaming</option><option>Technology</option><option>Education</option><option>Business</option><option>Entertainment</option><option>Other</option></select><select name="age_rating"><option value="all_ages">All ages</option><option value="18_plus">18+</option></select></div>
+<div class="formrow"><input class="field" name="country" placeholder="Country (optional)"><input class="field" name="language" placeholder="Language (optional)"></div>
+<input class="field" name="contact_email" type="email" placeholder="Contact email (optional)">
+<label class="muted"><input type="checkbox" required> I confirm I can submit this public link and agree to directory review.</label>
+<div style="display:flex;gap:8px"><button class="btn" type="submit">Send for review</button><button class="btn secondary" type="button" id="closeSubmit">Cancel</button></div><p class="muted" id="formStatus"></p></form></dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script>
+<script>
+const db=window.supabase.createClient(window.ORBIT_SUPABASE_URL,window.ORBIT_SUPABASE_KEY);
+const el=id=>document.getElementById(id); el('year').textContent=new Date().getFullYear();
+function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function safeTelegram(u){try{const x=new URL(u);return ['t.me','telegram.me'].includes(x.hostname.toLowerCase())&&x.protocol==='https:'?x.href:null}catch{return null}}
+async function load(){
+ let q=db.from('listings').select('id,name,invite_url,description,category,country,language,age_rating').eq('status','approved').order('created_at',{ascending:false}).limit(100);
+ if(el('category').value)q=q.eq('category',el('category').value);
+ if(el('country').value.trim())q=q.ilike('country','%'+el('country').value.trim()+'%');
+ if(el('language').value.trim())q=q.ilike('language','%'+el('language').value.trim()+'%');
+ if(el('search').value.trim())q=q.or('name.ilike.%'+el('search').value.trim()+'%,description.ilike.%'+el('search').value.trim()+'%,category.ilike.%'+el('search').value.trim()+'%');
+ const {data,error}=await q; const root=el('listings');
+ if(error){root.innerHTML='<div class="empty">Could not load listings. Please try again later.</div>';return}
+ if(!data?.length){root.innerHTML='<div class="empty">No approved listings match yet. Be the first to submit one.</div>';return}
+ root.innerHTML=data.map(x=>{const url=safeTelegram(x.invite_url);return `<article class="card"><h3>${esc(x.name)}</h3><span class="tag">${esc(x.category)}</span>${x.age_rating==='18_plus'?'<span class="tag adult">18+</span>':''}<p class="muted">${esc(x.description)}</p><div class="muted">${esc([x.country,x.language].filter(Boolean).join(' · '))}</div>${url?`<a class="join" href="${url}" target="_blank" rel="noopener noreferrer">Open on Telegram ↗</a>`:''}</article>`}).join('');
+}
+['category','country','language'].forEach(id=>el(id).addEventListener('change',load));el('searchBtn').onclick=load;el('search').addEventListener('keydown',e=>{if(e.key==='Enter')load()});
+el('openSubmit').onclick=()=>el('submitDialog').showModal();el('closeSubmit').onclick=()=>el('submitDialog').close();
+el('submitForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);const obj=Object.fromEntries(f.entries());const url=safeTelegram(obj.invite_url);if(!url){el('formStatus').textContent='Use a valid https://t.me/ or https://telegram.me/ link.';return}
+obj.invite_url=url;obj.country=obj.country||null;obj.language=obj.language||null;obj.contact_email=obj.contact_email||null;el('formStatus').textContent='Submitting…';
+const {error}=await db.from('listings').insert(obj);if(error){el('formStatus').textContent='Could not submit: '+error.message;return}
+e.target.reset();el('formStatus').textContent='Submitted! Your listing is pending review.';setTimeout(()=>el('submitDialog').close(),1800);
+};
+load();
+</script></body></html>
