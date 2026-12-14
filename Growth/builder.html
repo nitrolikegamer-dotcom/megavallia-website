@@ -1,1 +1,85 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Builder portal</title><link rel="stylesheet" href="styles.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="shared.js"></script><script defer src="builder.js"></script></head><body><header><a class="brand" href="index.html">Megavallia <span>Growth Hub</span></a><nav><a href="submit-project.html">Submit project</a><a href="my-projects.html">My projects</a><a href="earner.html">Earner side</a><button data-logout>Log out</button></nav></header><main class="wrap"><h1>Builder portal</h1><p class="muted">Submit your product for review and manage your listings.</p><a class="btn" href="submit-project.html">＋ Submit a project</a><a class="btn secondary" href="my-projects.html">My submissions</a><div class="card"><h2>Approval process</h2><p>Submissions start as Pending. Once approved by the Growth Hub team, they appear in public discovery until their expiry date.</p></div><div id="notice" class="notice"></div></main></body></html>
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Builder Portal | Megavallia Growth Hub</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="shared.js"></script>
+  <script defer src="builder.js"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="index.html">Megavallia <span>Growth Hub</span></a>
+    <nav>
+      <a href="explore.html">Explore</a>
+      <a href="submit-project.html">Publish opportunity</a>
+      <a href="my-projects.html">My projects</a>
+      <a href="earner.html">Earner side</a>
+      <button data-logout>Log out</button>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <span class="tag">Builder workspace</span>
+    <h1>Turn your ideas into opportunities.</h1>
+    <p class="muted">
+      Bring your startup, business, product or project to Growth Hub.
+      Find people who can contribute skills, feedback and support.
+    </p>
+
+    <div class="grid">
+      <article class="card">
+        <h2>Publish an opportunity</h2>
+        <p class="muted">
+          Tell the world what you are building and what kind of
+          contributors or support you need.
+        </p>
+        <a class="btn" href="submit-project.html">Create a listing</a>
+      </article>
+
+      <article class="card">
+        <h2>Manage your projects</h2>
+        <p class="muted">
+          Review your submissions, check approval status and
+          manage your existing listings.
+        </p>
+        <a class="btn secondary" href="my-projects.html">My projects</a>
+      </article>
+
+      <article class="card">
+        <h2>Discover the community</h2>
+        <p class="muted">
+          See other approved projects and opportunities
+          across the Growth Hub community.
+        </p>
+        <a class="btn secondary" href="explore.html">Explore listings</a>
+      </article>
+    </div>
+
+    <section class="card">
+      <h2>How publishing works</h2>
+      <p>1. Submit your project with a clear description.</p>
+      <p>2. Explain what help, skills or participation you need.</p>
+      <p>3. Our team reviews your submission.</p>
+      <p>4. Approved listings become visible in public discovery.</p>
+      <p>5. Listings expire according to their published expiry date.</p>
+    </section>
+
+    <section class="card">
+      <h2>Build with trust</h2>
+      <p class="muted">
+        Provide accurate project information, clear expectations
+        and honest reward details. Treat contributors fairly.
+      </p>
+    </section>
+
+    <div id="notice" class="notice"></div>
+  </main>
+
+  <footer>Megavallia Growth Hub · Builder workspace</footer>
+</body>
+</html>
