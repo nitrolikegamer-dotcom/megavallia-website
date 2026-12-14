@@ -46,6 +46,46 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     if (applicationError) throw applicationError;
 
+    const earnerIds = [...new Set(
+      (applications || []).map(app => app.earner_id)
+    )];
+
+    let profileMap = {};
+    const paypalMap = {};
+
+    if (earnerIds.length) {
+      const { data: profiles, error: profileError } = await gh
+        .from("growth_hub_profiles")
+        .select("user_id,professional_name,skills,bio")
+        .in("user_id", earnerIds);
+
+      if (profileError) throw profileError;
+
+      profileMap = Object.fromEntries(
+        (profiles || []).map(profile => [profile.user_id, profile])
+      );
+    }
+
+    async function loadSharedPaypal(app) {
+      if (!["accepted", "completed"].includes(app.status)) return;
+
+      const { data, error } = await gh.rpc(
+        "growth_hub_shared_paypal_for_application",
+        { p_application_id: app.id }
+      );
+
+      if (error) {
+        console.error("PayPal contact lookup failed:", error.message);
+        return;
+      }
+
+      if (data) paypalMap[app.id] = data;
+    }
+
+    await Promise.all(
+      (applications || []).map(loadSharedPaypal)
+    );
+
     function render() {
       if (!applications?.length) {
         root.innerHTML = `
@@ -60,6 +100,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       root.innerHTML = applications.map(app => {
         const status = app.status || "pending";
+        const profile = profileMap[app.earner_id] || {};
 
         const actions = status === "pending"
           ? `
@@ -78,19 +119,53 @@ document.addEventListener("DOMContentLoaded", async () => {
               data-status="rejected">Reject</button>`
           : "";
 
+        const paypal = paypalMap[app.id]
+          ? GH.escape(paypalMap[app.id])
+          : "Not shared by applicant";
+
         return `
           <article class="card">
             <span class="tag">${GH.escape(status)}</span>
-            <h2>${GH.escape(projectMap[app.project_id] || "Project")}</h2>
+
+            <h2>${GH.escape(
+              projectMap[app.project_id] || "Project"
+            )}</h2>
+
             <p class="small">
               Applied: ${new Date(app.created_at).toLocaleString()}
             </p>
+
+            <hr>
+
+            <h3>Professional applicant profile</h3>
+
             <p>
-              <strong>Applicant reference:</strong>
-              ${GH.escape(app.earner_id.slice(0, 8))}
+              <strong>Professional name:</strong>
+              ${GH.escape(
+                profile.professional_name || "Name not added yet"
+              )}
             </p>
+
+            <p>
+              <strong>Skills and expertise:</strong>
+              ${GH.escape(profile.skills || "No skills added yet")}
+            </p>
+
+            <p>
+              <strong>Professional bio:</strong>
+              ${GH.escape(profile.bio || "No professional bio provided")}
+            </p>
+
+            <p>
+              <strong>PayPal contact:</strong>
+              ${paypal}
+            </p>
+
+            <hr>
+
             <p><strong>Application message</strong></p>
             <p>${GH.escape(app.message || "No message provided.")}</p>
+
             <div class="row">${actions}</div>
           </article>`;
       }).join("");
@@ -100,7 +175,9 @@ document.addEventListener("DOMContentLoaded", async () => {
           const id = button.dataset.id;
           const newStatus = button.dataset.status;
 
-          if (!confirm(`Change this application to ${newStatus}?`)) return;
+          if (!confirm(`Change this application to ${newStatus}?`)) {
+            return;
+          }
 
           button.disabled = true;
 
@@ -116,9 +193,17 @@ document.addEventListener("DOMContentLoaded", async () => {
             if (error) throw error;
 
             const application = applications.find(a => a.id === id);
-            if (application) application.status = newStatus;
 
-            GH.message(notice, `Application updated to ${newStatus}.`);
+            if (application) {
+              application.status = newStatus;
+              await loadSharedPaypal(application);
+            }
+
+            GH.message(
+              notice,
+              `Application updated to ${newStatus}.`
+            );
+
             render();
 
           } catch (error) {
@@ -132,6 +217,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     render();
 
   } catch (error) {
-    root.textContent = error.message || "Unable to load applications.";
+    root.textContent =
+      error.message || "Unable to load applications.";
   }
 });
+          
