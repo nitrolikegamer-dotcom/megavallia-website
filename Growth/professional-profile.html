@@ -1,0 +1,72 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>My Professional Profile | Growth Hub</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="shared.js"></script>
+  <script defer src="professional-profile.js"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="index.html">Megavallia <span>Growth Hub</span></a>
+    <nav>
+      <a href="explore.html">Explore</a>
+      <a href="builder.html">Builder side</a>
+      <a href="earner.html">Earner side</a>
+      <button data-logout>Log out</button>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <div class="hero">
+      <span class="tag">Your business identity</span>
+      <h1>Show the world what you can do.</h1>
+      <p class="muted">Build a professional identity that helps project owners understand your skills and experience.</p>
+    </div>
+
+    <div id="notice" class="notice"></div>
+
+    <form id="profile-form" class="card">
+      <h2>Professional information</h2>
+
+      <label for="professional-name">Professional name</label>
+      <input id="professional-name" type="text" maxlength="100"
+        placeholder="Your professional name">
+
+      <label for="skills">Skills and expertise</label>
+      <textarea id="skills" rows="5" maxlength="2000"
+        placeholder="Example: Graphic design, web development, writing, phone repair, marketing..."></textarea>
+
+      <label for="bio">Professional bio</label>
+      <textarea id="bio" rows="5" maxlength="1000"
+        placeholder="Introduce yourself and explain what work you can do."></textarea>
+
+      <hr>
+
+      <h2>Payment contact</h2>
+      <p class="muted">Your PayPal email stays private unless you choose to share it with a project builder after they accept your application.</p>
+
+      <label for="paypal-email">PayPal email (optional)</label>
+      <input id="paypal-email" type="email" maxlength="254"
+        placeholder="you@example.com">
+
+      <label style="display:flex;gap:10px;align-items:flex-start;margin-top:16px">
+        <input id="share-paypal" type="checkbox" style="width:auto;margin-top:4px">
+        <span>Allow project builders to see my PayPal email after accepting my application.</span>
+      </label>
+
+      <p class="small">You can change this permission whenever you want.</p>
+
+      <button id="save-profile" type="submit">Save professional profile</button>
+    </form>
+  </main>
+
+  <footer>Megavallia Growth Hub · Professional profile</footer>
+</body>
+        </html>
+        
