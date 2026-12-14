@@ -1,0 +1,36 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Applications | Megavallia Growth Hub</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="shared.js"></script>
+  <script defer src="applications.js"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="builder.html">Megavallia <span>Growth Hub</span></a>
+    <nav>
+      <a href="builder.html">Builder portal</a>
+      <a href="my-projects.html">My projects</a>
+      <button data-logout>Log out</button>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <span class="tag">Builder workspace</span>
+    <h1>Project applications</h1>
+    <p class="muted">
+      Review applications for your projects and manage their progress.
+    </p>
+    <div id="notice" class="notice"></div>
+    <div id="applications">Loading applications...</div>
+  </main>
+
+  <footer>Megavallia Growth Hub · Application management</footer>
+</body>
+</html>
