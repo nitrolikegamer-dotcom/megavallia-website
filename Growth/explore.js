@@ -1,6 +1,7 @@
 
 document.addEventListener("DOMContentLoaded", async () => {
   const root = document.getElementById("projects");
+  const featuredRoot = document.getElementById("featuredProjects");
   const search = document.getElementById("search");
   const category = document.getElementById("category");
   const sort = document.getElementById("sort");
@@ -8,6 +9,133 @@ document.addEventListener("DOMContentLoaded", async () => {
   const count = document.getElementById("resultCount");
 
   let projects = [];
+
+  function escape(value) {
+    return GH.escape(String(value ?? ""));
+  }
+
+  function validDate(value) {
+    if (!value) return null;
+
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? null : date;
+  }
+
+  function formatDate(value) {
+    const date = validDate(value);
+    return date ? date.toLocaleDateString() : "Not available";
+  }
+
+  function timeRemaining(value) {
+    const date = validDate(value);
+
+    if (!date) return "Expiry date unavailable";
+
+    const difference = date.getTime() - Date.now();
+
+    if (difference <= 0) return "Expired";
+
+    const days = Math.floor(difference / 86400000);
+    const hours = Math.floor((difference % 86400000) / 3600000);
+
+    if (days > 0) {
+      return `${days} day${days === 1 ? "" : "s"} remaining`;
+    }
+
+    return `${hours} hour${hours === 1 ? "" : "s"} remaining`;
+  }
+
+  function safeImageUrl(value) {
+    if (!value) return "";
+
+    try {
+      const url = new URL(value);
+
+      if (url.protocol === "https:" || url.protocol === "http:") {
+        return url.href;
+      }
+    } catch (_) {
+      // Ignore invalid image URLs.
+    }
+
+    return "";
+  }
+
+  function isFeatured(project) {
+    const expiry = validDate(project.featured_until);
+    return expiry && expiry.getTime() > Date.now();
+  }
+
+  function projectCard(project, featured = false) {
+    const description = project.description || "";
+    const imageUrl = safeImageUrl(project.image_url);
+    const listingExpiry = project.listing_expires_at;
+    const featuredExpiry = project.featured_until;
+
+    return `
+      <article class="card project ${featured ? "featured-project" : ""}">
+
+        ${featured ? `
+          <span class="tag">⭐ Featured opportunity</span>
+        ` : ""}
+
+        ${imageUrl ? `
+          <img
+            src="${escape(imageUrl)}"
+            alt="${escape(project.title)}"
+            loading="lazy"
+            style="width:100%;max-height:190px;object-fit:cover;border-radius:12px">
+        ` : ""}
+
+        <span class="tag">${escape(project.category || "General")}</span>
+
+        <h3>${escape(project.title || "Untitled opportunity")}</h3>
+
+        <p>${escape(
+          description.length > 240
+            ? description.slice(0, 240) + "..."
+            : description
+        )}</p>
+
+        ${project.help_needed ? `
+          <p>
+            <strong>Looking for:</strong>
+            ${escape(project.help_needed)}
+          </p>
+        ` : ""}
+
+        <p>
+          <strong>Reward:</strong>
+          ${Number(project.reward_amount) > 0
+            ? `${escape(Number(project.reward_amount))} ${escape(project.reward_currency || "")}`
+            : "Not specified"
+          }
+        </p>
+
+        <p class="small">
+          <strong>Listing expires:</strong>
+          ${formatDate(listingExpiry)}
+          <br>
+          ${escape(timeRemaining(listingExpiry))}
+        </p>
+
+        ${featured ? `
+          <p class="small">
+            <strong>Featured placement expires:</strong>
+            ${formatDate(featuredExpiry)}
+            <br>
+            ${escape(timeRemaining(featuredExpiry))}
+          </p>
+        ` : ""}
+
+        <a class="btn"
+          href="project-details.html?id=${encodeURIComponent(project.id)}">
+          View opportunity
+        </a>
+
+      </article>
+    `;
+  }
 
   function render() {
     const term = search.value.trim().toLowerCase();
@@ -40,8 +168,27 @@ document.addEventListener("DOMContentLoaded", async () => {
       );
     }
 
+    const featured = filtered
+      .filter(isFeatured)
+      .sort((a, b) =>
+        new Date(b.featured_until) - new Date(a.featured_until)
+      );
+
     count.textContent =
       `${filtered.length} ${filtered.length === 1 ? "opportunity" : "opportunities"} found`;
+
+    if (featuredRoot) {
+      featuredRoot.innerHTML = featured.length
+        ? featured.map(project => projectCard(project, true)).join("")
+        : `
+          <article class="card">
+            <h3>No featured opportunities right now</h3>
+            <p class="muted">
+              Check back soon for promoted opportunities.
+            </p>
+          </article>
+        `;
+    }
 
     if (!filtered.length) {
       root.innerHTML = `
@@ -55,52 +202,9 @@ document.addEventListener("DOMContentLoaded", async () => {
       return;
     }
 
-    root.innerHTML = filtered.map(project => `
-      <article class="card project">
-        ${project.image_url
-          ? `<img src="${GH.escape(project.image_url)}"
-              alt="${GH.escape(project.title)}"
-              loading="lazy"
-              style="width:100%;max-height:170px;object-fit:cover;border-radius:9px">`
-          : ""
-        }
-
-        <span class="tag">${GH.escape(project.category)}</span>
-
-        <h3>${GH.escape(project.title)}</h3>
-
-        <p>${GH.escape(
-          project.description.length > 240
-            ? project.description.slice(0, 240) + "..."
-            : project.description
-        )}</p>
-
-        ${project.help_needed
-          ? `<p><strong>Looking for:</strong>
-              ${GH.escape(project.help_needed)}</p>`
-          : ""
-        }
-
-        <p>
-          <strong>Reward:</strong>
-          ${Number(project.reward_amount) > 0
-            ? `${Number(project.reward_amount)} ${GH.escape(project.reward_currency || "")}`
-            : "Not specified"
-          }
-        </p>
-
-        <p class="small">
-          Listing expires ${new Date(
-            project.listing_expires_at
-          ).toLocaleDateString()}
-        </p>
-
-        <a class="btn"
-          href="project-details.html?id=${encodeURIComponent(project.id)}">
-          View opportunity
-        </a>
-      </article>
-    `).join("");
+    root.innerHTML = filtered
+      .map(project => projectCard(project, false))
+      .join("");
   }
 
   try {
@@ -116,7 +220,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     projects = data || [];
 
     const categories = [...new Set(
-      projects.map(p => p.category).filter(Boolean)
+      projects.map(project => project.category).filter(Boolean)
     )].sort();
 
     categories.forEach(value => {
@@ -130,7 +234,12 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   } catch (error) {
     count.textContent = "Unable to load opportunities.";
+
     root.textContent = error.message;
+
+    if (featuredRoot) {
+      featuredRoot.textContent = "Unable to load featured opportunities.";
+    }
   }
 
   search.addEventListener("input", render);
@@ -144,4 +253,4 @@ document.addEventListener("DOMContentLoaded", async () => {
     render();
   });
 });
-              
+          
