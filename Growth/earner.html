@@ -30,21 +30,34 @@
       Discover projects from founders, businesses and creators.
       Apply for opportunities that match your interests and abilities.
     </p>
+    
+<section class="card">
+  <h2>✨ Your professional identity</h2>
+  <p class="muted">
+    A complete professional profile helps builders understand
+    your skills, experience and what you can contribute.
+  </p>
 
-    <section class="card">
-      <h2>✨ Your professional identity</h2>
-      <p class="muted">
-        Give builders a better understanding of your skills,
-        experience and professional interests.
-      </p>
-      <p class="muted">
-        Keep your professional profile updated to help builders
-        understand what you can contribute.
-      </p>
-      <a class="btn" href="professional-profile.html">
-        Edit professional profile
-      </a>
-    </section>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+    <strong>Profile completion</strong>
+    <strong id="profile-percentage">Loading...</strong>
+  </div>
+
+  <div style="height:12px;background:#eeeaf7;border-radius:20px;overflow:hidden;margin:12px 0">
+    <div id="profile-progress"
+      style="height:100%;width:0%;background:linear-gradient(90deg,#7952f6,#ec4899,#3985ff);border-radius:20px;transition:width .4s ease">
+    </div>
+  </div>
+
+  <p id="profile-progress-message" class="muted">
+    Checking your saved professional profile...
+  </p>
+
+  <a class="btn" href="professional-profile.html">
+    Edit professional profile
+  </a>
+</section>
+    
 
     <div class="grid">
       <article class="card">
