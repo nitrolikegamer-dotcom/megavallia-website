@@ -1,47 +1,447 @@
+
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Publish a project | Megavallia Growth Hub</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#17243b">
+<title>Publish an Opportunity | Megavallia Growth Hub</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+
 <link rel="stylesheet" href="styles.css">
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="config.js"></script><script src="shared.js"></script>
+<script src="config.js"></script>
+<script src="shared.js"></script>
 <script defer src="submit.js"></script>
+
+<style>
+:root {
+  --publish-navy:#17243b;
+  --publish-gold:#b18a50;
+  --publish-ivory:#f7f7f4;
+  --publish-muted:#697386;
+  --publish-border:#e6e8ec;
+}
+
+body {
+  background:var(--publish-ivory);
+  color:var(--publish-navy);
+  font-family:"DM Sans",sans-serif;
+}
+
+header {
+  background:#fff;
+  border-bottom:1px solid var(--publish-border);
+  padding:16px 5%;
+}
+
+.brand {
+  font-family:"Manrope",sans-serif;
+  font-weight:800;
+  color:var(--publish-navy);
+  text-decoration:none;
+}
+
+.brand span {color:var(--publish-gold);}
+
+nav {
+  display:flex;
+  align-items:center;
+  gap:20px;
+}
+
+nav a {
+  color:var(--publish-navy);
+  text-decoration:none;
+  font-weight:600;
+}
+
+nav button {
+  border:0;
+  background:var(--publish-navy);
+  color:#fff;
+  padding:10px 17px;
+  border-radius:9px;
+  cursor:pointer;
+}
+
+.publish-wrap {
+  width:min(100% - 32px,780px);
+  margin:42px auto 70px;
+}
+
+.publish-heading {
+  margin-bottom:28px;
+}
+
+.eyebrow {
+  color:var(--publish-gold);
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:1.8px;
+  text-transform:uppercase;
+}
+
+.publish-heading h1 {
+  font-family:"Manrope",sans-serif;
+  font-size:clamp(29px,5vw,42px);
+  line-height:1.15;
+  margin:10px 0;
+}
+
+.publish-heading p {
+  color:var(--publish-muted);
+  line-height:1.7;
+  max-width:620px;
+}
+
+.publish-form {
+  background:#fff;
+  border:1px solid var(--publish-border);
+  border-radius:20px;
+  padding:clamp(20px,5vw,36px);
+  box-shadow:0 12px 35px rgba(23,36,59,.055);
+}
+
+.form-section {
+  padding-bottom:27px;
+  margin-bottom:27px;
+  border-bottom:1px solid var(--publish-border);
+}
+
+.form-section:last-of-type {
+  border-bottom:0;
+}
+
+.section-heading {
+  display:flex;
+  align-items:flex-start;
+  gap:13px;
+  margin-bottom:21px;
+}
+
+.section-number {
+  width:34px;
+  height:34px;
+  flex-shrink:0;
+  display:grid;
+  place-items:center;
+  background:#f4eee4;
+  color:var(--publish-gold);
+  border-radius:10px;
+  font-weight:800;
+}
+
+.section-heading h2 {
+  font-family:"Manrope",sans-serif;
+  font-size:17px;
+  margin:0 0 5px;
+}
+
+.section-heading p {
+  margin:0;
+  color:var(--publish-muted);
+  font-size:13px;
+  line-height:1.5;
+}
+
+.publish-form label {
+  display:block;
+  margin:17px 0 8px;
+  font-size:13px;
+  font-weight:700;
+  color:var(--publish-navy);
+}
+
+.publish-form input,
+.publish-form select,
+.publish-form textarea {
+  width:100%;
+  box-sizing:border-box;
+  border:1px solid #dfe3e9;
+  border-radius:10px;
+  padding:13px 14px;
+  background:#fff;
+  color:var(--publish-navy);
+  font:inherit;
+  font-size:14px;
+  outline:none;
+}
+
+.publish-form input:focus,
+.publish-form select:focus,
+.publish-form textarea:focus {
+  border-color:var(--publish-gold);
+  box-shadow:0 0 0 3px rgba(177,138,80,.12);
+}
+
+.publish-form textarea {
+  resize:vertical;
+  line-height:1.6;
+}
+
+.publish-form input[type="file"] {
+  background:#fafaf8;
+  padding:12px;
+}
+
+.field-help {
+  color:var(--publish-muted);
+  font-size:12px;
+  line-height:1.6;
+  margin:8px 0 0;
+}
+
+.field-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:15px;
+}
+
+.field-grid > div {min-width:0;}
+
+.field-grid label {margin-top:17px;}
+
+.payment-panel {
+  background:#faf8f3;
+  border:1px solid #e9dfce;
+  border-radius:15px;
+  padding:20px;
+}
+
+.payment-panel h2 {
+  font-family:"Manrope",sans-serif;
+  font-size:17px;
+  margin:0 0 8px;
+}
+
+.payment-panel > p {
+  color:var(--publish-muted);
+  font-size:13px;
+  line-height:1.65;
+}
+
+.expiry-note {
+  background:#f3f5f8;
+  border-radius:12px;
+  padding:15px;
+  color:#586477;
+  font-size:13px;
+  line-height:1.7;
+  margin:20px 0;
+}
+
+.submit-button {
+  width:100%;
+  border:0;
+  border-radius:11px;
+  padding:16px 20px;
+  background:var(--publish-navy);
+  color:#fff;
+  font:700 15px "DM Sans",sans-serif;
+  cursor:pointer;
+  transition:background .2s,transform .2s;
+}
+
+.submit-button:hover {
+  background:#263b5e;
+  transform:translateY(-1px);
+}
+
+.notice {
+  margin-top:15px;
+}
+
+@media(max-width:600px) {
+  header {padding:14px 16px;}
+  nav {gap:12px;}
+  nav a {font-size:12px;}
+  nav button {padding:9px 12px;font-size:12px;}
+  .publish-wrap {margin-top:28px;}
+  .field-grid {grid-template-columns:1fr;}
+  .publish-form {border-radius:15px;}
+}
+</style>
 </head>
+
 <body>
-<header><a class="brand" href="builder.html">Megavallia <span>Growth Hub</span></a><nav><a href="my-projects.html">My projects</a><button data-logout>Log out</button></nav></header>
-<main class="wrap" style="max-width:760px">
-<h1>Publish a project</h1>
-<p class="muted">Show workers what you are building. Your project is reviewed before it appears in discovery.</p>
-<form id="projectForm" class="panel">
-<label>Project screenshot *</label>
-<input name="project_image" type="file" accept="image/jpeg,image/png,image/webp" required>
-<p class="small">Upload a screenshot of your app, website, game or product. JPG, PNG or WebP; maximum 5 MB.</p>
-<label>Project name *</label><input name="title" required minlength="3" maxlength="100">
-<label>Category *</label>
-<select name="category" required><option value="">Choose category</option><option>Mobile app</option><option>Website</option><option>SaaS</option><option>AI tool</option><option>Game</option><option>Other</option></select>
-<label>About this project *</label><textarea name="description" required minlength="30" maxlength="5000" rows="5" placeholder="Explain what your project does, who it helps and what you want to achieve."></textarea>
-<label>Website or app link</label><input name="website_url" type="url" placeholder="https://">
-<label>What help do you need?</label><textarea name="help_needed" rows="3" placeholder="For example: usability testing, bug reports, feedback or early users."></textarea>
-<div class="row">
-<div><label>Workers needed</label><input name="tester_slots" type="number" min="0" max="10000" value="0"></div>
-<div><label>Reward per worker</label><input name="reward_amount" type="number" min="0" step="0.01" value="0"></div>
-<div><label>Reward currency</label><select name="reward_currency"><option>USD</option><option>KES</option><option>EUR</option><option>GBP</option></select></div>
-</div>
-<label>Application deadline (optional)</label><input name="application_deadline" type="datetime-local">
-<div class="card">
-<h2>Featured placement payment (optional)</h2>
-<p class="small">Standard project review is separate from paid Featured placement. If you have already paid the Featured fee through PayPal, submit the transaction details below. You can also do this later from My Projects.</p>
-<label>PayPal transaction ID</label><input name="paypal_transaction_id" maxlength="200" placeholder="PayPal transaction ID">
-<div class="row">
-<div><label>Amount paid</label><input name="payment_amount" type="number" min="0.01" step="0.01" placeholder="Amount"></div>
-<div><label>Currency</label><select name="payment_currency"><option value="USD">USD</option></select></div>
-</div>
-<label>Message to admin</label><textarea name="payment_message" rows="3" maxlength="1000" placeholder="I have sent the Featured placement payment. Please verify this transaction."></textarea>
-<p class="small">A payment notification is not confirmation of payment. An admin must verify it in PayPal.</p>
-</div>
-<p class="small">Basic approved listings expire after 30 days. Featured placement has a separate expiry set by an admin. Unpaid projects are not Featured.</p>
-<button type="submit">Submit project</button><div id="notice" class="notice"></div>
-</form>
+
+<header>
+  <a class="brand" href="builder.html">
+    Megavallia <span>Growth Hub</span>
+  </a>
+
+  <nav>
+    <a href="my-projects.html">My projects</a>
+    <button data-logout>Log out</button>
+  </nav>
+</header>
+
+<main class="publish-wrap">
+
+  <div class="publish-heading">
+    <div class="eyebrow">Builder workspace</div>
+    <h1>Publish an opportunity</h1>
+    <p>
+      Introduce your project to a global community of skilled people.
+      Explain what you're building, what support you need and how workers
+      can participate.
+    </p>
+  </div>
+
+  <form id="projectForm" class="publish-form">
+
+    <section class="form-section">
+      <div class="section-heading">
+        <div class="section-number">01</div>
+        <div>
+          <h2>Project information</h2>
+          <p>Give your opportunity a clear identity.</p>
+        </div>
+      </div>
+
+      <label>Project screenshot *</label>
+      <input name="project_image" type="file"
+        accept="image/jpeg,image/png,image/webp" required>
+      <p class="field-help">
+        Upload a screenshot of your app, website, game or product.
+        JPG, PNG or WebP; maximum 5 MB.
+      </p>
+
+      <label>Project name *</label>
+      <input name="title" required minlength="3" maxlength="100"
+        placeholder="Enter your project name">
+
+      <label>Category *</label>
+      <select name="category" required>
+        <option value="">Choose category</option>
+        <option>Mobile app</option>
+        <option>Website</option>
+        <option>SaaS</option>
+        <option>AI tool</option>
+        <option>Game</option>
+        <option>Other</option>
+      </select>
+
+      <label>About this project *</label>
+      <textarea name="description" required minlength="30"
+        maxlength="5000" rows="5"
+        placeholder="Explain what your project does, who it helps and what you want to achieve."></textarea>
+
+      <label>Website or app link</label>
+      <input name="website_url" type="url"
+        placeholder="https://">
+
+      <label>What help do you need?</label>
+      <textarea name="help_needed" rows="3"
+        placeholder="For example: usability testing, bug reports, feedback or early users."></textarea>
+    </section>
+
+    <section class="form-section">
+      <div class="section-heading">
+        <div class="section-number">02</div>
+        <div>
+          <h2>Workers and rewards</h2>
+          <p>Explain the participation opportunity.</p>
+        </div>
+      </div>
+
+      <div class="field-grid">
+        <div>
+          <label>Workers needed</label>
+          <input name="tester_slots" type="number"
+            min="0" max="10000" value="0">
+        </div>
+
+        <div>
+          <label>Reward per worker</label>
+          <input name="reward_amount" type="number"
+            min="0" step="0.01" value="0">
+        </div>
+      </div>
+
+      <label>Reward currency</label>
+      <select name="reward_currency">
+        <option>USD</option>
+        <option>KES</option>
+        <option>EUR</option>
+        <option>GBP</option>
+      </select>
+
+      <label>Application deadline (optional)</label>
+      <input name="application_deadline" type="datetime-local">
+      <p class="field-help">
+        Set the last date workers can apply.
+      </p>
+    </section>
+
+    <section class="form-section">
+      <div class="section-heading">
+        <div class="section-number">03</div>
+        <div>
+          <h2>Featured placement</h2>
+          <p>Optional promotion for greater visibility.</p>
+        </div>
+      </div>
+
+      <div class="payment-panel">
+        <h2>Featured placement payment</h2>
+        <p>
+          Standard project review is separate from paid Featured placement.
+          If you have already paid the Featured fee through PayPal, submit
+          the transaction details below. You can also do this later from
+          My Projects.
+        </p>
+
+        <label>PayPal transaction ID</label>
+        <input name="paypal_transaction_id" maxlength="200"
+          placeholder="PayPal transaction ID">
+
+        <div class="field-grid">
+          <div>
+            <label>Amount paid</label>
+            <input name="payment_amount" type="number"
+              min="0.01" step="0.01" placeholder="Amount">
+          </div>
+
+          <div>
+            <label>Currency</label>
+            <select name="payment_currency">
+              <option value="USD">USD</option>
+            </select>
+          </div>
+        </div>
+
+        <label>Message to admin</label>
+        <textarea name="payment_message" rows="3"
+          maxlength="1000"
+          placeholder="I have sent the Featured placement payment. Please verify this transaction."></textarea>
+
+        <p class="field-help">
+          A payment notification is not confirmation of payment.
+          An admin must verify it in PayPal.
+        </p>
+      </div>
+    </section>
+
+    <div class="expiry-note">
+      <strong>Listing duration:</strong> Basic approved listings expire
+      after 30 days. Featured placement has a separate expiry set by an
+      admin. Unpaid projects are not Featured.
+    </div>
+
+    <button type="submit" class="submit-button">
+      Submit project for review
+    </button>
+
+    <div id="notice" class="notice"></div>
+
+  </form>
 </main>
-</body></html>
+
+</body>
+</html>
