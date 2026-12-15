@@ -5,8 +5,64 @@ document.addEventListener("DOMContentLoaded", async () => {
   const form = document.getElementById("applyForm");
   const notice = document.getElementById("notice");
 
+  function escape(value) {
+    return GH.escape(String(value ?? ""));
+  }
+
+  function validDate(value) {
+    if (!value) return null;
+
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? null : date;
+  }
+
+  function formatDate(value) {
+    const date = validDate(value);
+    return date ? date.toLocaleDateString(undefined, {
+      day: "numeric",
+      month: "long",
+      year: "numeric"
+    }) : "Not specified";
+  }
+
+  function remaining(value) {
+    const date = validDate(value);
+
+    if (!date) return "Not specified";
+
+    const difference = date.getTime() - Date.now();
+
+    if (difference <= 0) return "Expired";
+
+    const days = Math.floor(difference / 86400000);
+
+    if (days > 0) {
+      return `${days} day${days === 1 ? "" : "s"} remaining`;
+    }
+
+    const hours = Math.floor(difference / 3600000);
+
+    return `${hours} hour${hours === 1 ? "" : "s"} remaining`;
+  }
+
+  function safeUrl(value) {
+    if (!value) return "";
+
+    try {
+      const url = new URL(value);
+
+      if (url.protocol === "https:" || url.protocol === "http:") {
+        return url.href;
+      }
+    } catch (_) {
+      // Invalid URL.
+    }
+
+    return "";
+  }
+
   if (!id) {
-    root.textContent = "Project not found.";
+    root.textContent = "Opportunity not found.";
     return;
   }
 
@@ -22,28 +78,135 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (error) throw error;
 
     if (!project) {
-      root.textContent = "This project is unavailable or has expired.";
+      root.innerHTML = `
+        <div class="detail-content">
+          <span class="tag">Unavailable</span>
+          <h1>Opportunity unavailable</h1>
+          <p class="muted">
+            This opportunity may have expired or is no longer available.
+          </p>
+          <a class="btn" href="explore.html">Explore other opportunities</a>
+        </div>
+      `;
       return;
     }
 
+    const image = safeUrl(project.image_url);
+    const website = safeUrl(project.website_url);
+    const featuredDate = validDate(project.featured_until);
+
+    const featured = featuredDate &&
+      featuredDate.getTime() > Date.now();
+
+    const deadline = project.application_deadline;
+    const listingExpiry = project.listing_expires_at;
+
     root.innerHTML = `
-      <span class="tag">${GH.escape(project.category)}</span>
-      <h1>${GH.escape(project.title)}</h1>
-      <p>${GH.escape(project.description)}</p>
-      <p>${GH.escape(project.help_needed || "")}</p>
-      <p>Reward: ${
-        project.reward_amount > 0
-          ? `${project.reward_amount} ${GH.escape(project.reward_currency)}`
-          : "Not specified"
-      }</p>
-      ${
-        project.website_url
-          ? `<p><a target="_blank" rel="noopener" href="${GH.escape(project.website_url)}">Visit project website</a></p>`
-          : ""
-      }
-      <p class="small">Listing expires ${new Date(
-        project.listing_expires_at
-      ).toLocaleDateString()}</p>
+      ${image ? `
+        <img
+          class="detail-cover"
+          src="${escape(image)}"
+          alt="${escape(project.title)}"
+        >
+      ` : ""}
+
+      <div class="detail-content">
+
+        <div class="detail-meta">
+          ${featured ? `
+            <span class="tag">Featured opportunity</span>
+          ` : ""}
+
+          <span class="tag">
+            ${escape(project.category || "General")}
+          </span>
+        </div>
+
+        <h1>${escape(project.title || "Untitled opportunity")}</h1>
+
+        <p class="muted">
+          Explore this opportunity and discover how you can contribute.
+        </p>
+
+        <hr>
+
+        <h2>About this opportunity</h2>
+
+        <div class="detail-description">${escape(
+          project.description || "No additional description provided."
+        )}</div>
+
+        ${project.help_needed ? `
+          <hr>
+          <h2>Skills and assistance needed</h2>
+          <div class="detail-description">${escape(project.help_needed)}</div>
+        ` : ""}
+
+        <hr>
+
+        <h2>Opportunity information</h2>
+
+        <div class="detail-information">
+
+          <div class="info-item">
+            <span>Reward</span>
+            <strong>
+              ${Number(project.reward_amount) > 0
+                ? `${escape(Number(project.reward_amount))} ${escape(project.reward_currency || "")}`
+                : "Not specified"
+              }
+            </strong>
+          </div>
+
+          <div class="info-item">
+            <span>Category</span>
+            <strong>${escape(project.category || "General")}</strong>
+          </div>
+
+          <div class="info-item">
+            <span>Application deadline</span>
+            <strong>${formatDate(deadline)}</strong>
+          </div>
+
+          <div class="info-item">
+            <span>Listing expires</span>
+            <strong>${formatDate(listingExpiry)}</strong>
+          </div>
+
+          <div class="info-item">
+            <span>Time remaining</span>
+            <strong>${escape(remaining(listingExpiry))}</strong>
+          </div>
+
+          ${featured ? `
+            <div class="info-item">
+              <span>Featured placement ends</span>
+              <strong>${formatDate(project.featured_until)}</strong>
+            </div>
+          ` : ""}
+
+        </div>
+
+        ${website ? `
+          <hr>
+          <h2>Project website</h2>
+          <p>
+            <a href="${escape(website)}"
+               target="_blank"
+               rel="noopener noreferrer">
+              Visit the project website →
+            </a>
+          </p>
+        ` : ""}
+
+        <hr>
+
+        <p class="small">
+          Applications are reviewed by the project owner.
+          Make sure your professional profile is up to date before applying.
+        </p>
+
+      </div>
     `;
 
     form.classList.remove("hidden");
@@ -65,7 +228,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       button.disabled = true;
 
       try {
-        // Check for an existing application first.
+        // Prevent duplicate applications.
         const { data: existing, error: checkError } = await gh
           .from("growth_hub_applications")
           .select("id,status")
@@ -80,11 +243,14 @@ document.addEventListener("DOMContentLoaded", async () => {
             notice,
             `You have already applied. Current status: ${existing.status}. Check My Applications.`
           );
+
           form.classList.add("hidden");
           return;
         }
 
-        const message = new FormData(form).get("message") || null;
+        const message = new FormData(form)
+          .get("message")
+          ?.trim() || null;
 
         const { error: insertError } = await gh
           .from("growth_hub_applications")
@@ -98,8 +264,9 @@ document.addEventListener("DOMContentLoaded", async () => {
           if (insertError.code === "23505") {
             GH.message(
               notice,
-              "You have already applied to this project. Check My Applications."
+              "You have already applied to this opportunity. Check My Applications."
             );
+
             form.classList.add("hidden");
             return;
           }
@@ -107,19 +274,25 @@ document.addEventListener("DOMContentLoaded", async () => {
           throw insertError;
         }
 
-        GH.message(notice, "Application submitted successfully.");
+        GH.message(notice, "Your application has been submitted successfully.");
+
         form.reset();
         form.classList.add("hidden");
 
       } catch (error) {
-        GH.message(notice, error.message || "Unable to submit application.", true);
+        GH.message(
+          notice,
+          error.message || "Unable to submit your application.",
+          true
+        );
       } finally {
         button.disabled = false;
       }
     });
 
   } catch (error) {
-    root.textContent = error.message || "Unable to load this project.";
+    root.textContent =
+      error.message || "Unable to load this opportunity.";
   }
 });
-        
+    
