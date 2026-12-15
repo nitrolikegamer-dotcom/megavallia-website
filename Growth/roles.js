@@ -2,15 +2,21 @@
 document.addEventListener("DOMContentLoaded", async () => {
   const notice = document.getElementById("notice");
   const user = await GH.requireUser();
+
   if (!user) return;
 
-  document.querySelectorAll("[data-role]").forEach(btn =>
+  document.querySelectorAll("[data-role]").forEach(btn => {
     btn.addEventListener("click", async () => {
+      const role = btn.dataset.role;
+
+      if (!["builder", "earner", "both"].includes(role)) {
+        GH.message(notice, "Please select a valid role.", true);
+        return;
+      }
+
       btn.disabled = true;
 
       try {
-        const role = btn.dataset.role;
-
         const roles = {
           builder: role === "builder" || role === "both",
           earner: role === "earner" || role === "both"
@@ -40,10 +46,14 @@ document.addEventListener("DOMContentLoaded", async () => {
           : "earner.html";
 
       } catch (e) {
-        GH.message(notice, e.message, true);
+        GH.message(
+          notice,
+          e.message || "We couldn't save your selection. Please try again.",
+          true
+        );
+      } finally {
         btn.disabled = false;
       }
-    })
-  );
+    });
+  });
 });
-                  
