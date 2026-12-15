@@ -1,1 +1,52 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My applications</title><link rel="stylesheet" href="styles.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="shared.js"></script><script defer src="my-applications.js"></script></head><body><header><a class="brand" href="earner.html">Megavallia <span>Growth Hub</span></a><a href="explore.html">Explore projects</a></header><main class="wrap"><h1>My applications</h1><div id="apps" class="grid">Loading…</div></main></body></html>
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>My Applications | Megavallia Growth Hub</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="shared.js"></script>
+  <script defer src="my-applications.js"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="earner.html">Megavallia <span>Growth Hub</span></a>
+    <nav>
+      <a href="earner.html">Earner workspace</a>
+      <a href="explore.html">Explore opportunities</a>
+      <a href="professional-profile.html">Professional profile</a>
+      <button data-logout>Log out</button>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <span class="tag">Earner workspace</span>
+    <h1>My applications</h1>
+    <p class="muted">
+      Track your applications and see the professional information
+      associated with your Growth Hub identity.
+    </p>
+
+    <section class="card">
+      <h2>Your professional identity</h2>
+      <h3 id="professional-name">Loading profile...</h3>
+      <p id="professional-skills" class="muted"></p>
+      <p id="professional-bio" class="muted"></p>
+      <a class="btn secondary" href="professional-profile.html">
+        Edit professional profile
+      </a>
+    </section>
+
+    <h2>Your submitted applications</h2>
+    <div id="apps" class="grid">
+      <article class="card">Loading applications...</article>
+    </div>
+  </main>
+
+  <footer>Megavallia Growth Hub · My applications</footer>
+</body>
+  </html>
+  
