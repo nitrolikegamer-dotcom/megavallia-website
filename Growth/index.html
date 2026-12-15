@@ -2,99 +2,733 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Megavallia Growth Hub connects founders, businesses, creators and skilled people worldwide through projects, paid opportunities and collaboration.">
-  <meta name="theme-color" content="#100b20">
-  <title>Megavallia Growth Hub | Build, Earn & Grow</title>
-  <link rel="stylesheet" href="styles.css">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="config.js"></script>
-  <script src="shared.js"></script>
-</head>
-<body>
-  <header>
-    <a class="brand" href="index.html">
-      Megavallia <span>Growth Hub</span>
-    </a>
-    <nav>
-      <a href="explore.html">Explore opportunities</a>
-      <a href="builder.html">Builder</a>
-      <a href="earner.html">Earner</a>
-      <a href="login.html">Login</a>
-    </nav>
-  </header>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Discover global business opportunities, publish projects, find skilled collaborators and earn through Megavallia Growth Hub.">
+<meta name="theme-color" content="#17243b">
 
-  <section class="hero">
-    <div class="wrap">
-      <span class="tag">A global marketplace for opportunities</span>
+<title>Megavallia Growth Hub | Where Ideas Become Opportunities</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="styles.css">
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="shared.js"></script>
+
+<style>
+:root {
+  --navy:#17243b;
+  --navy-deep:#101b2e;
+  --gold:#b18a50;
+  --ivory:#f7f7f4;
+  --muted:#6b7586;
+  --border:#e7e9ed;
+}
+
+* {box-sizing:border-box;}
+
+body {
+  margin:0;
+  background:#fff;
+  color:var(--navy);
+  font-family:"DM Sans",sans-serif;
+}
+
+a {text-decoration:none;}
+
+.site-header {
+  height:76px;
+  padding:0 6%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  background:#fff;
+  border-bottom:1px solid var(--border);
+  position:relative;
+  z-index:5;
+}
+
+.brand {
+  color:var(--navy);
+  font-family:"Manrope",sans-serif;
+  font-size:19px;
+  font-weight:800;
+  letter-spacing:-.6px;
+}
+
+.brand span {color:var(--gold);}
+
+.nav-links {
+  display:flex;
+  align-items:center;
+  gap:27px;
+}
+
+.nav-links a {
+  color:#475267;
+  font-size:13px;
+  font-weight:600;
+}
+
+.nav-links a:hover {color:var(--gold);}
+
+.nav-links .nav-join {
+  background:var(--navy);
+  color:#fff;
+  padding:12px 19px;
+  border-radius:9px;
+}
+
+.hero {
+  background:
+    radial-gradient(ellipse at 85% 20%,rgba(177,138,80,.18),transparent 32%),
+    linear-gradient(125deg,#101b2e 0%,#17243b 60%,#263954 100%);
+  color:#fff;
+  padding:105px 24px 100px;
+  overflow:hidden;
+  position:relative;
+}
+
+.hero-inner {
+  max-width:1100px;
+  margin:auto;
+  display:grid;
+  grid-template-columns:1.2fr .8fr;
+  gap:55px;
+  align-items:center;
+}
+
+.hero-content {max-width:690px;}
+
+.eyebrow {
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  color:#dfc49b;
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:2px;
+  text-transform:uppercase;
+}
+
+.eyebrow:before {
+  content:"";
+  width:26px;
+  height:1px;
+  background:var(--gold);
+}
+
+.hero h1 {
+  font-family:"Manrope",sans-serif;
+  font-size:clamp(39px,5.5vw,67px);
+  line-height:1.1;
+  letter-spacing:-2.5px;
+  margin:23px 0;
+  font-weight:800;
+}
+
+.hero h1 span {color:#d8b77e;}
+
+.hero-description {
+  color:#c7cfdb;
+  font-size:16px;
+  line-height:1.85;
+  max-width:590px;
+}
+
+.hero-actions {
+  display:flex;
+  flex-wrap:wrap;
+  gap:13px;
+  margin-top:32px;
+}
+
+.button {
+  display:inline-flex;
+  justify-content:center;
+  align-items:center;
+  padding:15px 22px;
+  border-radius:9px;
+  font-size:13px;
+  font-weight:700;
+  transition:.2s ease;
+}
+
+.button:hover {transform:translateY(-2px);}
+
+.button-gold {
+  background:#c6a36e;
+  color:#17243b;
+}
+
+.button-outline {
+  border:1px solid rgba(255,255,255,.3);
+  color:#fff;
+}
+
+.hero-note {
+  margin-top:23px;
+  color:#aeb9c9;
+  font-size:12px;
+}
+
+.hero-visual {
+  position:relative;
+  min-height:340px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.visual-card {
+  width:min(100%,340px);
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.16);
+  border-radius:20px;
+  padding:25px;
+  backdrop-filter:blur(12px);
+  box-shadow:0 25px 65px rgba(0,0,0,.2);
+}
+
+.visual-label {
+  color:#d6bd94;
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:1.7px;
+  text-transform:uppercase;
+}
+
+.visual-card h2 {
+  font-family:"Manrope",sans-serif;
+  font-size:23px;
+  margin:12px 0;
+}
+
+.visual-card p {
+  color:#c4cedb;
+  font-size:13px;
+  line-height:1.65;
+}
+
+.visual-line {
+  height:1px;
+  background:rgba(255,255,255,.16);
+  margin:22px 0;
+}
+
+.visual-item {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin:15px 0;
+  font-size:13px;
+  color:#edf0f5;
+}
+
+.visual-icon {
+  width:34px;
+  height:34px;
+  border-radius:10px;
+  background:rgba(198,163,110,.17);
+  color:#e2c28e;
+  display:grid;
+  place-items:center;
+  font-weight:800;
+}
+
+.section {
+  padding:85px 24px;
+}
+
+.section-inner {
+  max-width:1100px;
+  margin:auto;
+}
+
+.section-heading {
+  text-align:center;
+  max-width:690px;
+  margin:0 auto 43px;
+}
+
+.section-kicker {
+  color:var(--gold);
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:2px;
+  text-transform:uppercase;
+}
+
+.section-heading h2 {
+  font-family:"Manrope",sans-serif;
+  font-size:clamp(28px,4vw,39px);
+  letter-spacing:-1.2px;
+  margin:13px 0;
+}
+
+.section-heading p {
+  color:var(--muted);
+  font-size:15px;
+  line-height:1.8;
+}
+
+.pathways {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:22px;
+}
+
+.path-card {
+  border:1px solid var(--border);
+  border-radius:17px;
+  padding:32px;
+  background:#fff;
+  box-shadow:0 10px 35px rgba(23,36,59,.045);
+}
+
+.path-card.builder {
+  background:linear-gradient(145deg,#f8f6f0,#fff);
+}
+
+.path-symbol {
+  width:47px;
+  height:47px;
+  display:grid;
+  place-items:center;
+  border-radius:13px;
+  background:#eee5d6;
+  color:#9a753e;
+  font-size:21px;
+  font-weight:800;
+}
+
+.path-card h3 {
+  font-family:"Manrope",sans-serif;
+  font-size:23px;
+  margin:22px 0 10px;
+}
+
+.path-card p {
+  color:var(--muted);
+  font-size:14px;
+  line-height:1.8;
+}
+
+.path-card ul {
+  padding-left:19px;
+  margin:20px 0 25px;
+  color:#465166;
+  font-size:13px;
+  line-height:2;
+}
+
+.path-link {
+  color:var(--navy);
+  font-weight:800;
+  font-size:13px;
+}
+
+.path-link span {color:var(--gold);}
+
+.steps-section {background:var(--ivory);}
+
+.steps {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:17px;
+}
+
+.step {
+  background:#fff;
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:23px 19px;
+}
+
+.step-number {
+  color:var(--gold);
+  font-family:"Manrope",sans-serif;
+  font-size:27px;
+  font-weight:800;
+}
+
+.step h3 {
+  font-family:"Manrope",sans-serif;
+  font-size:16px;
+  margin:14px 0 8px;
+}
+
+.step p {
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.7;
+}
+
+.global-panel {
+  background:var(--navy);
+  color:#fff;
+  border-radius:20px;
+  padding:48px;
+  display:grid;
+  grid-template-columns:1.2fr .8fr;
+  gap:35px;
+  align-items:center;
+}
+
+.global-panel h2 {
+  font-family:"Manrope",sans-serif;
+  font-size:clamp(27px,4vw,37px);
+  letter-spacing:-1px;
+  margin:12px 0;
+}
+
+.global-panel p {
+  color:#c5ceda;
+  font-size:14px;
+  line-height:1.8;
+}
+
+.global-points {
+  display:grid;
+  gap:13px;
+}
+
+.global-point {
+  padding:15px;
+  border:1px solid rgba(255,255,255,.14);
+  border-radius:11px;
+  color:#e6eaf0;
+  font-size:13px;
+}
+
+.global-point strong {color:#dfc49b;}
+
+.cta-section {
+  text-align:center;
+  padding:85px 24px;
+}
+
+.cta-section h2 {
+  font-family:"Manrope",sans-serif;
+  font-size:clamp(29px,4vw,42px);
+  margin:0 0 13px;
+}
+
+.cta-section p {
+  color:var(--muted);
+  line-height:1.8;
+  max-width:570px;
+  margin:0 auto 25px;
+}
+
+.site-footer {
+  background:#101b2e;
+  color:#b8c2d0;
+  padding:28px 6%;
+  text-align:center;
+  font-size:12px;
+  line-height:1.8;
+}
+
+.site-footer strong {color:#dfc49b;}
+
+@media(max-width:850px) {
+  .hero-inner {grid-template-columns:1fr;}
+  .hero-visual {min-height:0;margin-top:10px;}
+  .steps {grid-template-columns:repeat(2,1fr);}
+  .global-panel {grid-template-columns:1fr;}
+}
+
+@media(max-width:650px) {
+  .site-header {
+    height:auto;
+    min-height:70px;
+    padding:15px 18px;
+    align-items:flex-start;
+    gap:15px;
+  }
+
+  .brand {font-size:16px;}
+
+  .nav-links {
+    justify-content:flex-end;
+    flex-wrap:wrap;
+    gap:10px 14px;
+  }
+
+  .nav-links a {font-size:11px;}
+  .nav-links .nav-join {padding:8px 11px;}
+
+  .hero {padding:72px 22px 65px;}
+  .hero h1 {letter-spacing:-1.7px;}
+  .hero-description {font-size:14px;}
+  .hero-actions {flex-direction:column;}
+  .button {width:100%;}
+  .hero-visual {margin-top:15px;}
+  .section {padding:65px 19px;}
+  .pathways {grid-template-columns:1fr;}
+  .path-card {padding:25px;}
+  .steps {grid-template-columns:1fr 1fr;}
+  .global-panel {padding:29px 23px;}
+  .cta-section {padding:65px 22px;}
+}
+
+@media(max-width:380px) {
+  .steps {grid-template-columns:1fr;}
+}
+</style>
+</head>
+
+<body>
+
+<header class="site-header">
+  <a class="brand" href="index.html">
+    Megavallia <span>Growth Hub</span>
+  </a>
+
+  <nav class="nav-links">
+    <a href="explore.html">Explore</a>
+    <a href="builder.html">Builder</a>
+    <a href="earner.html">Earner</a>
+    <a class="nav-join" href="login.html">Sign in</a>
+  </nav>
+</header>
+
+<main>
+
+<section class="hero">
+  <div class="hero-inner">
+
+    <div class="hero-content">
+      <div class="eyebrow">A global marketplace for opportunities</div>
 
       <h1>
-        Build ideas.<br>
-        <span style="color:#ed65b5">Discover opportunities.</span><br>
-        Grow together.
+        Where ideas<br>
+        become <span>opportunities.</span>
       </h1>
 
-      <p class="muted">
-        Connect with founders, businesses, creators and skilled people
-        around the world. Discover projects, find collaborators,
-        apply for paid opportunities and turn ideas into progress.
+      <p class="hero-description">
+        A place for founders, businesses, creators and skilled people
+        to connect through real projects. Publish what you're building,
+        discover opportunities, contribute your skills and grow beyond
+        borders.
       </p>
 
-      <div class="row" style="max-width:440px;margin:25px auto">
-        <a class="btn" href="register.html">Join Growth Hub</a>
-        <a class="btn secondary" href="explore.html">Explore opportunities</a>
+      <div class="hero-actions">
+        <a class="button button-gold" href="register.html">
+          Join Growth Hub
+        </a>
+
+        <a class="button button-outline" href="explore.html">
+          Explore opportunities
+        </a>
+      </div>
+
+      <div class="hero-note">
+        One Megavallia account. Two ways to participate. Worldwide access.
       </div>
     </div>
-  </section>
 
-  <main class="wrap">
-    <div class="grid">
-      <article class="card">
-        <h2>For Builders</h2>
-        <p class="muted">
-          Have an idea, startup, business, app or project?
-          Publish your opportunity and connect with people
-          who can help you move forward.
+    <div class="hero-visual">
+      <div class="visual-card">
+        <div class="visual-label">The Growth Hub ecosystem</div>
+        <h2>Ideas need people.<br>People need opportunity.</h2>
+        <p>
+          Bring projects and skills together in one professional
+          opportunity marketplace.
         </p>
-        <a class="btn" href="builder.html">Start building</a>
-      </article>
 
-      <article class="card">
-        <h2>For Earners</h2>
-        <p class="muted">
-          Discover projects, apply for available opportunities,
-          contribute your skills and earn rewards for your work.
-        </p>
-        <a class="btn" href="earner.html">Find opportunities</a>
-      </article>
+        <div class="visual-line"></div>
+
+        <div class="visual-item">
+          <div class="visual-icon">B</div>
+          <div><strong>Builders</strong><br>Turn ideas into projects.</div>
+        </div>
+
+        <div class="visual-item">
+          <div class="visual-icon">E</div>
+          <div><strong>Earners</strong><br>Put skills into action.</div>
+        </div>
+
+        <div class="visual-item">
+          <div class="visual-icon">G</div>
+          <div><strong>Growth</strong><br>Make progress together.</div>
+        </div>
+      </div>
     </div>
 
-    <section class="card">
-      <h2>One account. More opportunities.</h2>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-inner">
+
+    <div class="section-heading">
+      <div class="section-kicker">Choose your pathway</div>
+      <h2>Opportunity works both ways.</h2>
       <p>
-        Use your existing Megavallia account to access Growth Hub.
-        You can participate as a Builder, an Earner or both.
+        Whether you're building something or looking for meaningful
+        work, Growth Hub gives you a place to take the next step.
       </p>
-      <p><strong>1.</strong> Sign in using your Megavallia account.</p>
-      <p><strong>2.</strong> Choose Builder, Earner or both.</p>
-      <p><strong>3.</strong> Publish projects or discover opportunities.</p>
-      <p><strong>4.</strong> Apply, collaborate and track your progress.</p>
-    </section>
+    </div>
 
-    <section class="card">
-      <h2>Built for worldwide participation</h2>
-      <p class="muted">
-        Growth Hub welcomes people and projects from around the world.
-        We want opportunity to be accessible regardless of where
-        someone lives.
+    <div class="pathways">
+
+      <article class="path-card builder">
+        <div class="path-symbol">B</div>
+        <h3>For Builders</h3>
+        <p>
+          Have a startup, business, creative idea, app or project?
+          Bring it to a community of people who can help you move forward.
+        </p>
+
+        <ul>
+          <li>Publish projects and opportunities</li>
+          <li>Find people with useful skills</li>
+          <li>Review and manage applications</li>
+          <li>Track project participation</li>
+        </ul>
+
+        <a class="path-link" href="builder.html">
+          Enter Builder workspace <span>→</span>
+        </a>
+      </article>
+
+      <article class="path-card">
+        <div class="path-symbol">E</div>
+        <h3>For Earners</h3>
+        <p>
+          Discover projects that need your abilities.
+          Contribute your time and skills and access opportunities
+          that may offer rewards.
+        </p>
+
+        <ul>
+          <li>Explore opportunities worldwide</li>
+          <li>Apply to projects that interest you</li>
+          <li>Showcase your professional skills</li>
+          <li>Track your applications</li>
+        </ul>
+
+        <a class="path-link" href="earner.html">
+          Enter Earner workspace <span>→</span>
+        </a>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<section class="section steps-section">
+  <div class="section-inner">
+
+    <div class="section-heading">
+      <div class="section-kicker">Getting started</div>
+      <h2>Your next opportunity starts here.</h2>
+      <p>
+        A straightforward way to join, participate and make progress.
       </p>
-    </section>
-  </main>
+    </div>
 
-  <footer>
-    Megavallia Growth Hub · One Megavallia account · Global opportunities
-  </footer>
+    <div class="steps">
+
+      <article class="step">
+        <div class="step-number">01</div>
+        <h3>Join Megavallia</h3>
+        <p>Register or sign in using your existing Megavallia account.</p>
+      </article>
+
+      <article class="step">
+        <div class="step-number">02</div>
+        <h3>Choose your role</h3>
+        <p>Participate as a Builder, an Earner or both.</p>
+      </article>
+
+      <article class="step">
+        <div class="step-number">03</div>
+        <h3>Connect through projects</h3>
+        <p>Publish an opportunity or apply to a project that interests you.</p>
+      </article>
+
+      <article class="step">
+        <div class="step-number">04</div>
+        <h3>Move forward</h3>
+        <p>Manage applications, contribute and track your progress.</p>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-inner">
+
+    <div class="global-panel">
+      <div>
+        <div class="eyebrow">Beyond borders</div>
+        <h2>Built for a world of ideas and talent.</h2>
+        <p>
+          Great ideas and useful skills exist everywhere.
+          Growth Hub welcomes projects and participants from around
+          the world, creating a shared space for discovery,
+          collaboration and progress.
+        </p>
+        <a class="button button-gold" href="explore.html">
+          Discover opportunities
+        </a>
+      </div>
+
+      <div class="global-points">
+        <div class="global-point">
+          <strong>01 · Global participation</strong><br>
+          Connect with projects and people across locations.
+        </div>
+
+        <div class="global-point">
+          <strong>02 · Professional identity</strong><br>
+          Build a business profile separate from your social profile.
+        </div>
+
+        <div class="global-point">
+          <strong>03 · Transparent process</strong><br>
+          Projects go through review before appearing publicly.
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section class="cta-section">
+  <div class="section-kicker">Your next step</div>
+  <h2>Have an idea? Have a skill?</h2>
+  <p>
+    Bring them together. Join a growing marketplace where projects
+    meet people and opportunities can become progress.
+  </p>
+
+  <div class="hero-actions" style="justify-content:center">
+    <a class="button button-gold" href="register.html">
+      Create your account
+    </a>
+    <a class="button" style="background:#17243b;color:#fff"
+       href="explore.html">
+      Browse opportunities
+    </a>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-footer">
+  <strong>Megavallia Growth Hub</strong><br>
+  One Megavallia account · Global opportunities · Build, earn and grow
+</footer>
+
 </body>
-      </html>
-      
+  </html>
+  
