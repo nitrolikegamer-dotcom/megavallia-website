@@ -1,1 +1,246 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Project details</title><link rel="stylesheet" href="styles.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="shared.js"></script><script defer src="project-details.js"></script></head><body><header><a class="brand" href="explore.html">Megavallia <span>Growth Hub</span></a><a href="my-applications.html">My applications</a></header><main class="wrap"><div id="detail" class="panel">Loading…</div><form id="applyForm" class="panel hidden"><h2>Apply to this project</h2><label>Why are you interested / what relevant experience do you have?</label><textarea name="message" rows="4" maxlength="2000"></textarea><button>Submit application</button><div id="notice" class="notice"></div></form></main></body></html>
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#17243b">
+
+  <meta name="description"
+    content="Explore project details and apply for opportunities on Megavallia Growth Hub.">
+
+  <title>Opportunity Details | Megavallia Growth Hub</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link rel="stylesheet" href="styles.css">
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="shared.js"></script>
+  <script defer src="project-details.js"></script>
+
+  <style>
+    .detail-layout {
+      max-width: 920px;
+      margin: auto;
+    }
+
+    .detail-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 30px;
+    }
+
+    .back-link {
+      color: #687487;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .detail-intro {
+      margin-bottom: 25px;
+    }
+
+    .detail-intro h1 {
+      max-width: 800px;
+      font-size: clamp(30px, 5vw, 45px);
+    }
+
+    .detail-main {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .detail-cover {
+      width: 100%;
+      max-height: 390px;
+      object-fit: cover;
+      display: block;
+      background: #eef0f3;
+    }
+
+    .detail-content {
+      padding: 32px;
+    }
+
+    .detail-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 22px;
+    }
+
+    .detail-description {
+      color: #596477;
+      font-size: 15px;
+      line-height: 1.9;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .detail-information {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin: 28px 0;
+    }
+
+    .info-item {
+      padding: 17px;
+      background: #f8f7f4;
+      border: 1px solid #e9e7e1;
+      border-radius: 8px;
+    }
+
+    .info-item span {
+      display: block;
+      color: #7b8492;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .7px;
+      text-transform: uppercase;
+    }
+
+    .info-item strong {
+      display: block;
+      margin-top: 5px;
+      color: #17243b;
+      font-size: 16px;
+    }
+
+    .apply-panel {
+      margin-top: 28px;
+      padding: 30px;
+      border-top: 3px solid #b18a50;
+    }
+
+    .apply-panel h2 {
+      margin-bottom: 8px;
+    }
+
+    .apply-panel > p {
+      margin-bottom: 22px;
+    }
+
+    .apply-panel textarea {
+      min-height: 135px;
+    }
+
+    .apply-panel button {
+      min-width: 190px;
+    }
+
+    @media (max-width: 600px) {
+      .detail-topbar {
+        align-items: flex-start;
+      }
+
+      .detail-content {
+        padding: 21px;
+      }
+
+      .detail-information {
+        grid-template-columns: 1fr 1fr;
+        gap: 9px;
+      }
+
+      .info-item {
+        padding: 13px;
+      }
+
+      .info-item strong {
+        font-size: 14px;
+      }
+
+      .apply-panel {
+        padding: 21px;
+      }
+
+      .apply-panel button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <a class="brand" href="index.html">
+      Megavallia <span>Growth Hub</span>
+    </a>
+
+    <nav>
+      <a href="explore.html">Explore</a>
+      <a href="my-applications.html">My applications</a>
+      <a href="professional-profile.html">My profile</a>
+    </nav>
+  </header>
+
+  <main class="wrap detail-layout">
+
+    <div class="detail-topbar">
+      <a class="back-link" href="explore.html">
+        ← Back to opportunities
+      </a>
+
+      <a class="back-link" href="my-applications.html">
+        My applications
+      </a>
+    </div>
+
+    <div id="detail" class="panel detail-main">
+      <div class="detail-content">
+        <span class="tag">Opportunity details</span>
+        <h1>Loading opportunity...</h1>
+        <p class="muted">
+          Please wait while we retrieve the project information.
+        </p>
+      </div>
+    </div>
+
+    <form id="applyForm" class="panel apply-panel hidden">
+      <span class="section-kicker">Take the next step</span>
+
+      <h2>Apply for this opportunity</h2>
+
+      <p class="muted">
+        Introduce yourself and explain how your skills or experience
+        can contribute to this project.
+      </p>
+
+      <label for="applicationMessage">
+        Why are you interested in this opportunity?
+      </label>
+
+      <textarea
+        id="applicationMessage"
+        name="message"
+        rows="5"
+        maxlength="2000"
+        placeholder="Tell the project owner about your experience, skills and how you can contribute..."
+      ></textarea>
+
+      <button type="submit">
+        Submit application
+      </button>
+
+      <div id="notice" class="notice"></div>
+    </form>
+
+  </main>
+
+  <footer>
+    <strong>Megavallia Growth Hub</strong>
+    <p>Connecting ideas, people and opportunities worldwide.</p>
+    <small>© 2026 Megavallia. All rights reserved.</small>
+  </footer>
+
+</body>
+  </html>
+  
