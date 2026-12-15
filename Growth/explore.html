@@ -4,19 +4,197 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Discover projects and opportunities from around the world on Megavallia Growth Hub.">
+  <meta name="theme-color" content="#17243b">
+
+  <meta name="description"
+    content="Discover global business projects, professional opportunities and ways to earn with Megavallia Growth Hub.">
+
   <title>Explore Opportunities | Megavallia Growth Hub</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
   <link rel="stylesheet" href="styles.css">
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
   <script src="shared.js"></script>
   <script defer src="explore.js"></script>
+
+  <style>
+    .explore-hero {
+      background: #17243b;
+      color: white;
+      padding: 65px 55px;
+      border-radius: 9px;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 38px;
+    }
+
+    .explore-hero::after {
+      content: "";
+      position: absolute;
+      width: 300px;
+      height: 300px;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 50%;
+      right: -80px;
+      top: -130px;
+      box-shadow: 0 0 0 35px rgba(255,255,255,.025),
+                  0 0 0 75px rgba(255,255,255,.02);
+    }
+
+    .explore-hero .tag {
+      background: rgba(255,255,255,.1);
+      color: #e6d2ad;
+      border-color: rgba(255,255,255,.18);
+    }
+
+    .explore-hero h1 {
+      color: white;
+      max-width: 700px;
+      margin: 18px 0;
+      font-size: clamp(36px, 5vw, 54px);
+    }
+
+    .explore-hero p {
+      color: #c5ceda;
+      max-width: 620px;
+      font-size: 16px;
+    }
+
+    .hero-note {
+      color: #e1c89e !important;
+      font-size: 12px !important;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-top: 25px;
+    }
+
+    .search-panel {
+      margin-top: -5px;
+      padding: 28px;
+      background: white;
+      border: 1px solid #e9e7e1;
+      border-radius: 10px;
+      box-shadow: 0 12px 35px rgba(25,36,55,.06);
+    }
+
+    .search-panel h2 {
+      font-size: 20px;
+      margin-bottom: 20px;
+    }
+
+    .search-fields {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 18px;
+      align-items: end;
+    }
+
+    .search-fields input,
+    .search-fields select {
+      margin-bottom: 0;
+    }
+
+    .search-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 18px;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 15px;
+      margin: 48px 0 20px;
+    }
+
+    .section-heading h2 {
+      margin-bottom: 5px;
+    }
+
+    .section-heading p {
+      margin: 0;
+      font-size: 14px;
+    }
+
+    .section-kicker {
+      display: block;
+      color: #a17d49;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 7px;
+    }
+
+    .featured-section {
+      margin-top: 45px;
+    }
+
+    .featured-section .project {
+      border-top: 3px solid #b18a50;
+    }
+
+    .featured-section .project .tag:first-child {
+      background: #f4ecdf;
+      color: #8a693b;
+    }
+
+    .results-heading {
+      padding-bottom: 14px;
+      border-bottom: 1px solid #e9e7e1;
+    }
+
+    #resultCount {
+      font-size: 13px;
+    }
+
+    @media (max-width: 760px) {
+      .explore-hero {
+        padding: 43px 23px;
+      }
+
+      .search-panel {
+        padding: 20px;
+      }
+
+      .search-fields {
+        grid-template-columns: 1fr;
+        gap: 0;
+      }
+
+      .search-actions {
+        justify-content: stretch;
+      }
+
+      .search-actions button {
+        width: 100%;
+      }
+
+      .section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        margin-top: 35px;
+      }
+    }
+  </style>
 </head>
+
 <body>
+
   <header>
-    <a class="brand" href="index.html">Megavallia <span>Growth Hub</span></a>
+    <a class="brand" href="index.html">
+      Megavallia <span>Growth Hub</span>
+    </a>
+
     <nav>
       <a href="index.html">Home</a>
+      <a href="explore.html">Explore</a>
       <a href="builder.html">Builder</a>
       <a href="earner.html">Earner</a>
       <a href="professional-profile.html">My Profile</a>
@@ -25,30 +203,44 @@
   </header>
 
   <main class="wrap">
-    <span class="tag">Discover. Apply. Grow.</span>
-    <h1>Explore opportunities</h1>
-    <p class="muted">
-      Discover projects, work with businesses and creators,
-      share your skills and find opportunities from around the world.
-    </p>
 
-    <section class="card">
-      <h2>Find your next opportunity</h2>
+    <section class="explore-hero">
+      <span class="tag">The global opportunity marketplace</span>
 
-      <label for="search">Search opportunities</label>
-      <input id="search" type="search"
-        placeholder="Search projects, skills or keywords...">
+      <h1>Discover opportunities. Build something meaningful.</h1>
 
-      <div class="grid">
+      <p>
+        Explore projects from founders, businesses and creators.
+        Find opportunities that match your skills, contribute to ideas
+        and grow your professional journey.
+      </p>
+
+      <p class="hero-note">
+        Discover · Collaborate · Grow
+      </p>
+    </section>
+
+    <section class="search-panel">
+      <h2>Find the right opportunity</h2>
+
+      <div class="search-fields">
         <div>
-          <label for="category">Category</label>
+          <label for="search">Search opportunities</label>
+          <input
+            id="search"
+            type="search"
+            placeholder="Project name, skill or keyword...">
+        </div>
+
+        <div>
+          <label for="category">Opportunity category</label>
           <select id="category">
             <option value="">All categories</option>
           </select>
         </div>
 
         <div>
-          <label for="sort">Sort opportunities</label>
+          <label for="sort">Sort by</label>
           <select id="sort">
             <option value="newest">Newest first</option>
             <option value="reward">Highest reward</option>
@@ -57,32 +249,64 @@
         </div>
       </div>
 
-      <button id="clearFilters" class="secondary" type="button">
-        Clear filters
-      </button>
+      <div class="search-actions">
+        <button id="clearFilters" class="secondary" type="button">
+          Reset filters
+        </button>
+      </div>
     </section>
 
     <section class="featured-section">
-      <h2>⭐ Featured opportunities</h2>
-      <p class="muted">
-        Special opportunities promoted by their owners.
-      </p>
-      <div id="featuredProjects" class="grid">
-        <article class="card">Loading featured opportunities...</article>
+
+      <div class="section-heading">
+        <div>
+          <span class="section-kicker">Selected opportunities</span>
+          <h2>Featured opportunities</h2>
+          <p class="muted">
+            Discover projects receiving additional visibility.
+          </p>
+        </div>
       </div>
+
+      <div id="featuredProjects" class="grid">
+        <article class="card">
+          Loading featured opportunities...
+        </article>
+      </div>
+
     </section>
 
-    <section>
-      <h2>All opportunities</h2>
-      <p id="resultCount" class="muted">Loading opportunities...</p>
-      <div id="projects" class="grid">
-        <article class="card">Loading opportunities...</article>
+    <section class="all-section">
+
+      <div class="section-heading results-heading">
+        <div>
+          <span class="section-kicker">Explore the marketplace</span>
+          <h2>All opportunities</h2>
+          <p class="muted">
+            Browse available projects and find where your skills can make a difference.
+          </p>
+        </div>
       </div>
+
+      <p id="resultCount" class="muted">
+        Loading opportunities...
+      </p>
+
+      <div id="projects" class="grid">
+        <article class="card">
+          Loading opportunities...
+        </article>
+      </div>
+
     </section>
+
   </main>
 
   <footer>
-    Megavallia Growth Hub · Global opportunities
+    <strong>Megavallia Growth Hub</strong>
+    <p>Connecting ideas, people and opportunities worldwide.</p>
+    <small>© 2026 Megavallia. All rights reserved.</small>
   </footer>
+
 </body>
 </html>
