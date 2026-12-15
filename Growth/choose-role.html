@@ -1,1 +1,335 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Choose your role</title><link rel="stylesheet" href="styles.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="shared.js"></script><script defer src="roles.js"></script></head><body><header><a class="brand" href="index.html">Megavallia <span>Growth Hub</span></a><button data-logout>Log out</button></header><main class="wrap"><h1>How would you like to use Growth Hub?</h1><p class="muted">You can select one role now and add the other later.</p><div class="grid"><article class="card"><h2>I'm a Builder</h2><p class="muted">I have a product and want people to discover or test it.</p><button data-role="builder">Continue as Builder</button></article><article class="card"><h2>I'm an Earner</h2><p class="muted">I want to discover projects and apply to opportunities.</p><button data-role="earner">Continue as Earner</button></article><article class="card"><h2>Both</h2><p class="muted">I build products and also want to test other people's projects.</p><button data-role="both">Continue as Both</button></article></div><div id="notice" class="notice"></div></main></body></html>
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#17243b">
+<meta name="description" content="Choose how you want to participate in Megavallia Growth Hub.">
+<title>Choose Your Role | Megavallia Growth Hub</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="styles.css">
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="shared.js"></script>
+<script defer src="roles.js"></script>
+
+<style>
+.role-page {
+  min-height: calc(100vh - 76px);
+  padding: 65px 0 85px;
+  background:
+    radial-gradient(circle at 90% 5%, rgba(177,138,80,.09), transparent 30%),
+    var(--background);
+}
+
+.role-container {
+  width: min(1080px, 92%);
+  margin: 0 auto;
+}
+
+.role-heading {
+  max-width: 700px;
+  margin: 0 auto 45px;
+  text-align: center;
+}
+
+.role-eyebrow {
+  display: inline-block;
+  padding: 7px 13px;
+  margin-bottom: 15px;
+  border: 1px solid #e8dfd0;
+  border-radius: 30px;
+  background: #f8f4ed;
+  color: #8a693b;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.role-heading h1 {
+  margin: 0 0 15px;
+  font-size: clamp(32px, 5vw, 48px);
+  letter-spacing: -1.8px;
+}
+
+.role-heading p {
+  max-width: 570px;
+  margin: 0 auto;
+  font-size: 16px;
+}
+
+.role-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.role-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 330px;
+  margin: 0;
+  padding: 30px 25px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: var(--shadow);
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+
+.role-card:hover {
+  transform: translateY(-5px);
+  border-color: #d9c29a;
+  box-shadow: var(--shadow-hover);
+}
+
+.role-card.featured {
+  border-color: #d9c29a;
+  background: linear-gradient(150deg, #fff, #fcf9f3);
+}
+
+.role-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 22px;
+  border-radius: 13px;
+  background: #f4ecdf;
+  color: var(--navy);
+  font-size: 23px;
+  font-weight: 800;
+}
+
+.role-card h2 {
+  margin: 0 0 10px;
+  font-size: 23px;
+}
+
+.role-card p {
+  margin: 0 0 22px;
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+.role-benefits {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 25px;
+  padding: 0;
+  list-style: none;
+}
+
+.role-benefits li {
+  position: relative;
+  padding-left: 21px;
+  color: #596477;
+  font-size: 13px;
+}
+
+.role-benefits li::before {
+  content: "✓";
+  position: absolute;
+  left: 0;
+  color: var(--gold);
+  font-weight: 800;
+}
+
+.role-card button {
+  width: 100%;
+  margin-top: auto;
+  min-height: 48px;
+  border-radius: 8px;
+}
+
+.role-card.featured button {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #fff;
+}
+
+.role-card.featured button:hover {
+  background: #96703d;
+  border-color: #96703d;
+}
+
+.role-footer-note {
+  max-width: 650px;
+  margin: 35px auto 0;
+  padding: 19px 22px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: rgba(255,255,255,.75);
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.role-footer-note strong {
+  color: var(--navy);
+}
+
+#notice {
+  max-width: 650px;
+  margin: 25px auto 0;
+}
+
+@media(max-width:800px) {
+  .role-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .role-card:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media(max-width:560px) {
+  header {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .brand {
+    font-size: 19px;
+  }
+
+  .role-page {
+    padding: 42px 0 60px;
+  }
+
+  .role-heading {
+    margin-bottom: 30px;
+  }
+
+  .role-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .role-card:last-child {
+    grid-column: auto;
+  }
+
+  .role-card {
+    min-height: auto;
+    padding: 25px 22px;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  .role-card {
+    transition: none;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <a class="brand" href="index.html">
+    Megavallia <span>Growth Hub</span>
+  </a>
+  <button type="button" data-logout>Log out</button>
+</header>
+
+<main class="role-page">
+  <div class="role-container">
+
+    <section class="role-heading">
+      <span class="role-eyebrow">Your Growth Hub journey</span>
+      <h1>How would you like to participate?</h1>
+      <p class="muted">
+        Choose the role that best describes what you want to do.
+        You can add another role whenever you're ready.
+      </p>
+    </section>
+
+    <section class="role-grid">
+
+      <article class="role-card">
+        <div class="role-icon" aria-hidden="true">B</div>
+        <h2>I'm a Builder</h2>
+        <p class="muted">
+          Have a business, startup, creative idea or project?
+          Find talented people who can help you move it forward.
+        </p>
+
+        <ul class="role-benefits">
+          <li>Publish projects and opportunities</li>
+          <li>Discover skilled collaborators</li>
+          <li>Review and manage applications</li>
+        </ul>
+
+        <button type="button" data-role="builder">
+          Continue as Builder
+        </button>
+      </article>
+
+      <article class="role-card">
+        <div class="role-icon" aria-hidden="true">E</div>
+        <h2>I'm an Earner</h2>
+        <p class="muted">
+          Have useful skills or experience?
+          Discover projects, contribute and find opportunities to earn.
+        </p>
+
+        <ul class="role-benefits">
+          <li>Explore opportunities worldwide</li>
+          <li>Apply using your professional profile</li>
+          <li>Track your applications</li>
+        </ul>
+
+        <button type="button" data-role="earner">
+          Continue as Earner
+        </button>
+      </article>
+
+      <article class="role-card featured">
+        <div class="role-icon" aria-hidden="true">↗</div>
+        <h2>I'm Both</h2>
+        <p class="muted">
+          Build your own projects while also helping other
+          businesses and creators achieve their goals.
+        </p>
+
+        <ul class="role-benefits">
+          <li>Access both workspaces</li>
+          <li>Publish and apply to opportunities</li>
+          <li>Grow in both directions</li>
+        </ul>
+
+        <button type="button" data-role="both">
+          Continue as Both
+        </button>
+      </article>
+
+    </section>
+
+    <div class="role-footer-note">
+      <strong>One account. More possibilities.</strong>
+      <br>
+      Your Growth Hub professional profile is separate from your
+      Megavallia social profile. You can change or expand your roles later.
+    </div>
+
+    <div id="notice" class="notice"></div>
+
+  </div>
+</main>
+
+<footer>
+  Megavallia Growth Hub · Where ideas become opportunities.
+</footer>
+
+</body>
+        </html>
+        
