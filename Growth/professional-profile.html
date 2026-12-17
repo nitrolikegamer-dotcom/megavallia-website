@@ -4,69 +4,439 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>My Professional Profile | Growth Hub</title>
+  <meta name="theme-color" content="#17243b">
+
+  <title>My Professional Profile | Megavallia Growth Hub</title>
+
   <link rel="stylesheet" href="styles.css">
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
   <script src="shared.js"></script>
   <script defer src="professional-profile.js"></script>
+
+  <style>
+    .profile-page {
+      max-width: 1050px;
+      margin: 0 auto;
+      padding: 35px 20px 70px;
+    }
+
+    .profile-hero {
+      background: linear-gradient(125deg,#17243b,#263b5c);
+      color: #fff;
+      padding: 42px;
+      border-radius: 24px;
+      margin-bottom: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .profile-hero:after {
+      content: "";
+      position: absolute;
+      width: 230px;
+      height: 230px;
+      border: 1px solid rgba(255,255,255,.15);
+      border-radius: 50%;
+      right: -65px;
+      top: -85px;
+      box-shadow: 0 0 0 35px rgba(255,255,255,.035),
+                  0 0 0 70px rgba(255,255,255,.025);
+    }
+
+    .profile-tag {
+      display: inline-block;
+      background: rgba(255,255,255,.12);
+      color: #e6c58e;
+      padding: 7px 13px;
+      border-radius: 30px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .profile-hero h1 {
+      color: #fff;
+      font-size: clamp(30px,5vw,45px);
+      line-height: 1.15;
+      max-width: 650px;
+      margin: 20px 0 12px;
+    }
+
+    .profile-hero p {
+      color: #d5dce8;
+      max-width: 600px;
+      line-height: 1.8;
+      margin: 0;
+    }
+
+    .profile-layout {
+      display: grid;
+      grid-template-columns: minmax(0,1fr) 290px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .profile-card {
+      background: #fff;
+      border: 1px solid #e8e7e2;
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 12px 35px rgba(23,36,59,.045);
+    }
+
+    .profile-card h2 {
+      color: #17243b;
+      font-size: 21px;
+      margin: 0 0 8px;
+    }
+
+    .profile-intro {
+      color: #78808c;
+      font-size: 14px;
+      line-height: 1.7;
+      margin: 0 0 25px;
+    }
+
+    .profile-form label {
+      display: block;
+      color: #26344a;
+      font-weight: 700;
+      font-size: 13px;
+      margin: 20px 0 8px;
+    }
+
+    .profile-form input:not([type="checkbox"]),
+    .profile-form textarea {
+      width: 100%;
+      padding: 14px 15px;
+      border: 1px solid #dedfdc;
+      border-radius: 11px;
+      background: #fbfbfa;
+      color: #17243b;
+      font: inherit;
+      outline: none;
+      transition: .2s;
+    }
+
+    .profile-form input:focus,
+    .profile-form textarea:focus {
+      border-color: #b18a50;
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(177,138,80,.12);
+    }
+
+    .profile-form textarea {
+      resize: vertical;
+      min-height: 115px;
+      line-height: 1.6;
+    }
+
+    .field-hint {
+      display: block;
+      color: #89909a;
+      font-size: 12px;
+      margin-top: 7px;
+      line-height: 1.5;
+    }
+
+    .profile-divider {
+      border: 0;
+      border-top: 1px solid #ecece8;
+      margin: 30px 0;
+    }
+
+    .payment-heading {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .payment-icon {
+      width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      background: #f5efe4;
+      color: #9b7138;
+      border-radius: 12px;
+      font-size: 19px;
+    }
+
+    .privacy-option {
+      display: flex !important;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 16px;
+      background: #f8f8f5;
+      border: 1px solid #e9e8e1;
+      border-radius: 12px;
+      font-weight: 500 !important;
+      line-height: 1.6;
+    }
+
+    .privacy-option input {
+      width: 17px;
+      height: 17px;
+      margin-top: 3px;
+      accent-color: #17243b;
+      flex-shrink: 0;
+    }
+
+    .save-profile-btn {
+      width: 100%;
+      margin-top: 25px;
+      padding: 15px 20px;
+      border: 0;
+      border-radius: 12px;
+      background: #17243b;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: .2s;
+    }
+
+    .save-profile-btn:hover {
+      background: #263b5c;
+      transform: translateY(-1px);
+    }
+
+    .profile-side-card {
+      background: #fff;
+      border: 1px solid #e8e7e2;
+      border-radius: 18px;
+      padding: 23px;
+      margin-bottom: 18px;
+    }
+
+    .profile-side-card h3 {
+      color: #17243b;
+      font-size: 16px;
+      margin: 0 0 12px;
+    }
+
+    .profile-side-card p {
+      color: #78808c;
+      font-size: 13px;
+      line-height: 1.7;
+      margin: 0;
+    }
+
+    .profile-tip {
+      border-left: 3px solid #b18a50;
+      padding: 12px 14px;
+      background: #faf7f0;
+      border-radius: 0 10px 10px 0;
+      margin-top: 15px;
+      color: #66563e;
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .profile-links {
+      display: grid;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .profile-links a {
+      color: #263b5c;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .profile-links a:hover {
+      color: #a47b43;
+    }
+
+    @media(max-width:760px) {
+      .profile-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .profile-hero {
+        padding: 30px 23px;
+      }
+
+      .profile-card {
+        padding: 22px 18px;
+      }
+
+      .profile-page {
+        padding: 22px 14px 50px;
+      }
+    }
+  </style>
 </head>
+
 <body>
-  <header>
-    <a class="brand" href="index.html">Megavallia <span>Growth Hub</span></a>
-    <nav>
-      <a href="explore.html">Explore</a>
-      <a href="builder.html">Builder side</a>
-      <a href="earner.html">Earner side</a>
-      <button data-logout>Log out</button>
-    </nav>
-  </header>
 
-  <main class="wrap">
-    <div class="hero">
-      <span class="tag">Your business identity</span>
-      <h1>Show the world what you can do.</h1>
-      <p class="muted">Build a professional identity that helps project owners understand your skills and experience.</p>
-    </div>
+<header>
+  <a class="brand" href="index.html">
+    Megavallia <span>Growth Hub</span>
+  </a>
 
-    <div id="notice" class="notice"></div>
+  <nav>
+    <a href="explore.html">Explore</a>
+    <a href="builder.html">Builder side</a>
+    <a href="earner.html">Earner side</a>
+    <button data-logout>Log out</button>
+  </nav>
+</header>
 
-    <form id="profile-form" class="card">
+<main class="profile-page">
+
+  <section class="profile-hero">
+    <span class="profile-tag">Your professional identity</span>
+    <h1>Make your skills speak for you.</h1>
+    <p>
+      Create a professional identity that helps founders, businesses
+      and project owners understand your experience, expertise and
+      the value you can bring to their projects.
+    </p>
+  </section>
+
+  <div id="notice" class="notice"></div>
+
+  <div class="profile-layout">
+
+    <section class="profile-card">
+
       <h2>Professional information</h2>
+      <p class="profile-intro">
+        Tell the Growth Hub community who you are professionally
+        and what you can contribute.
+      </p>
 
-      <label for="professional-name">Professional name</label>
-      <input id="professional-name" type="text" maxlength="100"
-        placeholder="Your professional name">
+      <form id="profile-form" class="profile-form">
 
-      <label for="skills">Skills and expertise</label>
-      <textarea id="skills" rows="5" maxlength="2000"
-        placeholder="Example: Graphic design, web development, writing, phone repair, marketing..."></textarea>
+        <label for="professional-name">Professional name</label>
+        <input
+          id="professional-name"
+          type="text"
+          maxlength="100"
+          placeholder="Your professional or business name"
+        >
+        <span class="field-hint">
+          Use the name clients and collaborators should recognize.
+        </span>
 
-      <label for="bio">Professional bio</label>
-      <textarea id="bio" rows="5" maxlength="1000"
-        placeholder="Introduce yourself and explain what work you can do."></textarea>
+        <label for="skills">Skills and expertise</label>
+        <textarea
+          id="skills"
+          rows="5"
+          maxlength="2000"
+          placeholder="Example: Graphic design, web development, writing, phone repair, marketing..."
+        ></textarea>
+        <span class="field-hint">
+          Include your strongest skills, services and areas of expertise.
+        </span>
 
-      <hr>
+        <label for="bio">Professional bio</label>
+        <textarea
+          id="bio"
+          rows="5"
+          maxlength="1000"
+          placeholder="Introduce yourself, describe your experience and explain what work you can do."
+        ></textarea>
+        <span class="field-hint">
+          A clear introduction helps project owners understand your value.
+        </span>
 
-      <h2>Payment contact</h2>
-      <p class="muted">Your PayPal email stays private unless you choose to share it with a project builder after they accept your application.</p>
+        <hr class="profile-divider">
 
-      <label for="paypal-email">PayPal email (optional)</label>
-      <input id="paypal-email" type="email" maxlength="254"
-        placeholder="you@example.com">
+        <div class="payment-heading">
+          <div class="payment-icon">↗</div>
+          <div>
+            <h2>Payment contact</h2>
+          </div>
+        </div>
 
-      <label style="display:flex;gap:10px;align-items:flex-start;margin-top:16px">
-        <input id="share-paypal" type="checkbox" style="width:auto;margin-top:4px">
-        <span>Allow project builders to see my PayPal email after accepting my application.</span>
-      </label>
+        <p class="profile-intro">
+          Add your PayPal email to make payment coordination easier
+          when you work with project owners.
+        </p>
 
-      <p class="small">You can change this permission whenever you want.</p>
+        <label for="paypal-email">PayPal email (optional)</label>
+        <input
+          id="paypal-email"
+          type="email"
+          maxlength="254"
+          placeholder="you@example.com"
+        >
 
-      <button id="save-profile" type="submit">Save professional profile</button>
-    </form>
-  </main>
+        <label class="privacy-option" for="share-paypal">
+          <input id="share-paypal" type="checkbox">
+          <span>
+            Allow project builders to see my PayPal email after
+            accepting my application.
+          </span>
+        </label>
 
-  <footer>Megavallia Growth Hub · Professional profile</footer>
+        <span class="field-hint">
+          Your payment contact remains private unless you grant
+          permission. You can change this setting whenever you want.
+        </span>
+
+        <button
+          id="save-profile"
+          class="save-profile-btn"
+          type="submit"
+        >
+          Save professional profile
+        </button>
+
+      </form>
+    </section>
+
+    <aside>
+
+      <div class="profile-side-card">
+        <h3>Why your profile matters</h3>
+        <p>
+          Your professional profile helps project owners understand
+          your capabilities before deciding who to work with.
+        </p>
+
+        <div class="profile-tip">
+          Be specific about your skills. A detailed profile can help
+          you stand out when applying for opportunities.
+        </div>
+      </div>
+
+      <div class="profile-side-card">
+        <h3>Your privacy matters</h3>
+        <p>
+          Your Growth Hub professional profile is separate from
+          your Megavallia social profile. Your PayPal contact is
+          stored separately and protected by access rules.
+        </p>
+      </div>
+
+      <div class="profile-side-card">
+        <h3>Quick links</h3>
+        <div class="profile-links">
+          <a href="explore.html">Discover opportunities →</a>
+          <a href="my-applications.html">My applications →</a>
+          <a href="builder.html">Builder dashboard →</a>
+          <a href="earner.html">Earner dashboard →</a>
+        </div>
+      </div>
+
+    </aside>
+
+  </div>
+</main>
+
+<footer>
+  Megavallia Growth Hub · Professional identity
+</footer>
+
 </body>
-        </html>
-        
+  </html>
+  
