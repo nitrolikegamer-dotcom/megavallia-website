@@ -15,6 +15,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   const escape = value => GH.escape(String(value ?? ""));
 
+  const ACTIVATION_MARKER = "[FEATURED_ACTIVATED:";
+
   let accessToken = "";
   let packages = [];
 
@@ -145,6 +147,16 @@ document.addEventListener("DOMContentLoaded", async () => {
       expiry.getTime() > Date.now();
   }
 
+  function isPaymentUsed(payment) {
+    return String(payment?.admin_note || "")
+      .includes(ACTIVATION_MARKER);
+  }
+
+  function isAutomaticPayment(payment) {
+    return String(payment?.message || "")
+      .includes("Automatic PayPal Checkout");
+  }
+
   function getManualPaymentForm(projectId) {
     return `
       <form class="payment-form" data-project="${escape(projectId)}">
@@ -155,6 +167,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         </p>
 
         <label>PayPal transaction ID</label>
+
         <input
           name="transaction"
           required
@@ -162,6 +175,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         >
 
         <label>Amount paid (USD)</label>
+
         <input
           name="amount"
           type="number"
@@ -171,6 +185,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         >
 
         <label>Message to admin</label>
+
         <textarea
           name="message"
           rows="2"
@@ -195,6 +210,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       return `
         <section class="card">
           <h3>Featured placement</h3>
+
           <p class="small muted">
             ${project.status !== "approved"
               ? "Featured Checkout becomes available after project approval."
@@ -207,8 +223,14 @@ document.addEventListener("DOMContentLoaded", async () => {
       `;
     }
 
-    const automaticPayment =
-      latest?.message?.includes("Automatic PayPal Checkout");
+    const paymentPending = latest?.status === "pending";
+
+    const paymentAwaitingActivation =
+      latest?.status === "confirmed" &&
+      !isPaymentUsed(latest);
+
+    const paymentUsed = latest?.status === "confirmed" &&
+      isPaymentUsed(latest);
 
     return `
       <section class="card">
@@ -227,34 +249,44 @@ document.addEventListener("DOMContentLoaded", async () => {
           </p>
 
           <p class="small">
-            Transaction: ${escape(latest.paypal_transaction_id)}
-            · ${escape(latest.currency)} ${escape(latest.amount)}
+            Transaction:
+            ${escape(latest.paypal_transaction_id)}
+            · ${escape(latest.currency)}
+            ${escape(latest.amount)}
           </p>
 
           ${latest.admin_note ? `
             <p class="small">${escape(latest.admin_note)}</p>
           ` : ""}
         ` : `
-          <p class="muted small">No payment notification submitted yet.</p>
+          <p class="muted small">
+            No payment notification submitted yet.
+          </p>
         `}
 
-        ${latest?.status === "pending" ? `
+        ${paymentPending ? `
           <p class="small">
-            Your manual payment notification is awaiting admin review.
+            Your payment notification is awaiting admin review.
+            Please wait before submitting another payment.
           </p>
-        ` : automaticPayment && latest?.status === "confirmed" ? `
+        ` : paymentAwaitingActivation ? `
           <p class="small">
-            Your automatic PayPal payment is verified.
-            Featured placement is awaiting admin activation.
+            Your payment is confirmed and awaiting Featured activation
+            by an administrator. You do not need to pay again.
           </p>
         ` : `
           <div class="checkout-area">
             <label>Choose your Featured package</label>
 
-            <select class="package-select" data-project="${escape(project.id)}">
+            <select
+              class="package-select"
+              data-project="${escape(project.id)}"
+            >
               ${packages.map(item => `
                 <option value="${escape(item.id)}">
-                  ${escape(item.name)} — $${escape(item.amount)} USD / ${escape(item.days)} days
+                  ${escape(item.name)} —
+                  $${escape(item.amount)} USD /
+                  ${escape(item.days)} days
                 </option>
               `).join("")}
             </select>
@@ -269,10 +301,17 @@ document.addEventListener("DOMContentLoaded", async () => {
           </div>
         `}
 
-        ${latest?.status === "pending" || automaticPayment && latest?.status === "confirmed"
+        ${paymentPending || paymentAwaitingActivation
           ? ""
           : getManualPaymentForm(project.id)
         }
+
+        ${paymentUsed ? `
+          <p class="small muted">
+            The previous confirmed payment has already been used.
+            A new Featured purchase can be made when eligible.
+          </p>
+        ` : ""}
       </section>
     `;
   }
@@ -292,7 +331,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     const paypalStatus = params.get("paypal");
 
     if (paypalStatus === "cancel") {
-      showMessage("PayPal checkout was cancelled. No Featured placement was activated.");
+      showMessage(
+        "PayPal checkout was cancelled. No Featured placement was activated."
+      );
+
       history.replaceState({}, "", location.pathname);
       return;
     }
@@ -304,8 +346,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     const packageId = params.get("packageId");
 
     if (!orderId || !projectId || !packageId) {
-      showMessage("PayPal returned incomplete payment information. Please contact support.", true);
-      history.replaceState({}, "", location.pathname);
+      showMessage(
+        "PayPal returned incomplete payment information. Please contact support before trying another payment.",
+        true
+      );
+
+      // Keep the URL so the returned information can be inspected.
       return;
     }
 
@@ -326,16 +372,17 @@ document.addEventListener("DOMContentLoaded", async () => {
         "Payment verified. Your Featured placement is awaiting admin activation."
       );
 
+      // Clear the PayPal return details only after successful verification.
       history.replaceState({}, "", location.pathname);
 
     } catch (error) {
       showMessage(
         error.message ||
-        "Unable to verify your PayPal payment. Please contact support before paying again.",
+        "Unable to verify your PayPal payment. Do not pay again until the existing transaction has been checked.",
         true
       );
 
-      history.replaceState({}, "", location.pathname);
+      // Preserve the return URL for a possible verification retry.
     }
   }
 
@@ -352,14 +399,17 @@ document.addEventListener("DOMContentLoaded", async () => {
       root.innerHTML = `
         <article class="card">
           <h3>No projects submitted yet</h3>
+
           <p class="muted">
             Publish your first opportunity and start finding contributors.
           </p>
+
           <a class="btn" href="submit-project.html">
             Publish an opportunity
           </a>
         </article>
       `;
+
       return;
     }
 
@@ -445,6 +495,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     root.querySelectorAll(".paypal-button").forEach(button => {
       button.addEventListener("click", async () => {
         const projectId = button.dataset.project;
+
         const selector = root.querySelector(
           `.package-select[data-project="${CSS.escape(projectId)}"]`
         );
@@ -472,7 +523,11 @@ document.addEventListener("DOMContentLoaded", async () => {
           location.assign(result.approvalUrl);
 
         } catch (error) {
-          showMessage(error.message || "Unable to start PayPal checkout.", true);
+          showMessage(
+            error.message || "Unable to start PayPal checkout.",
+            true
+          );
+
           button.disabled = false;
           button.textContent = "Continue to PayPal";
         }
@@ -486,6 +541,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         event.preventDefault();
 
         const button = form.querySelector("button");
+
         button.disabled = true;
         button.textContent = "Sending...";
 
@@ -544,8 +600,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     await handlePayPalReturn();
 
     await loadPackages();
-
-    await apiRequest("/public-config");
 
     await loadProjects();
 
