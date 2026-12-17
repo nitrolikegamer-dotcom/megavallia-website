@@ -10,25 +10,24 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (!queue || !payments) return;
 
   const escape = value => GH.escape(String(value ?? ""));
-
   const ACTIVATION_MARKER = "[FEATURED_ACTIVATED:";
 
   function isAutomaticPayment(payment) {
-    return String(payment.message || "")
-      .includes("Automatic PayPal Checkout");
+    const message = String(payment.message || "");
+
+    return message.includes("Automatic PayPal Checkout") ||
+      (
+        /Package:/i.test(message) &&
+        /Order:/i.test(message) &&
+        /Capture:/i.test(message)
+      );
   }
 
   function getAutomaticDuration(payment) {
-    const match = String(payment.message || "")
-      .match(/Duration:\s*(\d+)\s*days/i);
+    const message = String(payment.message || "");
+    const match = message.match(/Duration:\s*(7|14|30)\s*days/i);
 
-    if (!match) return null;
-
-    const days = Number(match[1]);
-
-    return Number.isInteger(days) && days > 0 && days <= 365
-      ? days
-      : null;
+    return match ? Number(match[1]) : null;
   }
 
   function isPaymentUsed(payment) {
@@ -37,10 +36,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   function getPaymentLabel(payment) {
-    const automatic = isAutomaticPayment(payment);
-    const duration = getAutomaticDuration(payment);
-
-    if (automatic) {
+    if (isAutomaticPayment(payment)) {
       const packageMatch = String(payment.message || "")
         .match(/Package:\s*([^|]+)/i);
 
@@ -48,7 +44,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         ? packageMatch[1].trim()
         : "PayPal package";
 
-      return `${packageName} · ${duration || "Unknown"} days · ${payment.currency} ${payment.amount}`;
+      return `${packageName} · ${getAutomaticDuration(payment) || "Unknown"} days · ${payment.currency} ${payment.amount}`;
     }
 
     return `Manual payment · ${payment.currency} ${payment.amount}`;
@@ -66,6 +62,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     await loadProjects();
     await loadPayments();
 
+    // =========================================
+    // PROJECT QUEUE
+    // =========================================
+
     async function loadProjects() {
       const { data, error } = await gh
         .from("growth_hub_projects")
@@ -76,7 +76,6 @@ document.addEventListener("DOMContentLoaded", async () => {
       if (error) throw error;
 
       const projectList = data || [];
-
       const projectIds = projectList.map(project => project.id);
 
       let paymentRows = [];
@@ -104,14 +103,23 @@ document.addEventListener("DOMContentLoaded", async () => {
               payment => payment.project_id === project.id
             );
 
-            const availablePayments = relatedPayments.filter(
-              payment =>
-                !isPaymentUsed(payment) &&
-                (
-                  !isAutomaticPayment(payment) ||
-                  getAutomaticDuration(payment) !== null
-                )
-            );
+            const availablePayments = relatedPayments.filter(payment => {
+              if (isPaymentUsed(payment)) return false;
+
+              if (
+                isAutomaticPayment(payment) &&
+                !getAutomaticDuration(payment)
+              ) {
+                return false;
+              }
+
+              return true;
+            });
+
+            const firstPayment = availablePayments[0];
+            const firstIsAutomatic = firstPayment
+              ? isAutomaticPayment(firstPayment)
+              : false;
 
             const activationPanel =
               project.status === "approved" && !featured
@@ -149,21 +157,19 @@ document.addEventListener("DOMContentLoaded", async () => {
                         type="number"
                         min="1"
                         max="365"
-                        value="${isAutomaticPayment(availablePayments[0])
-                          ? getAutomaticDuration(availablePayments[0])
+                        value="${firstIsAutomatic
+                          ? getAutomaticDuration(firstPayment)
                           : 7}"
                         data-payment-days="${escape(project.id)}"
-                        ${isAutomaticPayment(availablePayments[0]) ? "readonly" : ""}
+                        ${firstIsAutomatic ? "readonly" : ""}
                       >
 
-                      <button
-                        data-feature="${escape(project.id)}"
-                      >
+                      <button data-feature="${escape(project.id)}">
                         Activate Featured
                       </button>
 
                       <p class="small muted">
-                        Automatic PayPal package durations are fixed.
+                        PayPal package durations are fixed.
                         Manual payments allow admin-selected durations.
                       </p>
                     </div>
@@ -270,12 +276,11 @@ document.addEventListener("DOMContentLoaded", async () => {
           }).join("")
         : "No projects found.";
 
-      // Update duration when the selected payment changes.
+      // Update duration when payment selection changes.
 
       queue.querySelectorAll("[data-payment-select]").forEach(select => {
         select.addEventListener("change", () => {
           const projectId = select.dataset.paymentSelect;
-
           const option = select.selectedOptions[0];
 
           const durationInput = queue.querySelector(
@@ -335,7 +340,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         };
       });
 
-      // Activate Featured using a specific confirmed payment.
+      // Activate Featured using one specific confirmed payment.
 
       queue.querySelectorAll("[data-feature]").forEach(button => {
         button.onclick = async () => {
@@ -358,9 +363,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
             const paymentId = selector.value;
             const option = selector.selectedOptions[0];
-
             const automatic = option.dataset.automatic === "true";
-
             const days = Number(durationInput.value);
 
             if (
@@ -382,6 +385,31 @@ document.addEventListener("DOMContentLoaded", async () => {
               );
             }
 
+            // Verify the project is still approved and not featured.
+
+            const { data: project, error: projectCheckError } = await gh
+              .from("growth_hub_projects")
+              .select("id,status,featured_until")
+              .eq("id", projectId)
+              .maybeSingle();
+
+            if (projectCheckError) throw projectCheckError;
+
+            if (!project || project.status !== "approved") {
+              throw new Error("This project is not approved.");
+            }
+
+            if (
+              project.featured_until &&
+              new Date(project.featured_until).getTime() > Date.now()
+            ) {
+              throw new Error(
+                "This project already has an active Featured placement."
+              );
+            }
+
+            // Verify the selected payment.
+
             const { data: payment, error: paymentError } = await gh
               .from("growth_hub_payment_notifications")
               .select("*")
@@ -400,7 +428,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
             if (isPaymentUsed(payment)) {
               throw new Error(
-                "This payment has already been used for Featured activation."
+                "This payment has already been used."
               );
             }
 
@@ -417,6 +445,13 @@ document.addEventListener("DOMContentLoaded", async () => {
               );
             }
 
+            const now = new Date();
+            const activatedAt = now.toISOString();
+
+            const until = new Date(
+              now.getTime() + verifiedDays * 86400000
+            ).toISOString();
+
             const marker =
               `${ACTIVATION_MARKER}${payment.id}]`;
 
@@ -424,42 +459,49 @@ document.addEventListener("DOMContentLoaded", async () => {
 
             const activationNote = [
               originalNote,
-              `${marker} Activated for ${verifiedDays} days on ${new Date().toISOString()} by admin ${user.id}.`
+              `${marker} Activated for ${verifiedDays} days on ${activatedAt} by admin ${user.id}.`
             ].filter(Boolean).join("\n");
 
             // Mark the payment as used before activating the project.
 
-            const { error: markError } = await gh
+            const { data: markedPayment, error: markError } = await gh
               .from("growth_hub_payment_notifications")
               .update({
                 admin_note: activationNote,
                 reviewed_by: user.id,
-                reviewed_at: new Date().toISOString()
+                reviewed_at: activatedAt
               })
               .eq("id", payment.id)
-              .eq("status", "confirmed");
+              .eq("project_id", projectId)
+              .eq("status", "confirmed")
+              .select("id")
+              .maybeSingle();
 
             if (markError) throw markError;
 
-            const now = new Date();
+            if (!markedPayment) {
+              throw new Error(
+                "Payment could not be marked as used. Refresh and try again."
+              );
+            }
 
-            const until = new Date(
-              now.getTime() + verifiedDays * 86400000
-            ).toISOString();
+            // Activate the project.
 
-            const { error: projectError } = await gh
+            const { data: updatedProject, error: activationError } = await gh
               .from("growth_hub_projects")
               .update({
-                featured_activated_at: now.toISOString(),
+                featured_activated_at: activatedAt,
                 featured_until: until
               })
               .eq("id", projectId)
-              .eq("status", "approved");
+              .eq("status", "approved")
+              .select("id")
+              .maybeSingle();
 
-            if (projectError) {
-              // Restore the original payment note if activation fails.
+            if (activationError || !updatedProject) {
+              // Attempt to restore the payment note if activation fails.
 
-              await gh
+              const { error: rollbackError } = await gh
                 .from("growth_hub_payment_notifications")
                 .update({
                   admin_note: originalNote,
@@ -468,7 +510,17 @@ document.addEventListener("DOMContentLoaded", async () => {
                 })
                 .eq("id", payment.id);
 
-              throw projectError;
+              if (rollbackError) {
+                throw new Error(
+                  "Project activation failed, and the payment marker could not be restored. Please review this payment manually."
+                );
+              }
+
+              if (activationError) throw activationError;
+
+              throw new Error(
+                "Project activation failed. The payment marker was restored."
+              );
             }
 
             GH.message(
@@ -480,7 +532,12 @@ document.addEventListener("DOMContentLoaded", async () => {
             await loadPayments();
 
           } catch (error) {
-            GH.message(notice, error.message, true);
+            GH.message(
+              notice,
+              error.message || "Featured activation failed.",
+              true
+            );
+
             button.disabled = false;
           }
         };
@@ -490,7 +547,9 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       queue.querySelectorAll("[data-unfeature]").forEach(button => {
         button.onclick = async () => {
-          if (!confirm("Remove Featured placement from this project?")) return;
+          if (!confirm("Remove Featured placement from this project?")) {
+            return;
+          }
 
           button.disabled = true;
 
@@ -521,7 +580,9 @@ document.addEventListener("DOMContentLoaded", async () => {
         button.onclick = async () => {
           if (!confirm(
             "Permanently delete this project and its payment notifications? This cannot be undone."
-          )) return;
+          )) {
+            return;
+          }
 
           button.disabled = true;
 
@@ -546,7 +607,9 @@ document.addEventListener("DOMContentLoaded", async () => {
       });
     }
 
-    // Payment history and manual payment review.
+    // =========================================
+    // PAYMENT HISTORY AND REVIEW
+    // =========================================
 
     async function loadPayments() {
       const { data, error } = await gh
@@ -581,7 +644,6 @@ document.addEventListener("DOMContentLoaded", async () => {
       payments.innerHTML = data?.length
         ? data.map(payment => {
             const project = projectMap[payment.project_id];
-
             const automatic = isAutomaticPayment(payment);
             const used = isPaymentUsed(payment);
 
@@ -600,7 +662,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
                 <p>
                   PayPal transaction:
-                  <strong>${escape(payment.paypal_transaction_id)}</strong>
+                  <strong>${escape(payment.paypal_transaction_id || "Not supplied")}</strong>
                 </p>
 
                 <p>
@@ -619,7 +681,6 @@ document.addEventListener("DOMContentLoaded", async () => {
                     Featured activation recorded. This payment cannot be reused.
                   </p>
                 ` : ""}
-
                 <p class="small">
                   Submitted ${new Date(payment.created_at).toLocaleString()}
                 </p>
@@ -641,7 +702,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                       data-pay-review="${escape(payment.id)}"
                       data-pay-status="confirmed"
                     >
-                      Confirm PayPal payment
+                      Confirm payment
                     </button>
 
                     <button
@@ -659,4 +720,80 @@ document.addEventListener("DOMContentLoaded", async () => {
           }).join("")
         : "No payment notifications yet.";
 
-      payments.querySelectorAll("[data-pay-review]").forEac
+          // Confirm or reject pending payments.
+
+      payments.querySelectorAll("[data-pay-review]").forEach(button => {
+        button.onclick = async () => {
+          button.disabled = true;
+
+          try {
+            const paymentId = button.dataset.payReview;
+            const status = button.dataset.payStatus;
+
+            if (!["confirmed", "rejected"].includes(status)) {
+              throw new Error("Invalid payment review status.");
+            }
+
+            const noteInput = document.getElementById(
+              "paynote-" + paymentId
+            );
+
+            const adminNote = noteInput?.value.trim() || "";
+
+            const { data: updatedPayment, error: updateError } = await gh
+              .from("growth_hub_payment_notifications")
+              .update({
+                status,
+                admin_note: adminNote || null,
+                reviewed_by: user.id,
+                reviewed_at: new Date().toISOString()
+              })
+              .eq("id", paymentId)
+              .eq("status", "pending")
+              .select("id")
+              .maybeSingle();
+
+                if (updateError) throw updateError;
+
+            if (!updatedPayment) {
+              throw new Error(
+                "This payment is no longer pending. Refresh the page."
+              );
+            }
+
+            GH.message(
+              notice,
+              status === "confirmed"
+                ? "Payment confirmed. It is now available for Featured activation."
+                : "Payment rejected."
+            );
+
+            await loadProjects();
+            await loadPayments();
+
+          } catch (error) {
+            GH.message(
+              notice,
+              error.message || "Could not update payment.",
+              true
+            );
+
+            button.disabled = false;
+          }
+        };
+      });
+    }
+
+  } catch (error) {
+    console.error("Growth Hub admin error:", error);
+
+    GH.message(
+      notice,
+      error.message || "Could not load the admin dashboard.",
+
+            true
+    );
+  }
+});
+
+            
