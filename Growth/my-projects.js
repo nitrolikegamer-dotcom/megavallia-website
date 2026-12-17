@@ -8,9 +8,62 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   if (!root) return;
 
+  const cfg = window.GROWTH_CONFIG || {};
+  const API_BASE = (cfg.API_BASE_URL || "").replace(/\/$/, "");
+
   root.textContent = "Loading your projects...";
 
   const escape = value => GH.escape(String(value ?? ""));
+
+  let accessToken = "";
+  let packages = [];
+
+  function showMessage(message, isError = false) {
+    if (notice) {
+      GH.message(notice, message, isError);
+    } else {
+      alert(message);
+    }
+  }
+
+  async function getAccessToken() {
+    const { data, error } = await gh.auth.getSession();
+
+    if (error) throw error;
+
+    const token = data.session?.access_token;
+
+    if (!token) {
+      throw new Error("Your session has expired. Please sign in again.");
+    }
+
+    return token;
+  }
+
+  async function apiRequest(path, options = {}) {
+    if (!API_BASE) {
+      throw new Error("Growth Hub API address is missing.");
+    }
+
+    accessToken = accessToken || await getAccessToken();
+
+    const response = await fetch(`${API_BASE}/api/paypal${path}`, {
+      ...options,
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        "Content-Type": "application/json",
+        ...(options.headers || {})
+      }
+    });
+
+    const result = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      throw new Error(result.error || "Payment request failed.");
+    }
+
+    return result;
+  }
 
   function getExpiryInfo(dateValue) {
     if (!dateValue) {
@@ -30,7 +83,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     const difference = expiry.getTime() - Date.now();
-    const days = Math.ceil(difference / (24 * 60 * 60 * 1000));
+    const days = Math.ceil(difference / 86400000);
 
     if (difference <= 0) {
       return {
@@ -64,7 +117,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     const days = Math.ceil(
-      (expiry.getTime() - Date.now()) / (24 * 60 * 60 * 1000)
+      (expiry.getTime() - Date.now()) / 86400000
     );
 
     if (days <= 0) {
@@ -74,8 +127,219 @@ document.addEventListener("DOMContentLoaded", async () => {
     return `Active · ${days} day(s) remaining · Until ${expiry.toLocaleDateString()}`;
   }
 
-  try {
-    // Load the Builder's projects.
+  function isListingActive(project) {
+    if (!project.listing_expires_at) return true;
+
+    const expiry = new Date(project.listing_expires_at);
+
+    return !Number.isNaN(expiry.getTime()) &&
+      expiry.getTime() > Date.now();
+  }
+
+  function isFeatured(project) {
+    if (!project.featured_until) return false;
+
+    const expiry = new Date(project.featured_until);
+
+    return !Number.isNaN(expiry.getTime()) &&
+      expiry.getTime() > Date.now();
+  }
+
+  function getManualPaymentForm(projectId) {
+    return `
+      <form class="payment-form" data-project="${escape(projectId)}">
+        <h4>Manual payment notification</h4>
+
+        <p class="small muted">
+          Use this option if you paid outside automatic Checkout.
+        </p>
+
+        <label>PayPal transaction ID</label>
+        <input
+          name="transaction"
+          required
+          maxlength="200"
+        >
+
+        <label>Amount paid (USD)</label>
+        <input
+          name="amount"
+          type="number"
+          min="0.01"
+          step="0.01"
+          required
+        >
+
+        <label>Message to admin</label>
+        <textarea
+          name="message"
+          rows="2"
+          maxlength="1000"
+          placeholder="I have paid for Featured placement."
+        ></textarea>
+
+        <button type="submit">
+          Send manual payment notification
+        </button>
+      </form>
+    `;
+  }
+
+  function getCheckoutPanel(project, latest) {
+    const eligible =
+      project.status === "approved" &&
+      isListingActive(project) &&
+      !isFeatured(project);
+
+    if (!eligible) {
+      return `
+        <section class="card">
+          <h3>Featured placement</h3>
+          <p class="small muted">
+            ${project.status !== "approved"
+              ? "Featured Checkout becomes available after project approval."
+              : !isListingActive(project)
+                ? "This listing has expired."
+                : "Your project already has an active Featured placement."
+            }
+          </p>
+        </section>
+      `;
+    }
+
+    const automaticPayment =
+      latest?.message?.includes("Automatic PayPal Checkout");
+
+    return `
+      <section class="card">
+        <h3>Featured placement</h3>
+
+        <p class="small">
+          Increase your project's visibility with a Featured placement.
+          Choose a package below.
+        </p>
+
+        ${latest ? `
+          <p>
+            <span class="tag">
+              Payment: ${escape(latest.status)}
+            </span>
+          </p>
+
+          <p class="small">
+            Transaction: ${escape(latest.paypal_transaction_id)}
+            · ${escape(latest.currency)} ${escape(latest.amount)}
+          </p>
+
+          ${latest.admin_note ? `
+            <p class="small">${escape(latest.admin_note)}</p>
+          ` : ""}
+        ` : `
+          <p class="muted small">No payment notification submitted yet.</p>
+        `}
+
+        ${latest?.status === "pending" ? `
+          <p class="small">
+            Your manual payment notification is awaiting admin review.
+          </p>
+        ` : automaticPayment && latest?.status === "confirmed" ? `
+          <p class="small">
+            Your automatic PayPal payment is verified.
+            Featured placement is awaiting admin activation.
+          </p>
+        ` : `
+          <div class="checkout-area">
+            <label>Choose your Featured package</label>
+
+            <select class="package-select" data-project="${escape(project.id)}">
+              ${packages.map(item => `
+                <option value="${escape(item.id)}">
+                  ${escape(item.name)} — $${escape(item.amount)} USD / ${escape(item.days)} days
+                </option>
+              `).join("")}
+            </select>
+
+            <button
+              type="button"
+              class="paypal-button"
+              data-project="${escape(project.id)}"
+            >
+              Continue to PayPal
+            </button>
+          </div>
+        `}
+
+        ${latest?.status === "pending" || automaticPayment && latest?.status === "confirmed"
+          ? ""
+          : getManualPaymentForm(project.id)
+        }
+      </section>
+    `;
+  }
+
+  async function loadPackages() {
+    const result = await apiRequest("/packages");
+
+    if (!Array.isArray(result.packages) || !result.packages.length) {
+      throw new Error("No Featured packages are currently available.");
+    }
+
+    packages = result.packages;
+  }
+
+  async function handlePayPalReturn() {
+    const params = new URLSearchParams(location.search);
+    const paypalStatus = params.get("paypal");
+
+    if (paypalStatus === "cancel") {
+      showMessage("PayPal checkout was cancelled. No Featured placement was activated.");
+      history.replaceState({}, "", location.pathname);
+      return;
+    }
+
+    if (paypalStatus !== "return") return;
+
+    const orderId = params.get("token");
+    const projectId = params.get("projectId");
+    const packageId = params.get("packageId");
+
+    if (!orderId || !projectId || !packageId) {
+      showMessage("PayPal returned incomplete payment information. Please contact support.", true);
+      history.replaceState({}, "", location.pathname);
+      return;
+    }
+
+    showMessage("Verifying your PayPal payment. Please wait...");
+
+    try {
+      const result = await apiRequest("/capture", {
+        method: "POST",
+        body: JSON.stringify({
+          orderId,
+          projectId,
+          packageId
+        })
+      });
+
+      showMessage(
+        result.message ||
+        "Payment verified. Your Featured placement is awaiting admin activation."
+      );
+
+      history.replaceState({}, "", location.pathname);
+
+    } catch (error) {
+      showMessage(
+        error.message ||
+        "Unable to verify your PayPal payment. Please contact support before paying again.",
+        true
+      );
+
+      history.replaceState({}, "", location.pathname);
+    }
+  }
+
+  async function loadProjects() {
     const { data, error } = await gh
       .from("growth_hub_projects")
       .select("*")
@@ -99,7 +363,6 @@ document.addEventListener("DOMContentLoaded", async () => {
       return;
     }
 
-    // Load Featured placement payment notifications.
     const { data: notices, error: noticeError } = await gh
       .from("growth_hub_payment_notifications")
       .select("*")
@@ -120,73 +383,6 @@ document.addEventListener("DOMContentLoaded", async () => {
       const expiry = getExpiryInfo(project.listing_expires_at);
       const featured = getFeaturedInfo(project);
 
-      const paymentPanel = `
-        <section class="card">
-          <h3>Featured placement payment</h3>
-
-          <p class="small">
-            Pay through PayPal, then submit your transaction ID
-            and amount. Admin verifies payments manually.
-          </p>
-
-          ${latest ? `
-            <p>
-              <span class="tag">
-                Payment: ${escape(latest.status)}
-              </span>
-            </p>
-
-            <p class="small">
-              Transaction: ${escape(latest.paypal_transaction_id)}
-              · ${escape(latest.currency)} ${escape(latest.amount)}
-            </p>
-
-            ${latest.admin_note ? `
-              <p>${escape(latest.admin_note)}</p>
-            ` : ""}
-          ` : `
-            <p class="muted">No payment notification submitted yet.</p>
-          `}
-
-          ${latest?.status === "pending" ? `
-            <p class="small">
-              Your payment notification is awaiting admin review.
-              You can submit another after this one is reviewed.
-            </p>
-          ` : `
-            <form class="payment-form" data-project="${escape(project.id)}">
-              <label>PayPal transaction ID</label>
-              <input
-                name="transaction"
-                required
-                maxlength="200"
-              >
-
-              <label>Amount paid (USD)</label>
-              <input
-                name="amount"
-                type="number"
-                min="0.01"
-                step="0.01"
-                required
-              >
-
-              <label>Message to admin</label>
-              <textarea
-                name="message"
-                rows="2"
-                maxlength="1000"
-                placeholder="I have paid for Featured placement. Please verify."
-              ></textarea>
-
-              <button type="submit">
-                Send payment notification
-              </button>
-            </form>
-          `}
-        </section>
-      `;
-
       return `
         <article class="card project">
 
@@ -198,9 +394,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             >
           ` : ""}
 
-          <span class="tag">
-            ${escape(project.status)}
-          </span>
+          <span class="tag">${escape(project.status)}</span>
 
           <h3>${escape(project.title)}</h3>
 
@@ -237,13 +431,56 @@ document.addEventListener("DOMContentLoaded", async () => {
             </a>
           </div>
 
-          ${paymentPanel}
+          ${getCheckoutPanel(project, latest)}
 
         </article>
       `;
     }).join("");
 
-    // Handle Featured placement payment notifications.
+    attachCheckoutHandlers();
+    attachManualPaymentHandlers();
+  }
+
+  function attachCheckoutHandlers() {
+    root.querySelectorAll(".paypal-button").forEach(button => {
+      button.addEventListener("click", async () => {
+        const projectId = button.dataset.project;
+        const selector = root.querySelector(
+          `.package-select[data-project="${CSS.escape(projectId)}"]`
+        );
+
+        if (!selector) return;
+
+        button.disabled = true;
+        button.textContent = "Connecting to PayPal...";
+
+        try {
+          const packageId = selector.value;
+
+          const result = await apiRequest("/orders", {
+            method: "POST",
+            body: JSON.stringify({
+              projectId,
+              packageId
+            })
+          });
+
+          if (!result.approvalUrl) {
+            throw new Error("PayPal approval link is missing.");
+          }
+
+          location.assign(result.approvalUrl);
+
+        } catch (error) {
+          showMessage(error.message || "Unable to start PayPal checkout.", true);
+          button.disabled = false;
+          button.textContent = "Continue to PayPal";
+        }
+      });
+    });
+  }
+
+  function attachManualPaymentHandlers() {
     root.querySelectorAll(".payment-form").forEach(form => {
       form.addEventListener("submit", async event => {
         event.preventDefault();
@@ -282,27 +519,35 @@ document.addEventListener("DOMContentLoaded", async () => {
 
           if (error) throw error;
 
-          if (notice) {
-            GH.message(
-              notice,
-              "Payment notification sent to admin. Featured placement remains inactive until payment is verified and activated."
-            );
-          } else {
-            alert(
-              "Payment notification sent. Featured placement remains inactive until admin verification."
-            );
-          }
+          showMessage(
+            "Payment notification sent. Featured placement remains inactive until admin verification and activation."
+          );
 
-          location.reload();
+          await loadProjects();
 
         } catch (error) {
-          alert(error.message || "Unable to send payment notification.");
+          showMessage(
+            error.message || "Unable to send payment notification.",
+            true
+          );
 
           button.disabled = false;
-          button.textContent = "Send payment notification";
+          button.textContent = "Send manual payment notification";
         }
       });
     });
+  }
+
+  try {
+    accessToken = await getAccessToken();
+
+    await handlePayPalReturn();
+
+    await loadPackages();
+
+    await apiRequest("/public-config");
+
+    await loadProjects();
 
   } catch (error) {
     console.error("My projects error:", error);
@@ -315,4 +560,4 @@ document.addEventListener("DOMContentLoaded", async () => {
     `;
   }
 });
-                                    
+    
