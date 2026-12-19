@@ -14,7 +14,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   root.textContent = "Loading your projects...";
 
   const escape = value => GH.escape(String(value ?? ""));
-
   const ACTIVATION_MARKER = "[FEATURED_ACTIVATED:";
 
   let accessToken = "";
@@ -152,54 +151,6 @@ document.addEventListener("DOMContentLoaded", async () => {
       .includes(ACTIVATION_MARKER);
   }
 
-  function isAutomaticPayment(payment) {
-    return String(payment?.message || "")
-      .includes("Automatic PayPal Checkout");
-  }
-
-  function getManualPaymentForm(projectId) {
-    return `
-      <form class="payment-form" data-project="${escape(projectId)}">
-        <h4>Manual payment notification</h4>
-
-        <p class="small muted">
-          Use this option if you paid outside automatic Checkout.
-        </p>
-
-        <label>PayPal transaction ID</label>
-
-        <input
-          name="transaction"
-          required
-          maxlength="200"
-        >
-
-        <label>Amount paid (USD)</label>
-
-        <input
-          name="amount"
-          type="number"
-          min="0.01"
-          step="0.01"
-          required
-        >
-
-        <label>Message to admin</label>
-
-        <textarea
-          name="message"
-          rows="2"
-          maxlength="1000"
-          placeholder="I have paid for Featured placement."
-        ></textarea>
-
-        <button type="submit">
-          Send manual payment notification
-        </button>
-      </form>
-    `;
-  }
-
   function getCheckoutPanel(project, latest) {
     const eligible =
       project.status === "approved" &&
@@ -229,7 +180,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       latest?.status === "confirmed" &&
       !isPaymentUsed(latest);
 
-    const paymentUsed = latest?.status === "confirmed" &&
+    const paymentUsed =
+      latest?.status === "confirmed" &&
       isPaymentUsed(latest);
 
     return `
@@ -238,7 +190,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         <p class="small">
           Increase your project's visibility with a Featured placement.
-          Choose a package below.
+          Select your package and continue to secure PayPal checkout.
         </p>
 
         ${latest ? `
@@ -260,14 +212,14 @@ document.addEventListener("DOMContentLoaded", async () => {
           ` : ""}
         ` : `
           <p class="muted small">
-            No payment notification submitted yet.
+            No Featured payment has been made yet.
           </p>
         `}
 
         ${paymentPending ? `
           <p class="small">
             Your payment notification is awaiting admin review.
-            Please wait before submitting another payment.
+            Please wait before making another payment.
           </p>
         ` : paymentAwaitingActivation ? `
           <p class="small">
@@ -301,15 +253,10 @@ document.addEventListener("DOMContentLoaded", async () => {
           </div>
         `}
 
-        ${paymentPending || paymentAwaitingActivation
-          ? ""
-          : getManualPaymentForm(project.id)
-        }
-
         ${paymentUsed ? `
           <p class="small muted">
-            The previous confirmed payment has already been used.
-            A new Featured purchase can be made when eligible.
+            Your previous Featured payment has already been used.
+            You can make another purchase when eligible.
           </p>
         ` : ""}
       </section>
@@ -350,8 +297,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         "PayPal returned incomplete payment information. Please contact support before trying another payment.",
         true
       );
-
-      // Keep the URL so the returned information can be inspected.
       return;
     }
 
@@ -372,7 +317,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         "Payment verified. Your Featured placement is awaiting admin activation."
       );
 
-      // Clear the PayPal return details only after successful verification.
       history.replaceState({}, "", location.pathname);
 
     } catch (error) {
@@ -381,8 +325,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         "Unable to verify your PayPal payment. Do not pay again until the existing transaction has been checked.",
         true
       );
-
-      // Preserve the return URL for a possible verification retry.
     }
   }
 
@@ -488,7 +430,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     }).join("");
 
     attachCheckoutHandlers();
-    attachManualPaymentHandlers();
   }
 
   function attachCheckoutHandlers() {
@@ -535,65 +476,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   }
 
-  function attachManualPaymentHandlers() {
-    root.querySelectorAll(".payment-form").forEach(form => {
-      form.addEventListener("submit", async event => {
-        event.preventDefault();
-
-        const button = form.querySelector("button");
-
-        button.disabled = true;
-        button.textContent = "Sending...";
-
-        try {
-          const transaction =
-            form.elements.transaction.value.trim();
-
-          const amount = Number(form.elements.amount.value);
-
-          if (
-            !transaction ||
-            !Number.isFinite(amount) ||
-            amount <= 0
-          ) {
-            throw new Error(
-              "Enter a valid PayPal transaction ID and amount."
-            );
-          }
-
-          const { error } = await gh
-            .from("growth_hub_payment_notifications")
-            .insert({
-              project_id: form.dataset.project,
-              client_id: user.id,
-              paypal_transaction_id: transaction,
-              amount,
-              currency: "USD",
-              message:
-                form.elements.message.value.trim() || null
-            });
-
-          if (error) throw error;
-
-          showMessage(
-            "Payment notification sent. Featured placement remains inactive until admin verification and activation."
-          );
-
-          await loadProjects();
-
-        } catch (error) {
-          showMessage(
-            error.message || "Unable to send payment notification.",
-            true
-          );
-
-          button.disabled = false;
-          button.textContent = "Send manual payment notification";
-        }
-      });
-    });
-  }
-
   try {
     accessToken = await getAccessToken();
 
@@ -614,4 +496,3 @@ document.addEventListener("DOMContentLoaded", async () => {
     `;
   }
 });
-    
