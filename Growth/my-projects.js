@@ -164,10 +164,15 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   function getCheckoutPanel(project, latest) {
+    // Never show another Featured purchase option
+    // while this project already has an active Featured placement.
+    if (isFeatured(project)) {
+      return "";
+    }
+
     const eligible =
       project.status === "approved" &&
-      isListingActive(project) &&
-      !isFeatured(project);
+      isListingActive(project);
 
     if (!eligible) {
       return `
@@ -177,9 +182,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           <p class="small muted">
             ${project.status !== "approved"
               ? "Featured Checkout becomes available after project approval."
-              : !isListingActive(project)
-                ? "This listing has expired."
-                : "Your project already has an active Featured placement."
+              : "This listing has expired."
             }
           </p>
         </section>
