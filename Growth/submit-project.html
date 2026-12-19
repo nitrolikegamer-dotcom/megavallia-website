@@ -74,9 +74,7 @@ nav button {
   margin:42px auto 70px;
 }
 
-.publish-heading {
-  margin-bottom:28px;
-}
+.publish-heading {margin-bottom:28px;}
 
 .eyebrow {
   color:var(--publish-gold);
@@ -113,9 +111,7 @@ nav button {
   border-bottom:1px solid var(--publish-border);
 }
 
-.form-section:last-of-type {
-  border-bottom:0;
-}
+.form-section:last-of-type {border-bottom:0;}
 
 .section-heading {
   display:flex;
@@ -203,35 +199,158 @@ nav button {
 }
 
 .field-grid > div {min-width:0;}
-
 .field-grid label {margin-top:17px;}
 
-.promotion-info {
-  background:#faf8f3;
-  border:1px solid #e9dfce;
-  border-radius:15px;
-  padding:20px;
+.promotion-card {
+  background:#edf7ef;
+  border:1px solid #cce5d1;
+  border-radius:18px;
+  padding:22px;
+  color:#194c2d;
 }
 
-.promotion-info h2 {
+.promotion-top {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  margin-bottom:10px;
+}
+
+.promotion-kicker {
+  color:#267543;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:1.4px;
+  text-transform:uppercase;
+}
+
+.promotion-badge {
+  background:#d5efda;
+  color:#176b37;
+  border-radius:30px;
+  padding:6px 11px;
+  font-size:11px;
+  font-weight:800;
+}
+
+.promotion-card h3 {
   font-family:"Manrope",sans-serif;
-  font-size:17px;
-  margin:0 0 8px;
+  font-size:22px;
+  margin:8px 0;
+  color:#17472a;
 }
 
-.promotion-info p {
-  color:var(--publish-muted);
+.promotion-intro {
+  color:#466b50;
   font-size:13px;
-  line-height:1.65;
-  margin:0;
+  line-height:1.7;
+  margin:0 0 20px;
 }
 
-.promotion-info a {
-  display:inline-block;
-  margin-top:12px;
-  color:var(--publish-navy);
-  font-weight:700;
+.package-grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px;
 }
+
+.package-card {
+  background:#fff;
+  border:1px solid #d4e7d7;
+  border-radius:13px;
+  padding:15px 12px;
+  min-width:0;
+}
+
+.package-card.growth {
+  border:2px solid #459b5d;
+  box-shadow:0 5px 15px rgba(39,116,59,.09);
+}
+
+.package-name {
+  font-family:"Manrope",sans-serif;
+  font-size:14px;
+  font-weight:800;
+  color:#194c2d;
+}
+
+.package-price {
+  color:#218044;
+  font-family:"Manrope",sans-serif;
+  font-size:25px;
+  font-weight:800;
+  margin:8px 0 2px;
+  white-space:nowrap;
+}
+
+.package-duration {
+  font-size:11px;
+  color:#64816b;
+  font-weight:700;
+  margin-bottom:13px;
+}
+
+.package-card ul {
+  padding-left:16px;
+  margin:0;
+  color:#486650;
+  font-size:11px;
+  line-height:1.7;
+}
+
+.package-card li {margin-bottom:5px;}
+
+.package-popular {
+  display:inline-block;
+  margin-top:9px;
+  color:#218044;
+  font-size:10px;
+  font-weight:800;
+  text-transform:uppercase;
+}
+
+.promotion-steps {
+  margin-top:20px;
+  padding:17px;
+  background:#e1f1e5;
+  border-radius:13px;
+}
+
+.promotion-steps h4 {
+  margin:0 0 12px;
+  font-family:"Manrope",sans-serif;
+  font-size:14px;
+  color:#194c2d;
+}
+
+.promotion-steps ol {
+  margin:0;
+  padding-left:19px;
+  color:#42634a;
+  font-size:12px;
+  line-height:1.8;
+}
+
+.promotion-note {
+  margin:15px 0 0;
+  color:#55725b;
+  font-size:11px;
+  line-height:1.7;
+}
+
+.promotion-link {
+  display:inline-block;
+  margin-top:16px;
+  padding:11px 15px;
+  background:#247a40;
+  color:#fff;
+  border-radius:9px;
+  text-decoration:none;
+  font-size:12px;
+  font-weight:800;
+}
+
+.promotion-link:hover {background:#185e30;}
 
 .expiry-note {
   background:#f3f5f8;
@@ -260,9 +379,7 @@ nav button {
   transform:translateY(-1px);
 }
 
-.notice {
-  margin-top:15px;
-}
+.notice {margin-top:15px;}
 
 @media(max-width:600px) {
   header {padding:14px 16px;}
@@ -272,6 +389,11 @@ nav button {
   .publish-wrap {margin-top:28px;}
   .field-grid {grid-template-columns:1fr;}
   .publish-form {border-radius:15px;}
+  .promotion-card {padding:16px;}
+  .package-grid {grid-template-columns:1fr;}
+  .package-card {padding:16px;}
+  .package-price {font-size:27px;}
+  .package-card ul {font-size:12px;}
 }
 </style>
 </head>
@@ -392,19 +514,89 @@ nav button {
         <div class="section-number">03</div>
         <div>
           <h2>Promote your opportunity</h2>
-          <p>Optional paid visibility after your project is submitted.</p>
+          <p>Choose an optional Featured package after approval.</p>
         </div>
       </div>
 
-      <div class="promotion-info">
-        <h2>Want more visibility?</h2>
-        <p>
-          Submit your project for review first. Once it is approved,
-          open My Projects, choose your project and select a Featured
-          package. Pay securely through PayPal checkout. Your package
-          and price will be selected before you approve the payment.
+      <div class="promotion-card">
+
+        <div class="promotion-top">
+          <span class="promotion-kicker">Megavallia Featured</span>
+          <span class="promotion-badge">More visibility</span>
+        </div>
+
+        <h3>Put your opportunity in the spotlight.</h3>
+
+        <p class="promotion-intro">
+          Help your project stand out and reach more potential earners.
+          Choose the promotion level that matches your goals. Every
+          package includes Featured visibility, with different placement
+          priorities and promotion durations.
         </p>
-        <a href="my-projects.html">Go to My Projects →</a>
+
+        <div class="package-grid">
+
+          <div class="package-card">
+            <div class="package-name">Starter</div>
+            <div class="package-price">$3.99</div>
+            <div class="package-duration">7 days</div>
+            <ul>
+              <li>Featured project label</li>
+              <li>Priority over ordinary listings</li>
+              <li>Featured discovery placement</li>
+              <li>Additional project exposure</li>
+            </ul>
+          </div>
+
+          <div class="package-card growth">
+            <div class="package-name">Growth</div>
+            <div class="package-price">$6.99</div>
+            <div class="package-duration">14 days</div>
+            <ul>
+              <li>Everything in Starter</li>
+              <li>Higher placement priority</li>
+              <li>Enhanced discovery visibility</li>
+              <li>Greater applicant exposure</li>
+            </ul>
+            <span class="package-popular">Popular choice</span>
+          </div>
+
+          <div class="package-card">
+            <div class="package-name">Premium</div>
+            <div class="package-price">$9.99</div>
+            <div class="package-duration">30 days</div>
+            <ul>
+              <li>Everything in Growth</li>
+              <li>Highest Featured priority</li>
+              <li>Premium Featured badge</li>
+              <li>Maximum available visibility</li>
+              <li>Longest promotion duration</li>
+            </ul>
+          </div>
+
+        </div>
+
+        <div class="promotion-steps">
+          <h4>How Featured promotion works</h4>
+          <ol>
+            <li>Submit your project for review. Submission is free.</li>
+            <li>Wait for your project to be approved.</li>
+            <li>Open My Projects and choose a Featured package.</li>
+            <li>Pay securely through PayPal checkout.</li>
+            <li>Admin verifies the payment and activates your promotion.</li>
+          </ol>
+        </div>
+
+        <p class="promotion-note">
+          Featured promotion is optional. Payment does not guarantee
+          applications, workers or completed tasks. Your project must
+          be approved before you can purchase a package.
+        </p>
+
+        <a class="promotion-link" href="my-projects.html">
+          View My Projects
+        </a>
+
       </div>
     </section>
 
