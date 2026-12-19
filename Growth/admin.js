@@ -30,6 +30,20 @@ document.addEventListener("DOMContentLoaded", async () => {
     return match ? Number(match[1]) : null;
   }
 
+  function getAutomaticPackage(payment) {
+    const message = String(payment.message || "");
+    const match = message.match(/Package:\s*([^|]+)/i);
+    const name = match ? match[1].trim().toLowerCase() : "";
+
+    const packages = {
+      starter: { id: "starter", priority: 1 },
+      growth: { id: "growth", priority: 2 },
+      premium: { id: "premium", priority: 3 }
+    };
+
+    return packages[name] || null;
+  }
+
   function isPaymentUsed(payment) {
     return String(payment.admin_note || "")
       .includes(ACTIVATION_MARKER);
@@ -108,7 +122,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
               if (
                 isAutomaticPayment(payment) &&
-                !getAutomaticDuration(payment)
+                (!getAutomaticDuration(payment) ||
+                 !getAutomaticPackage(payment))
               ) {
                 return false;
               }
@@ -432,7 +447,12 @@ document.addEventListener("DOMContentLoaded", async () => {
               );
             }
 
-            const verifiedDays = isAutomaticPayment(payment)
+            const automaticPayment = isAutomaticPayment(payment);
+            const automaticPackage = automaticPayment
+              ? getAutomaticPackage(payment)
+              : null;
+
+            const verifiedDays = automaticPayment
               ? getAutomaticDuration(payment)
               : days;
 
@@ -444,6 +464,21 @@ document.addEventListener("DOMContentLoaded", async () => {
                 "The selected payment duration is invalid."
               );
             }
+
+            if (automaticPayment && !automaticPackage) {
+              throw new Error(
+                "The PayPal package could not be identified. Do not activate this payment manually; review its package details first."
+              );
+            }
+
+            const featuredPackage = automaticPackage
+              ? automaticPackage.id
+              : null;
+
+            // Manual payments receive the baseline priority.
+            const featuredPriority = automaticPackage
+              ? automaticPackage.priority
+              : 1;
 
             const now = new Date();
             const activatedAt = now.toISOString();
@@ -491,7 +526,9 @@ document.addEventListener("DOMContentLoaded", async () => {
               .from("growth_hub_projects")
               .update({
                 featured_activated_at: activatedAt,
-                featured_until: until
+                featured_until: until,
+                featured_package: featuredPackage,
+                featured_priority: featuredPriority
               })
               .eq("id", projectId)
               .eq("status", "approved")
@@ -557,7 +594,9 @@ document.addEventListener("DOMContentLoaded", async () => {
             const { error } = await gh
               .from("growth_hub_projects")
               .update({
-                featured_until: new Date().toISOString()
+                featured_until: new Date().toISOString(),
+                featured_package: null,
+                featured_priority: null
               })
               .eq("id", button.dataset.unfeature);
 
@@ -666,7 +705,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 </p>
 
                 <p>
-                  Amount:
+                Amount:
                   ${escape(payment.currency)} ${escape(payment.amount)}
                 </p>
 
@@ -695,7 +734,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                   <input
                     id="paynote-${escape(payment.id)}"
                     maxlength="500"
-                  >
+                        >
 
                   <div class="row">
                     <button
@@ -720,8 +759,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           }).join("")
         : "No payment notifications yet.";
 
-          // Confirm or reject pending payments.
-
+      // Confirm or reject pending payments.
       payments.querySelectorAll("[data-pay-review]").forEach(button => {
         button.onclick = async () => {
           button.disabled = true;
@@ -752,8 +790,7 @@ document.addEventListener("DOMContentLoaded", async () => {
               .eq("status", "pending")
               .select("id")
               .maybeSingle();
-
-                if (updateError) throw updateError;
+            if (updateError) throw updateError;
 
             if (!updatedPayment) {
               throw new Error(
@@ -783,17 +820,16 @@ document.addEventListener("DOMContentLoaded", async () => {
         };
       });
     }
-
-  } catch (error) {
+      } catch (error) {
     console.error("Growth Hub admin error:", error);
 
     GH.message(
       notice,
       error.message || "Could not load the admin dashboard.",
-
-            true
+      true
     );
   }
 });
 
+    
             
