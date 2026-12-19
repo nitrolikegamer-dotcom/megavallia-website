@@ -16,6 +16,12 @@ document.addEventListener("DOMContentLoaded", async () => {
   const escape = value => GH.escape(String(value ?? ""));
   const ACTIVATION_MARKER = "[FEATURED_ACTIVATED:";
 
+  const EXPECTED_PACKAGES = [
+    { id: "starter", name: "Starter", amount: "3.99", days: 7 },
+    { id: "growth", name: "Growth", amount: "6.99", days: 14 },
+    { id: "premium", name: "Premium", amount: "9.99", days: 30 }
+  ];
+
   let accessToken = "";
   let packages = [];
 
@@ -125,7 +131,13 @@ document.addEventListener("DOMContentLoaded", async () => {
       return `Featured placement expired on ${expiry.toLocaleDateString()}`;
     }
 
-    return `Active · ${days} day(s) remaining · Until ${expiry.toLocaleDateString()}`;
+    const packageName = {
+      starter: "Starter",
+      growth: "Growth",
+      premium: "Premium"
+    }[project.featured_package] || "Featured";
+
+    return `${packageName} · Active · ${days} day(s) remaining · Until ${expiry.toLocaleDateString()}`;
   }
 
   function isListingActive(project) {
@@ -202,7 +214,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
           <p class="small">
             Transaction:
-            ${escape(latest.paypal_transaction_id)}
+            ${escape(latest.paypal_transaction_id || "Not available")}
             · ${escape(latest.currency)}
             ${escape(latest.amount)}
           </p>
@@ -230,18 +242,35 @@ document.addEventListener("DOMContentLoaded", async () => {
           <div class="checkout-area">
             <label>Choose your Featured package</label>
 
-            <select
-              class="package-select"
-              data-project="${escape(project.id)}"
-            >
+            <div class="package-options">
               ${packages.map(item => `
-                <option value="${escape(item.id)}">
-                  ${escape(item.name)} —
-                  $${escape(item.amount)} USD /
-                  ${escape(item.days)} days
-                </option>
+                <label class="package-option">
+                  <input
+                    type="radio"
+                    name="package-${escape(project.id)}"
+                    value="${escape(item.id)}"
+                    ${item.id === "growth" ? "checked" : ""}
+                  >
+
+                  <strong>${escape(item.name)}</strong>
+
+                  <span>
+                    $${escape(item.amount)} USD
+                  </span>
+
+                  <small>
+                    ${escape(item.days)} days
+                  </small>
+
+                  ${item.id === "premium"
+                    ? '<span class="tag">Highest priority</span>'
+                    : item.id === "growth"
+                      ? '<span class="tag">Popular choice</span>'
+                      : ""
+                  }
+                </label>
               `).join("")}
-            </select>
+            </div>
 
             <button
               type="button"
@@ -266,11 +295,34 @@ document.addEventListener("DOMContentLoaded", async () => {
   async function loadPackages() {
     const result = await apiRequest("/packages");
 
-    if (!Array.isArray(result.packages) || !result.packages.length) {
-      throw new Error("No Featured packages are currently available.");
+    if (!Array.isArray(result.packages)) {
+      throw new Error("The PayPal server returned an invalid package list.");
     }
 
-    packages = result.packages;
+    const serverPackages = result.packages;
+
+    packages = EXPECTED_PACKAGES.map(expected => {
+      const actual = serverPackages.find(
+        item => item.id === expected.id
+      );
+
+      if (!actual) {
+        throw new Error(
+          `The ${expected.name} package is missing from the PayPal server.`
+        );
+      }
+
+      if (
+        Number(actual.amount) !== Number(expected.amount) ||
+        Number(actual.days) !== expected.days
+      ) {
+        throw new Error(
+          `The ${expected.name} package configuration does not match.`
+        );
+      }
+
+      return expected;
+    });
   }
 
   async function handlePayPalReturn() {
@@ -437,18 +489,26 @@ document.addEventListener("DOMContentLoaded", async () => {
       button.addEventListener("click", async () => {
         const projectId = button.dataset.project;
 
-        const selector = root.querySelector(
-          `.package-select[data-project="${CSS.escape(projectId)}"]`
+        const selected = root.querySelector(
+          `input[name="package-${CSS.escape(projectId)}"]:checked`
         );
 
-        if (!selector) return;
+        if (!selected) {
+          showMessage("Please choose a Featured package.", true);
+          return;
+        }
+
+        const packageId = selected.value;
+
+        if (!packages.some(item => item.id === packageId)) {
+          showMessage("Invalid Featured package selection.", true);
+          return;
+        }
 
         button.disabled = true;
         button.textContent = "Connecting to PayPal...";
 
         try {
-          const packageId = selector.value;
-
           const result = await apiRequest("/orders", {
             method: "POST",
             body: JSON.stringify({
