@@ -206,23 +206,31 @@ nav button {
 
 .field-grid label {margin-top:17px;}
 
-.payment-panel {
+.promotion-info {
   background:#faf8f3;
   border:1px solid #e9dfce;
   border-radius:15px;
   padding:20px;
 }
 
-.payment-panel h2 {
+.promotion-info h2 {
   font-family:"Manrope",sans-serif;
   font-size:17px;
   margin:0 0 8px;
 }
 
-.payment-panel > p {
+.promotion-info p {
   color:var(--publish-muted);
   font-size:13px;
   line-height:1.65;
+  margin:0;
+}
+
+.promotion-info a {
+  display:inline-block;
+  margin-top:12px;
+  color:var(--publish-navy);
+  font-weight:700;
 }
 
 .expiry-note {
@@ -383,55 +391,27 @@ nav button {
       <div class="section-heading">
         <div class="section-number">03</div>
         <div>
-          <h2>Featured placement</h2>
-          <p>Optional promotion for greater visibility.</p>
+          <h2>Promote your opportunity</h2>
+          <p>Optional paid visibility after your project is submitted.</p>
         </div>
       </div>
 
-      <div class="payment-panel">
-        <h2>Featured placement payment</h2>
+      <div class="promotion-info">
+        <h2>Want more visibility?</h2>
         <p>
-          Standard project review is separate from paid Featured placement.
-          If you have already paid the Featured fee through PayPal, submit
-          the transaction details below. You can also do this later from
-          My Projects.
+          Submit your project for review first. Once it is approved,
+          open My Projects, choose your project and select a Featured
+          package. Pay securely through PayPal checkout. Your package
+          and price will be selected before you approve the payment.
         </p>
-
-        <label>PayPal transaction ID</label>
-        <input name="paypal_transaction_id" maxlength="200"
-          placeholder="PayPal transaction ID">
-
-        <div class="field-grid">
-          <div>
-            <label>Amount paid</label>
-            <input name="payment_amount" type="number"
-              min="0.01" step="0.01" placeholder="Amount">
-          </div>
-
-          <div>
-            <label>Currency</label>
-            <select name="payment_currency">
-              <option value="USD">USD</option>
-            </select>
-          </div>
-        </div>
-
-        <label>Message to admin</label>
-        <textarea name="payment_message" rows="3"
-          maxlength="1000"
-          placeholder="I have sent the Featured placement payment. Please verify this transaction."></textarea>
-
-        <p class="field-help">
-          A payment notification is not confirmation of payment.
-          An admin must verify it in PayPal.
-        </p>
+        <a href="my-projects.html">Go to My Projects →</a>
       </div>
     </section>
 
     <div class="expiry-note">
       <strong>Listing duration:</strong> Basic approved listings expire
       after 30 days. Featured placement has a separate expiry set by an
-      admin. Unpaid projects are not Featured.
+      admin. Submitting a project does not require a Featured payment.
     </div>
 
     <button type="submit" class="submit-button">
