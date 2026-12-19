@@ -66,17 +66,50 @@ document.addEventListener("DOMContentLoaded", async () => {
     return expiry && expiry.getTime() > Date.now();
   }
 
+  function packageDetails(project) {
+    const packages = {
+      premium: {
+        name: "Premium Featured",
+        priority: 3,
+        badge: "🏆 Premium"
+      },
+      growth: {
+        name: "Growth Featured",
+        priority: 2,
+        badge: "⭐ Growth"
+      },
+      starter: {
+        name: "Starter Featured",
+        priority: 1,
+        badge: "✦ Starter"
+      }
+    };
+
+    const packageId = String(
+      project.featured_package || ""
+    ).toLowerCase();
+
+    return packages[packageId] || {
+      name: "Featured",
+      priority: Number(project.featured_priority) || 1,
+      badge: "⭐ Featured"
+    };
+  }
+
   function projectCard(project, featured = false) {
     const description = project.description || "";
     const imageUrl = safeImageUrl(project.image_url);
     const listingExpiry = project.listing_expires_at;
     const featuredExpiry = project.featured_until;
+    const packageInfo = packageDetails(project);
 
     return `
       <article class="card project ${featured ? "featured-project" : ""}">
 
         ${featured ? `
-          <span class="tag">⭐ Featured opportunity</span>
+          <span class="tag">
+            ${escape(packageInfo.badge)} opportunity
+          </span>
         ` : ""}
 
         ${imageUrl ? `
@@ -87,7 +120,9 @@ document.addEventListener("DOMContentLoaded", async () => {
             style="width:100%;max-height:190px;object-fit:cover;border-radius:12px">
         ` : ""}
 
-        <span class="tag">${escape(project.category || "General")}</span>
+        <span class="tag">
+          ${escape(project.category || "General")}
+        </span>
 
         <h3>${escape(project.title || "Untitled opportunity")}</h3>
 
@@ -121,7 +156,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         ${featured ? `
           <p class="small">
-            <strong>Featured placement expires:</strong>
+            <strong>${escape(packageInfo.name)} placement expires:</strong>
             ${formatDate(featuredExpiry)}
             <br>
             ${escape(timeRemaining(featuredExpiry))}
@@ -153,26 +188,36 @@ document.addEventListener("DOMContentLoaded", async () => {
         (!selectedCategory || project.category === selectedCategory);
     });
 
+    const featured = filtered
+      .filter(isFeatured)
+      .sort((a, b) => {
+        const priorityDifference =
+          packageDetails(b).priority - packageDetails(a).priority;
+
+        if (priorityDifference !== 0) {
+          return priorityDifference;
+        }
+
+        return new Date(b.featured_until) -
+          new Date(a.featured_until);
+      });
+
+    const ordinary = filtered.filter(project => !isFeatured(project));
+
     if (sort.value === "reward") {
-      filtered.sort((a, b) =>
+      ordinary.sort((a, b) =>
         Number(b.reward_amount || 0) - Number(a.reward_amount || 0)
       );
     } else if (sort.value === "expiring") {
-      filtered.sort((a, b) =>
+      ordinary.sort((a, b) =>
         new Date(a.listing_expires_at) -
         new Date(b.listing_expires_at)
       );
     } else {
-      filtered.sort((a, b) =>
+      ordinary.sort((a, b) =>
         new Date(b.created_at) - new Date(a.created_at)
       );
     }
-
-    const featured = filtered
-      .filter(isFeatured)
-      .sort((a, b) =>
-        new Date(b.featured_until) - new Date(a.featured_until)
-      );
 
     count.textContent =
       `${filtered.length} ${filtered.length === 1 ? "opportunity" : "opportunities"} found`;
@@ -190,19 +235,22 @@ document.addEventListener("DOMContentLoaded", async () => {
         `;
     }
 
-    if (!filtered.length) {
+    if (!ordinary.length) {
       root.innerHTML = `
         <article class="card">
-          <h2>No opportunities found</h2>
+          <h2>No ordinary opportunities found</h2>
           <p class="muted">
-            Try another search or clear your filters.
+            ${featured.length
+              ? "All matching opportunities are currently Featured."
+              : "Try another search or clear your filters."
+            }
           </p>
         </article>
       `;
       return;
     }
 
-    root.innerHTML = filtered
+    root.innerHTML = ordinary
       .map(project => projectCard(project, false))
       .join("");
   }
@@ -238,7 +286,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     root.textContent = error.message;
 
     if (featuredRoot) {
-      featuredRoot.textContent = "Unable to load featured opportunities.";
+      featuredRoot.textContent =
+        "Unable to load featured opportunities.";
     }
   }
 
@@ -253,4 +302,3 @@ document.addEventListener("DOMContentLoaded", async () => {
     render();
   });
 });
-          
