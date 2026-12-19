@@ -24,8 +24,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     button.disabled = true;
     button.textContent = "Submitting...";
 
-    let projectCreated = false;
-
     try {
       const values = new FormData(form);
 
@@ -102,35 +100,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         applicationDeadline = deadline.toISOString();
       }
 
-      // Featured payment validation BEFORE creating the project
-      const transactionId = String(
-        values.get("paypal_transaction_id") || ""
-      ).trim();
-
-      const amountValue = String(
-        values.get("payment_amount") || ""
-      ).trim();
-
-      const amount = amountValue ? Number(amountValue) : 0;
-
-      const message = String(
-        values.get("payment_message") || ""
-      ).trim();
-
-      const hasPaymentDetails = Boolean(transactionId || amountValue || message);
-
-      if (hasPaymentDetails) {
-        if (!transactionId || !amountValue || !Number.isFinite(amount) || amount <= 0) {
-          throw new Error(
-            "For Featured payment verification, enter both the PayPal transaction ID and a valid amount. You can also leave all payment fields empty and submit the project."
-          );
-        }
-
-        if (transactionId.length > 200 || message.length > 1000) {
-          throw new Error("Please check the Featured payment details.");
-        }
-      }
-
       // Upload project screenshot
       const ext = image.type === "image/png"
         ? "png"
@@ -158,7 +127,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         throw new Error("Unable to retrieve the uploaded project image.");
       }
 
-      // Create project
+      // Create project for admin review
       const payload = {
         builder_id: user.id,
         title,
@@ -174,57 +143,25 @@ document.addEventListener("DOMContentLoaded", async () => {
         status: "pending"
       };
 
-      const { data: project, error } = await gh
+      const { error } = await gh
         .from("growth_hub_projects")
-        .insert(payload)
-        .select("id")
-        .single();
+        .insert(payload);
 
       if (error) throw error;
 
-      projectCreated = true;
-
-      // Optional Featured payment notification
-      if (hasPaymentDetails) {
-        const { error: paymentError } = await gh
-          .from("growth_hub_payment_notifications")
-          .insert({
-            project_id: project.id,
-            client_id: user.id,
-            paypal_transaction_id: transactionId,
-            amount,
-            currency: "USD",
-            message: message || null
-          });
-
-        if (paymentError) {
-          GH.message(
-            notice,
-            "Your project was submitted successfully, but the Featured payment notification could not be saved. Please contact admin or use My Projects.",
-            true
-          );
-
-          form.reset();
-          return;
-        }
-      }
-
-      // Success
       GH.message(
         notice,
-        hasPaymentDetails
-          ? "Project submitted for review. Your PayPal payment notification was sent to admin. Featured placement remains pending manual verification."
-          : "Project submitted for review. You can submit a Featured payment notification later from My Projects."
+        "Your project has been submitted successfully for admin review. Once approved, open My Projects to choose a Featured package and pay securely through PayPal."
       );
 
       form.reset();
 
     } catch (error) {
-      const message = projectCreated
-        ? "Your project was created, but another step failed: " + (error.message || "Unknown error.")
-        : error.message || "Unable to submit project.";
-
-      GH.message(notice, message, true);
+      GH.message(
+        notice,
+        error.message || "Unable to submit project.",
+        true
+      );
 
     } finally {
       button.disabled = false;
@@ -232,4 +169,3 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   });
 });
-        
