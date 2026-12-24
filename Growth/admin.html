@@ -1,1 +1,79 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Growth Hub Admin</title><link rel="stylesheet" href="styles.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="shared.js"></script><script defer src="admin.js"></script></head><body><header><a class="brand" href="index.html">Megavallia <span>Growth Hub Admin</span></a><button data-logout>Log out</button></header><main class="wrap"><h1>Admin dashboard</h1><p class="muted">Review projects, verify PayPal payments and manage Featured placements manually.</p><div id="notice" class="notice"></div><h2>Project management</h2><div id="queue" class="grid">Checking access…</div><h2 style="margin-top:36px">PayPal payment notifications</h2><div id="payments" class="grid">Loading payment notifications…</div></main></body></html>
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+
+  <title>Growth Hub Admin</title>
+
+  <link rel="stylesheet" href="styles.css">
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="shared.js"></script>
+
+  <script defer src="admin.js"></script>
+  <script defer src="admin-testing.js"></script>
+</head>
+
+<body>
+
+<header>
+  <a class="brand" href="index.html">
+    Megavallia <span>Growth Hub Admin</span>
+  </a>
+
+  <button data-logout>Log out</button>
+</header>
+
+<main class="wrap">
+
+  <h1>Admin dashboard</h1>
+
+  <p class="muted">
+    Review projects, verify PayPal payments, manage Featured placements
+    and oversee tester assignments.
+  </p>
+
+  <div id="notice" class="notice"></div>
+
+  <h2>Project management</h2>
+  <div id="queue" class="grid">Checking access…</div>
+
+  <h2 style="margin-top:36px">
+    PayPal payment notifications
+  </h2>
+
+  <div id="payments" class="grid">
+    Loading payment notifications…
+  </div>
+
+  <hr style="margin:40px 0">
+
+  <h2>Tester applications</h2>
+
+  <p class="muted">
+    Review applications and assign approved Earners to testing campaigns.
+  </p>
+
+  <div id="testingApplications" class="grid">
+    Loading tester applications…
+  </div>
+
+  <h2 style="margin-top:36px">
+    Testing submissions
+  </h2>
+
+  <p class="muted">
+    Review submitted testing feedback and evidence.
+  </p>
+
+  <div id="testingSubmissions" class="grid">
+    Loading testing submissions…
+  </div>
+
+</main>
+
+</body>
+</html>
