@@ -1,15 +1,16 @@
+
 <!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Discover global business opportunities, publish projects, find skilled collaborators and earn through Megavallia Growth Hub.">
+<meta name="description" content="Megavallia Growth Hub helps businesses run managed website, app and product testing campaigns with recruited testers, reviewed evidence and campaign reporting.">
 <meta name="theme-color" content="#17243b">
-<title>Megavallia Growth Hub | Where Ideas Become Opportunities</title>
+<title>Megavallia Growth Hub | Managed Testing Campaigns</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
@@ -17,137 +18,340 @@
 
 <style>
 :root{
-  --navy:#17243b; --deep:#0e192b; --gold:#b18a50; --gold-lt:#e0c391; --gold-dk:#85652f;
-  --ivory:#f6f5f1; --ink:#17243b; --muted:#5a6578; --line:#e3e5ea;
+  --navy:#17243b;
+  --deep:#0e192b;
+  --gold:#b18a50;
+  --gold-lt:#e0c391;
+  --gold-dk:#85652f;
+  --ivory:#f6f5f1;
+  --ink:#17243b;
+  --muted:#667085;
+  --line:#e5e7eb;
   --display:"Bricolage Grotesque","DM Sans",system-ui,sans-serif;
   --body:"DM Sans",system-ui,sans-serif;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:#fff;color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+body{
+  margin:0;background:#fff;color:var(--ink);
+  font-family:var(--body);font-size:16px;line-height:1.6;
+  -webkit-font-smoothing:antialiased
+}
 a{color:inherit;text-decoration:none}
 :focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:6px}
-.gh-wrap{max-width:1140px;margin:0 auto;padding:0 24px}
-
-/* header */
-.gh-header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-.gh-header .gh-wrap{display:flex;align-items:center;justify-content:space-between;height:70px}
-.gh-brand{font-family:var(--display);font-weight:800;font-size:20px;letter-spacing:-.03em}
-.gh-brand b{color:var(--gold-dk);font-weight:800}
-.gh-nav{display:flex;align-items:center;gap:28px;font-size:14px;font-weight:600;color:#44506a}
+.gh-wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+.gh-header{
+  position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);
+  backdrop-filter:blur(14px);border-bottom:1px solid var(--line)
+}
+.gh-header .gh-wrap{
+  display:flex;align-items:center;justify-content:space-between;height:72px
+}
+.gh-brand{
+  font-family:var(--display);font-weight:800;font-size:20px;
+  letter-spacing:-.04em;white-space:nowrap
+}
+.gh-brand b{color:var(--gold-dk)}
+.gh-nav{
+  display:flex;align-items:center;gap:28px;
+  font-size:14px;font-weight:700;color:#44506a
+}
 .gh-nav a:hover{color:var(--gold-dk)}
-.gh-btn{display:inline-flex;align-items:center;justify-content:center;padding:14px 24px;border-radius:10px;font-weight:700;font-size:15px;transition:transform .15s,background .15s;border:1px solid transparent}
+.gh-btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  padding:14px 23px;border-radius:10px;font-weight:700;
+  font-size:14px;transition:transform .15s,background .15s;
+  border:1px solid transparent;cursor:pointer
+}
 .gh-btn:hover{transform:translateY(-2px)}
 .gh-btn.gold{background:var(--gold-lt);color:var(--deep)}
 .gh-btn.gold:hover{background:#ebd2a6}
 .gh-btn.navy{background:var(--navy);color:#fff}
-.gh-btn.ghost{border-color:rgba(255,255,255,.32);color:#fff}
+.gh-btn.ghost{border-color:rgba(255,255,255,.35);color:#fff}
 .gh-btn.ghost:hover{background:rgba(255,255,255,.08)}
-.gh-nav .gh-btn{padding:10px 18px;font-size:14px;background:var(--navy);color:#fff}
+.gh-nav .gh-btn{padding:10px 18px;background:var(--navy);color:#fff}
 
-/* hero */
-.gh-hero{position:relative;overflow:hidden;color:#fff;background:
-  radial-gradient(60% 70% at 88% 12%,rgba(224,195,145,.20),transparent 60%),
-  linear-gradient(160deg,var(--deep),var(--navy) 65%,#22344f);padding:96px 0 104px}
-.gh-hero:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:56px 56px;-webkit-mask-image:linear-gradient(180deg,#000,transparent 85%);mask-image:linear-gradient(180deg,#000,transparent 85%)}
-.gh-hero .gh-wrap{position:relative;display:grid;grid-template-columns:1.1fr .9fr;gap:64px;align-items:center}
-.gh-hero h1{font-family:var(--display);font-weight:800;font-size:clamp(42px,6vw,76px);line-height:1.02;letter-spacing:-.045em;margin:0 0 24px}
-.gh-hero p.lead{font-size:18px;line-height:1.7;color:#c9d2e0;max-width:520px;margin:0}
-.gh-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px}
-.gh-note{margin-top:22px;font-size:14px;color:#9eabc0}
+/* Hero */
+.gh-hero{
+  position:relative;overflow:hidden;color:#fff;
+  background:
+    radial-gradient(60% 70% at 88% 12%,rgba(224,195,145,.2),transparent 60%),
+    linear-gradient(155deg,var(--deep),var(--navy) 65%,#263954);
+  padding:92px 0 100px
+}
+.gh-hero:before{
+  content:"";position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);
+  background-size:56px 56px;
+  mask-image:linear-gradient(180deg,#000,transparent 90%)
+}
+.gh-hero .gh-wrap{
+  position:relative;display:grid;
+  grid-template-columns:1.05fr .95fr;gap:58px;align-items:center
+}
+.gh-eyebrow{
+  display:inline-flex;align-items:center;gap:9px;
+  color:var(--gold-lt);font-size:12px;font-weight:700;
+  letter-spacing:.13em;text-transform:uppercase;margin-bottom:22px
+}
+.gh-eyebrow:before{
+  content:"";width:22px;height:1px;background:var(--gold-lt)
+}
+.gh-hero h1{
+  font-family:var(--display);font-weight:800;
+  font-size:clamp(42px,5.8vw,72px);line-height:1.02;
+  letter-spacing:-.05em;margin:0 0 24px;max-width:680px
+}
+.gh-hero h1 span{color:var(--gold-lt)}
+.gh-hero p.lead{
+  font-size:18px;line-height:1.75;color:#c9d2e0;
+  max-width:560px;margin:0
+}
+.gh-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.gh-note{margin-top:20px;font-size:13px;color:#aab7ca}
 
-/* hero board */
-.gh-board{background:#fff;color:var(--ink);border-radius:18px;box-shadow:0 40px 90px rgba(0,0,0,.35);overflow:hidden;transform:rotate(1.2deg)}
-.gh-board-top{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:var(--ivory);border-bottom:1px solid var(--line);font-size:12px;color:var(--muted);font-weight:600}
-.gh-badge{background:#e8f3ec;color:#1d6b3c;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:700}
-.gh-board-body{padding:22px 22px 8px}
-.gh-board h2{font-family:var(--display);font-size:21px;line-height:1.2;margin:0 0 6px;letter-spacing:-.02em}
-.gh-board .meta{font-size:13px;color:var(--muted);margin:0 0 18px}
-.gh-app{display:flex;align-items:center;gap:12px;padding:13px 0;border-top:1px solid var(--line);opacity:0;animation:rowin .6s cubic-bezier(.2,.7,.2,1) forwards}
-.gh-app:nth-child(3){animation-delay:.5s}.gh-app:nth-child(4){animation-delay:.9s}.gh-app:nth-child(5){animation-delay:1.3s}
-@keyframes rowin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-.gh-av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;color:var(--navy);background:#efe4d0;flex:none}
-.gh-app div{flex:1;min-width:0;font-size:14px;line-height:1.3}
-.gh-app small{display:block;color:var(--muted);font-size:12px}
-.gh-chip{font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;white-space:nowrap}
-.gh-chip.r{background:#eef1f6;color:#4a5670}.gh-chip.s{background:#fbf1de;color:#8a5d10}.gh-chip.a{background:#e8f3ec;color:#1d6b3c}
-.gh-example{padding:10px 22px 16px;font-size:12px;color:#8a94a6}
+/* Campaign preview */
+.gh-board{
+  background:#fff;color:var(--ink);border-radius:18px;
+  box-shadow:0 35px 85px rgba(0,0,0,.32);overflow:hidden;
+  transform:rotate(1deg)
+}
+.gh-board-top{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:17px 21px;background:var(--ivory);
+  border-bottom:1px solid var(--line);
+  font-size:12px;color:var(--muted);font-weight:700
+}
+.gh-live{
+  display:inline-flex;align-items:center;gap:7px;
+  background:#e8f3ec;color:#1d6b3c;
+  border-radius:99px;padding:5px 10px;font-size:11px
+}
+.gh-live:before{
+  content:"";width:7px;height:7px;border-radius:50%;background:#26965a
+}
+.gh-board-body{padding:24px}
+.gh-board h2{
+  font-family:var(--display);font-size:22px;
+  line-height:1.2;margin:0 0 6px;letter-spacing:-.025em
+}
+.gh-board .meta{font-size:12px;color:var(--muted);margin:0 0 22px}
+.gh-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.gh-stat{
+  background:#f7f7f5;border:1px solid #ecece8;
+  border-radius:12px;padding:15px
+}
+.gh-stat small{
+  display:block;color:var(--muted);font-size:11px;
+  font-weight:600;margin-bottom:5px
+}
+.gh-stat strong{
+  font-family:var(--display);font-size:25px;line-height:1.2
+}
+.gh-stat em{
+  display:block;font-size:11px;font-style:normal;color:#667085;margin-top:3px
+}
+.gh-progress{margin-top:21px}
+.gh-progress-head{
+  display:flex;justify-content:space-between;gap:10px;
+  font-size:12px;font-weight:700;margin-bottom:9px
+}
+.gh-track{height:9px;background:#e9eaf0;border-radius:99px;overflow:hidden}
+.gh-track span{
+  display:block;width:68%;height:100%;border-radius:99px;
+  background:linear-gradient(90deg,var(--gold),#d9bd8b)
+}
+.gh-board-foot{
+  padding:15px 24px;background:#fbfaf7;
+  border-top:1px solid var(--line);
+  font-size:11px;color:var(--muted)
+}
 
-/* sections */
-.gh-sec{padding:96px 0}
-.gh-sec h2.t{font-family:var(--display);font-weight:800;font-size:clamp(30px,4.2vw,48px);line-height:1.08;letter-spacing:-.035em;margin:0 0 16px;max-width:680px}
-.gh-sec p.s{color:var(--muted);font-size:17px;max-width:560px;margin:0 0 48px}
+/* Sections */
+.gh-sec{padding:88px 0}
+.gh-sec h2.t{
+  font-family:var(--display);font-weight:800;
+  font-size:clamp(31px,4vw,47px);line-height:1.08;
+  letter-spacing:-.04em;margin:0 0 15px;max-width:720px
+}
+.gh-sec p.s{
+  color:var(--muted);font-size:17px;
+  max-width:620px;margin:0 0 44px
+}
+.gh-center{text-align:center}
+.gh-center h2.t,.gh-center p.s{margin-left:auto;margin-right:auto}
 
-/* pathways */
-.gh-paths{display:grid;grid-template-columns:1fr 1fr;border-radius:22px;overflow:hidden;border:1px solid var(--line)}
-.gh-path{padding:44px}
+/* Value proposition */
+.gh-value-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:20px
+}
+.gh-value{
+  padding:27px;border:1px solid var(--line);
+  border-radius:15px;background:#fff
+}
+.gh-icon{
+  width:43px;height:43px;border-radius:12px;
+  display:grid;place-items:center;
+  background:#f2eadb;color:var(--gold-dk);
+  font-size:19px;font-weight:800;margin-bottom:20px
+}
+.gh-value h3{
+  font-family:var(--display);font-size:20px;
+  margin:0 0 9px;letter-spacing:-.02em
+}
+.gh-value p{font-size:14px;color:var(--muted);margin:0;line-height:1.75}
+
+/* Builder and earner */
+.gh-paths{
+  display:grid;grid-template-columns:1fr 1fr;
+  border-radius:20px;overflow:hidden;border:1px solid var(--line)
+}
+.gh-path{padding:42px}
 .gh-path.b{background:var(--navy);color:#fff}
 .gh-path.e{background:var(--ivory)}
-.gh-path h3{font-family:var(--display);font-size:28px;letter-spacing:-.03em;margin:0 0 12px}
-.gh-path p{margin:0 0 22px;line-height:1.7}
-.gh-path.b p{color:#c4cddb}.gh-path.e p{color:var(--muted)}
-.gh-path ul{list-style:none;padding:0;margin:0 0 30px}
-.gh-path li{position:relative;padding:9px 0 9px 28px;font-size:15px}
-.gh-path li:before{content:"";position:absolute;left:0;top:15px;width:14px;height:8px;border-left:2px solid var(--gold);border-bottom:2px solid var(--gold);transform:rotate(-45deg)}
+.gh-kicker{
+  font-size:11px;text-transform:uppercase;letter-spacing:.13em;
+  font-weight:700;margin-bottom:13px;color:var(--gold-lt)
+}
+.gh-path.e .gh-kicker{color:var(--gold-dk)}
+.gh-path h3{
+  font-family:var(--display);font-size:30px;
+  letter-spacing:-.035em;margin:0 0 13px
+}
+.gh-path p{margin:0 0 20px;line-height:1.75;font-size:15px}
+.gh-path.b p{color:#c4cddb}
+.gh-path.e p{color:var(--muted)}
+.gh-path ul{list-style:none;padding:0;margin:0 0 28px}
+.gh-path li{
+  position:relative;padding:8px 0 8px 27px;font-size:14px
+}
+.gh-path li:before{
+  content:"";position:absolute;left:0;top:14px;
+  width:12px;height:7px;border-left:2px solid var(--gold);
+  border-bottom:2px solid var(--gold);transform:rotate(-45deg)
+}
 .gh-path.b li:before{border-color:var(--gold-lt)}
 
-/* steps */
-.gh-steps-sec{background:var(--ivory)}
-.gh-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:28px;counter-reset:s;position:relative}
-.gh-steps:before{content:"";position:absolute;left:20px;right:20px;top:20px;height:2px;background:linear-gradient(90deg,var(--gold),#d9c9aa)}
-.gh-steps li{counter-increment:s;position:relative;padding-top:60px}
-.gh-steps li:before{content:counter(s);position:absolute;top:0;left:0;width:42px;height:42px;border-radius:50%;background:var(--navy);color:var(--gold-lt);display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:18px;box-shadow:0 0 0 6px var(--ivory)}
-.gh-steps h3{font-family:var(--display);font-size:19px;margin:0 0 8px;letter-spacing:-.02em}
-.gh-steps p{margin:0;color:var(--muted);font-size:15px}
+/* Process */
+.gh-process{background:var(--ivory)}
+.gh-steps{
+  list-style:none;margin:0;padding:0;
+  display:grid;grid-template-columns:repeat(4,1fr);gap:25px;
+  counter-reset:step
+}
+.gh-steps li{counter-increment:step;position:relative;padding-top:60px}
+.gh-steps li:before{
+  content:counter(step);position:absolute;top:0;left:0;
+  width:42px;height:42px;border-radius:50%;
+  background:var(--navy);color:var(--gold-lt);
+  display:grid;place-items:center;font-family:var(--display);
+  font-weight:800;font-size:18px;box-shadow:0 0 0 6px var(--ivory)
+}
+.gh-steps h3{
+  font-family:var(--display);font-size:19px;
+  margin:0 0 8px;letter-spacing:-.02em
+}
+.gh-steps p{margin:0;color:var(--muted);font-size:14px;line-height:1.7}
 
-/* trust */
-.gh-trust{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:start}
-.gh-trust .p{margin:0}
-.gh-points{display:grid;gap:28px}
-.gh-points div{border-left:3px solid var(--gold);padding-left:22px}
-.gh-points h3{font-family:var(--display);font-size:20px;margin:0 0 6px;letter-spacing:-.02em}
-.gh-points p{margin:0;color:var(--muted)}
+/* Trust */
+.gh-trust{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:70px;align-items:start
+}
+.gh-trust .p{margin:0 0 28px}
+.gh-points{display:grid;gap:24px}
+.gh-points div{border-left:3px solid var(--gold);padding-left:20px}
+.gh-points h3{
+  font-family:var(--display);font-size:19px;
+  margin:0 0 5px;letter-spacing:-.02em
+}
+.gh-points p{margin:0;color:var(--muted);font-size:14px}
 
-/* faq */
-.gh-faq{max-width:760px}
+/* Disclaimer strip */
+.gh-estimate{
+  background:#f8f6f0;border:1px solid #e9dfca;
+  border-radius:13px;padding:19px 22px;
+  color:#5d513d;font-size:13px;line-height:1.7
+}
+.gh-estimate strong{color:#46371f}
+
+/* FAQ */
+.gh-faq{max-width:780px;margin:0 auto}
 .gh-faq details{border-bottom:1px solid var(--line)}
-.gh-faq summary{cursor:pointer;list-style:none;padding:22px 40px 22px 0;font-weight:700;font-size:17px;position:relative}
+.gh-faq summary{
+  cursor:pointer;list-style:none;padding:21px 42px 21px 0;
+  font-weight:700;font-size:16px;position:relative
+}
 .gh-faq summary::-webkit-details-marker{display:none}
-.gh-faq summary:after{content:"+";position:absolute;right:4px;top:50%;transform:translateY(-50%);font-size:26px;font-weight:500;color:var(--gold-dk);transition:transform .2s}
-.gh-faq details[open] summary:after{transform:translateY(-50%) rotate(45deg)}
-.gh-faq details p{margin:0 0 22px;color:var(--muted);max-width:640px}
+.gh-faq summary:after{
+  content:"+";position:absolute;right:5px;top:50%;
+  transform:translateY(-50%);font-size:25px;
+  font-weight:500;color:var(--gold-dk)
+}
+.gh-faq details[open] summary:after{content:"−"}
+.gh-faq details p{
+  margin:0 0 21px;color:var(--muted);
+  max-width:680px;font-size:14px
+}
 
-/* cta + footer */
-.gh-cta{background:linear-gradient(160deg,var(--deep),var(--navy));color:#fff;padding:92px 0;text-align:center}
-.gh-cta h2{font-family:var(--display);font-weight:800;font-size:clamp(32px,4.6vw,54px);letter-spacing:-.04em;line-height:1.06;margin:0 0 16px}
-.gh-cta p{color:#c4cddb;max-width:520px;margin:0 auto 32px;font-size:17px}
+/* CTA and footer */
+.gh-cta{
+  background:linear-gradient(155deg,var(--deep),var(--navy));
+  color:#fff;padding:86px 0;text-align:center
+}
+.gh-cta h2{
+  font-family:var(--display);font-weight:800;
+  font-size:clamp(33px,4.5vw,53px);
+  letter-spacing:-.045em;line-height:1.07;margin:0 0 16px
+}
+.gh-cta p{
+  color:#c4cddb;max-width:580px;
+  margin:0 auto 30px;font-size:16px
+}
 .gh-cta .gh-actions{justify-content:center;margin:0}
-.gh-footer{background:var(--deep);color:#a9b5c8;padding:36px 0;font-size:14px}
-.gh-footer .gh-wrap{display:flex;flex-wrap:wrap;gap:16px 32px;justify-content:space-between;align-items:center}
-.gh-footer nav{display:flex;gap:24px}
+.gh-footer{background:var(--deep);color:#a9b5c8;padding:34px 0;font-size:13px}
+.gh-footer .gh-wrap{
+  display:flex;flex-wrap:wrap;gap:16px 30px;
+  justify-content:space-between;align-items:center
+}
+.gh-footer nav{display:flex;gap:22px;flex-wrap:wrap}
 .gh-footer a:hover{color:var(--gold-lt)}
-.gh-footer strong{color:#fff;font-family:var(--display)}
+.gh-footer strong{color:#fff;font-family:var(--display);font-size:15px}
 
 @media(max-width:900px){
-  .gh-hero .gh-wrap,.gh-trust{grid-template-columns:1fr;gap:48px}
-  .gh-board{transform:none;max-width:480px}
-  .gh-steps{grid-template-columns:1fr 1fr;gap:40px 24px}
-  .gh-steps:before{display:none}
+  .gh-hero .gh-wrap,.gh-trust{grid-template-columns:1fr;gap:45px}
+  .gh-board{transform:none;max-width:520px}
+  .gh-steps{grid-template-columns:1fr 1fr;gap:35px 24px}
 }
 @media(max-width:650px){
+  .gh-wrap{padding:0 19px}
+  .gh-header .gh-wrap{height:64px}
+  .gh-brand{font-size:17px}
+  .gh-nav{gap:12px}
   .gh-nav a:not(.gh-btn){display:none}
-  .gh-hero{padding:64px 0 72px}
-  .gh-sec{padding:68px 0}
-  .gh-paths{grid-template-columns:1fr}
-  .gh-path{padding:32px 26px}
+  .gh-nav .gh-btn{padding:9px 13px;font-size:12px}
+  .gh-hero{padding:62px 0 70px}
+  .gh-hero h1{font-size:43px}
+  .gh-hero p.lead{font-size:16px}
+  .gh-actions{flex-direction:column}
   .gh-actions .gh-btn{width:100%}
-  .gh-steps{grid-template-columns:1fr}
-  .gh-cta{padding:68px 0}
+  .gh-sec{padding:66px 0}
+  .gh-value-grid{grid-template-columns:1fr}
+  .gh-paths{grid-template-columns:1fr}
+  .gh-path{padding:31px 25px}
+  .gh-path h3{font-size:27px}
+  .gh-steps{grid-template-columns:1fr;gap:28px}
+  .gh-steps li{padding-top:0;padding-left:59px;min-height:44px}
+  .gh-steps li:before{top:0}
+  .gh-cta{padding:67px 0}
+  .gh-footer .gh-wrap{align-items:flex-start;flex-direction:column}
+  .gh-footer nav{gap:16px}
 }
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
-  .gh-app{animation:none;opacity:1}
-  .gh-btn{transition:none}
+  *,*:before,*:after{transition:none!important;animation:none!important}
 }
 </style>
 </head>
@@ -157,8 +361,8 @@ a{color:inherit;text-decoration:none}
 <header class="gh-header">
   <div class="gh-wrap">
     <a class="gh-brand" href="index.html">Megavallia <b>Growth Hub</b></a>
-    <nav class="gh-nav" aria-label="Main">
-      <a href="explore.html">Explore</a>
+    <nav class="gh-nav" aria-label="Main navigation">
+      <a href="explore.html">Campaigns</a>
       <a href="builder.html">Builder</a>
       <a href="earner.html">Earner</a>
       <a class="gh-btn" href="login.html">Sign in</a>
@@ -171,55 +375,145 @@ a{color:inherit;text-decoration:none}
 <section class="gh-hero">
   <div class="gh-wrap">
     <div>
-      <h1>Where ideas become opportunities.</h1>
-      <p class="lead">Founders, businesses and creators publish real projects. Skilled people find them, apply and contribute. Everyone grows beyond borders.</p>
+      <div class="gh-eyebrow">Managed testing campaigns</div>
+      <h1>Real people.<br><span>Real testing.</span><br>Better products.</h1>
+      <p class="lead">
+        Put your website, app or product in front of recruited testers.
+        Megavallia manages the campaign, coordinates testing activity
+        and helps turn user feedback into useful results.
+      </p>
       <div class="gh-actions">
-        <a class="gh-btn gold" href="register.html">Join Growth Hub</a>
+        <a class="gh-btn gold" href="register.html">Launch a campaign</a>
         <a class="gh-btn ghost" href="explore.html">Explore opportunities</a>
       </div>
-      <p class="gh-note">One Megavallia account. Two ways to take part. Open worldwide.</p>
+      <p class="gh-note">
+        One Megavallia account. Build a campaign or earn by testing.
+      </p>
     </div>
 
-    <div class="gh-board" role="img" aria-label="Example of a project with three applications in different stages">
-      <div class="gh-board-top"><span>Builder workspace</span><span class="gh-badge">Published</span></div>
-      <div class="gh-board-body">
-        <h2>Mobile payments app for market traders</h2>
-        <p class="meta">Looking for a designer and a developer</p>
-        <div class="gh-app"><span class="gh-av">AO</span><div>A. Okafor<small>UI designer</small></div><span class="gh-chip a">Accepted</span></div>
-        <div class="gh-app"><span class="gh-av">MR</span><div>M. Rahman<small>Mobile developer</small></div><span class="gh-chip s">Shortlisted</span></div>
-        <div class="gh-app"><span class="gh-av">LK</span><div>L. Kim<small>Product writer</small></div><span class="gh-chip r">In review</span></div>
+    <div class="gh-board" aria-label="Illustrative testing campaign dashboard">
+      <div class="gh-board-top">
+        <span>Campaign overview</span>
+        <span class="gh-live">Illustrative preview</span>
       </div>
-      <div class="gh-example">Example project</div>
+      <div class="gh-board-body">
+        <h2>Website usability test</h2>
+        <p class="meta">Example campaign · Managed by Megavallia</p>
+
+        <div class="gh-stats">
+          <div class="gh-stat">
+            <small>Assigned testers</small>
+            <strong>24</strong>
+            <em>Example target</em>
+          </div>
+          <div class="gh-stat">
+            <small>Testing progress</small>
+            <strong>68%</strong>
+            <em>Illustrative progress</em>
+          </div>
+          <div class="gh-stat">
+            <small>Evidence received</small>
+            <strong>16</strong>
+            <em>Example submissions</em>
+          </div>
+          <div class="gh-stat">
+            <small>Review status</small>
+            <strong>Active</strong>
+            <em>Campaign in progress</em>
+          </div>
+        </div>
+
+        <div class="gh-progress">
+          <div class="gh-progress-head">
+            <span>Campaign completion</span>
+            <span>68%</span>
+          </div>
+          <div class="gh-track"><span></span></div>
+        </div>
+      </div>
+      <div class="gh-board-foot">
+        Illustrative figures only. Actual campaign results depend on the campaign.
+      </div>
     </div>
   </div>
 </section>
 
 <section class="gh-sec">
   <div class="gh-wrap">
-    <h2 class="t">Opportunity works both ways.</h2>
-    <p class="s">Building something or looking for meaningful work, Growth Hub gives you a place to take the next step.</p>
+    <h2 class="t">Testing campaigns, managed from start to finish.</h2>
+    <p class="s">
+      Growth Hub connects businesses that need real-world testing
+      with Earners who can help evaluate websites, apps and products.
+    </p>
+
+    <div class="gh-value-grid">
+      <article class="gh-value">
+        <div class="gh-icon">01</div>
+        <h3>Reach real testers</h3>
+        <p>
+          Set your campaign goals and budget. Megavallia helps estimate
+          the testing capacity your campaign can support.
+        </p>
+      </article>
+      <article class="gh-value">
+        <div class="gh-icon">02</div>
+        <h3>Managed participation</h3>
+        <p>
+          Megavallia recruits and assigns eligible Earners to testing
+          tasks instead of leaving you to manage every participant.
+        </p>
+      </article>
+      <article class="gh-value">
+        <div class="gh-icon">03</div>
+        <h3>Evidence and results</h3>
+        <p>
+          Review submitted feedback, testing evidence and campaign
+          progress through a managed process.
+        </p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="gh-sec">
+  <div class="gh-wrap">
+    <h2 class="t">One platform. Two ways to participate.</h2>
+    <p class="s">
+      Whether you need people to test your product or want to earn
+      by completing testing tasks, Growth Hub gives you a clear path.
+    </p>
 
     <div class="gh-paths">
       <article class="gh-path b">
+        <div class="gh-kicker">For businesses and creators</div>
         <h3>For Builders</h3>
-        <p>Have a startup, business, creative idea, app or project? Bring it to people who can help you move forward.</p>
+        <p>
+          Need people to test a website, app, digital experience or product?
+          Create a campaign and let Megavallia coordinate the testing process.
+        </p>
         <ul>
-          <li>Publish projects and opportunities</li>
-          <li>Find people with useful skills</li>
-          <li>Review and manage applications</li>
-          <li>Track who is taking part</li>
+          <li>Publish your project and testing requirements</li>
+          <li>Set a campaign budget and desired tester count</li>
+          <li>Receive an estimated campaign reach</li>
+          <li>Let Megavallia recruit and assign Earners</li>
+          <li>Review progress, findings and submitted evidence</li>
         </ul>
         <a class="gh-btn gold" href="builder.html">Open Builder workspace</a>
       </article>
 
       <article class="gh-path e">
+        <div class="gh-kicker">For people who want to earn</div>
         <h3>For Earners</h3>
-        <p>Find projects that need your abilities. Contribute your time and skills and reach opportunities that may offer rewards.</p>
+        <p>
+          Discover testing opportunities, get selected for assignments
+          and help businesses improve their products through useful feedback.
+        </p>
         <ul>
-          <li>Explore opportunities worldwide</li>
-          <li>Apply to projects that interest you</li>
-          <li>Show your professional skills</li>
-          <li>Track your applications</li>
+          <li>Explore available testing campaigns</li>
+          <li>Apply for opportunities that match your skills</li>
+          <li>Receive assignments when selected</li>
+          <li>Complete tasks and submit required evidence</li>
+          <li>Receive approved rewards through Megavallia</li>
         </ul>
         <a class="gh-btn navy" href="earner.html">Open Earner workspace</a>
       </article>
@@ -227,16 +521,43 @@ a{color:inherit;text-decoration:none}
   </div>
 </section>
 
-<section class="gh-sec gh-steps-sec">
+<section class="gh-sec gh-process">
   <div class="gh-wrap">
-    <h2 class="t">Your next opportunity starts here.</h2>
-    <p class="s">Four steps from sign-up to progress.</p>
+    <h2 class="t">How a testing campaign works.</h2>
+    <p class="s">
+      A structured process that connects campaign funding,
+      assigned testers and reviewed results.
+    </p>
 
     <ol class="gh-steps">
-      <li><h3>Join Megavallia</h3><p>Register or sign in with your existing Megavallia account.</p></li>
-      <li><h3>Choose your role</h3><p>Take part as a Builder, an Earner or both.</p></li>
-      <li><h3>Connect through projects</h3><p>Publish an opportunity or apply to a project that interests you.</p></li>
-      <li><h3>Move forward</h3><p>Manage applications, contribute and track your progress.</p></li>
+      <li>
+        <h3>Publish a campaign</h3>
+        <p>
+          A Builder describes the product, testing requirements,
+          desired number of testers and available budget.
+        </p>
+      </li>
+      <li>
+        <h3>Plan and recruit</h3>
+        <p>
+          Megavallia reviews the campaign, estimates its reach
+          and recruits suitable Earners.
+        </p>
+      </li>
+      <li>
+        <h3>Test and submit</h3>
+        <p>
+          Assigned Earners complete the specified tasks and
+          provide the required feedback or evidence.
+        </p>
+      </li>
+      <li>
+        <h3>Review and report</h3>
+        <p>
+          Megavallia reviews submissions, manages approved
+          rewards and reports campaign findings.
+        </p>
+      </li>
     </ol>
   </div>
 </section>
@@ -244,40 +565,135 @@ a{color:inherit;text-decoration:none}
 <section class="gh-sec">
   <div class="gh-wrap gh-trust">
     <div>
-      <h2 class="t">Built for a world of ideas and talent.</h2>
-      <p class="s p">Great ideas and useful skills exist everywhere. Growth Hub welcomes projects and people from around the world, in one shared space to discover, collaborate and progress.</p>
-      <a class="gh-btn navy" href="explore.html">Discover opportunities</a>
+      <h2 class="t">A clearer way to understand your campaign.</h2>
+      <p class="s p">
+        Campaign budgets help determine the scale of a testing campaign.
+        Growth Hub is designed to coordinate participation and provide
+        useful reporting without making unrealistic promises.
+      </p>
+      <a class="gh-btn navy" href="builder.html">Start as a Builder</a>
     </div>
 
     <div class="gh-points">
-      <div><h3>Global participation</h3><p>Connect with projects and people across locations.</p></div>
-      <div><h3>A professional identity</h3><p>Build a business profile that stays separate from your social profile.</p></div>
-      <div><h3>A transparent process</h3><p>Projects are reviewed before they appear publicly.</p></div>
+      <div>
+        <h3>Estimated reach</h3>
+        <p>
+          Campaign estimates help Builders plan. Actual tester
+          participation and results can vary.
+        </p>
+      </div>
+      <div>
+        <h3>Managed assignments</h3>
+        <p>
+          Megavallia coordinates tester selection and assignments.
+          Applying does not automatically mean selection.
+        </p>
+      </div>
+      <div>
+        <h3>Reviewed submissions</h3>
+        <p>
+          Testing evidence and feedback are reviewed as part
+          of the campaign process.
+        </p>
+      </div>
+      <div>
+        <h3>Reward management</h3>
+        <p>
+          Megavallia manages approved Earner rewards according
+          to campaign terms and review outcomes.
+        </p>
+      </div>
     </div>
   </div>
 </section>
 
-<section class="gh-sec gh-steps-sec">
+<section class="gh-sec">
   <div class="gh-wrap">
-    <h2 class="t">Common questions</h2>
-    <p class="s">Quick answers before you join.</p>
+    <div class="gh-estimate">
+      <strong>About campaign estimates:</strong>
+      Estimated tester numbers and campaign reach are planning figures,
+      not guaranteed outcomes. Actual participation depends on campaign
+      requirements, available Earners, location, task complexity,
+      budget and review results.
+    </div>
+  </div>
+</section>
+
+<section class="gh-sec gh-process">
+  <div class="gh-wrap">
+    <h2 class="t">Common questions.</h2>
+    <p class="s">Understand how Growth Hub works before getting started.</p>
 
     <div class="gh-faq">
       <details>
+        <summary>Is Growth Hub a freelance marketplace?</summary>
+        <p>
+          No. Growth Hub is designed as a managed testing campaign platform.
+          Builders fund campaigns, while Megavallia coordinates recruitment,
+          assignments, testing reviews and approved Earner rewards.
+        </p>
+      </details>
+
+      <details>
+        <summary>Do Builders pay testers directly?</summary>
+        <p>
+          No. Under the managed campaign model, Builders fund their campaigns
+          through Megavallia. Megavallia manages the testing process and
+          approved Earner rewards.
+        </p>
+      </details>
+
+      <details>
+        <summary>Can I choose how many testers I want?</summary>
+        <p>
+          Builders can specify a desired tester count and campaign budget.
+          Growth Hub can use campaign requirements and available pricing
+          rules to estimate the scale of the campaign. Estimates are not
+          guarantees of participation.
+        </p>
+      </details>
+
+      <details>
+        <summary>Does applying guarantee a testing assignment?</summary>
+        <p>
+          No. Applications help identify interested Earners. Megavallia
+          reviews and selects participants before issuing assignments.
+          Tracking is limited to authorized testing sessions.
+        </p>
+      </details>
+
+      <details>
+        <summary>How do Earners receive rewards?</summary>
+        <p>
+          Earners complete assigned tasks and submit the required evidence.
+          Submissions are reviewed, and approved rewards are managed
+          through Megavallia under the applicable campaign terms.
+        </p>
+      </details>
+
+      <details>
+        <summary>Will Growth Hub track everyone who visits a website?</summary>
+        <p>
+          No. Testing activity tracking is intended only for authenticated
+          Earners with an active, authorized assignment and testing session.
+          Ordinary website visitors are not part of campaign tracking.
+        </p>
+      </details>
+
+      <details>
         <summary>Do I need a separate account?</summary>
-        <p>No. You use your Megavallia account to sign in and take part in Growth Hub.</p>
+        <p>
+          No. You use your existing Megavallia account to sign in and
+          participate in Growth Hub.
+        </p>
       </details>
+
       <details>
-        <summary>Can I be a Builder and an Earner?</summary>
-        <p>Yes. Choose one role when you start and add the other later, or pick both from the beginning.</p>
-      </details>
-      <details>
-        <summary>Do projects go live immediately?</summary>
-        <p>Projects are reviewed before they appear publicly, so people can browse with more confidence.</p>
-      </details>
-      <details>
-        <summary>Can I join from any country?</summary>
-        <p>Yes. Growth Hub welcomes projects and participants from around the world.</p>
+        <summary>Can I be both a Builder and an Earner?</summary>
+        <p>
+          Yes. You can participate in both roles using your Megavallia
+          account, subject to the relevant role requirements.
+        </p>
       </details>
     </div>
   </div>
@@ -285,11 +701,14 @@ a{color:inherit;text-decoration:none}
 
 <section class="gh-cta">
   <div class="gh-wrap">
-    <h2>Have an idea? Have a skill?</h2>
-    <p>Bring them together. Join a growing marketplace where projects meet people.</p>
+    <h2>Build better products.<br>Test them with real people.</h2>
+    <p>
+      Launch a managed testing campaign or discover opportunities
+      to help businesses improve what they are building.
+    </p>
     <div class="gh-actions">
-      <a class="gh-btn gold" href="register.html">Create your account</a>
-      <a class="gh-btn ghost" href="explore.html">Browse opportunities</a>
+      <a class="gh-btn gold" href="register.html">Join Growth Hub</a>
+      <a class="gh-btn ghost" href="explore.html">Explore campaigns</a>
     </div>
   </div>
 </section>
@@ -299,8 +718,8 @@ a{color:inherit;text-decoration:none}
 <footer class="gh-footer">
   <div class="gh-wrap">
     <strong>Megavallia Growth Hub</strong>
-    <nav aria-label="Footer">
-      <a href="explore.html">Explore</a>
+    <nav aria-label="Footer navigation">
+      <a href="explore.html">Campaigns</a>
       <a href="builder.html">Builder</a>
       <a href="earner.html">Earner</a>
       <a href="login.html">Sign in</a>
@@ -309,5 +728,4 @@ a{color:inherit;text-decoration:none}
 </footer>
 
 </body>
-  </html>
-    
+</html>
