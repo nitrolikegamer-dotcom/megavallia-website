@@ -86,18 +86,20 @@ const adminLimiter = rateLimit({
   legacyHeaders: false
 });
 
+// All values and weights are controlled by the server.
+const MIN_STAKE = 5;
+const MAX_STAKE = 100;
+
 const WHEEL_SEGMENTS = [
   { key: "miss1", label: "No prize", multiplier: 0, weight: 20 },
   { key: "miss2", label: "No prize", multiplier: 0, weight: 20 },
-  { key: "half", label: "5 credits", multiplier: 0.5, weight: 15 },
-  { key: "even", label: "10 credits", multiplier: 1, weight: 15 },
-  { key: "double", label: "20 credits", multiplier: 2, weight: 12 },
-  { key: "bonus15", label: "15 credits", multiplier: 1.5, weight: 10 },
-  { key: "bonus2", label: "20 credits", multiplier: 2, weight: 6 },
-  { key: "jackpot", label: "50 credits", multiplier: 5, weight: 2 }
+  { key: "half", label: "Half prize", multiplier: 0.5, weight: 15 },
+  { key: "even", label: "Even prize", multiplier: 1, weight: 15 },
+  { key: "double", label: "Double prize", multiplier: 2, weight: 12 },
+  { key: "bonus15", label: "Bonus prize", multiplier: 1.5, weight: 10 },
+  { key: "bonus2", label: "Double bonus", multiplier: 2, weight: 6 },
+  { key: "jackpot", label: "Jackpot", multiplier: 5, weight: 2 }
 ];
-
-const SPIN_STAKE = 10;
 
 function chooseWheelSegment() {
   const number = crypto.randomInt(100);
@@ -137,7 +139,6 @@ async function getActivePlayer(initData) {
   return player;
 }
 
-// Verify Telegram identity and registered admin role.
 async function requireAdmin(initData) {
   const profile = verifyTelegramInitData(
     initData,
@@ -175,11 +176,13 @@ app.get("/health", (_req, res) => {
   res.json({
     status: "ok",
     service: "royal-vault-api",
-    mode: "demo-credits"
+    mode: "demo-credits",
+    minimumStake: MIN_STAKE,
+    maximumStake: MAX_STAKE
   });
 });
 
-// Telegram Mini App authentication.
+// TELEGRAM AUTHENTICATION
 app.post("/api/auth/telegram", authLimiter, async (req, res) => {
   try {
     const profile = verifyTelegramInitData(
@@ -227,8 +230,7 @@ app.post("/api/auth/telegram", authLimiter, async (req, res) => {
       player,
       wallet,
       mode: "demo-credits",
-      notice:
-        "Demo credits have no cash value and cannot be deposited or withdrawn."
+      notice: "Demo credits have no monetary value."
     });
 
   } catch (error) {
@@ -240,11 +242,13 @@ app.post("/api/auth/telegram", authLimiter, async (req, res) => {
   }
 });
 
-// Server-controlled demo wheel spin.
+// VARIABLE-STAKE DEMO SPIN
 app.post("/api/spin", spinLimiter, async (req, res) => {
   try {
     const player = await getActivePlayer(req.body?.initData);
+
     const idempotencyKey = req.body?.idempotencyKey;
+    const stake = req.body?.stake;
 
     if (
       typeof idempotencyKey !== "string" ||
@@ -255,21 +259,43 @@ app.post("/api/spin", spinLimiter, async (req, res) => {
       });
     }
 
+    // Never trust the browser's stake value.
+    if (
+      !Number.isInteger(stake) ||
+      stake < MIN_STAKE ||
+      stake > MAX_STAKE
+    ) {
+      return res.status(400).json({
+        error: `Choose a whole-number stake between ${MIN_STAKE} and ${MAX_STAKE} demo credits.`
+      });
+    }
+
+    // The server independently chooses the wheel result.
     const segment = chooseWheelSegment();
-    const payout = SPIN_STAKE * segment.multiplier;
+
+    const payout = Number(
+      (stake * segment.multiplier).toFixed(2)
+    );
+
+    const dynamicLabel =
+      segment.multiplier === 0
+        ? "No prize"
+        : `${payout} credits · ${segment.multiplier}x`;
 
     const { data, error } = await supabase.rpc(
       "rv_apply_demo_spin",
       {
         p_player_id: player.id,
         p_idempotency_key: idempotencyKey,
-        p_stake: SPIN_STAKE,
+        p_stake: stake,
         p_segment_key: segment.key,
-        p_segment_label: segment.label,
+        p_segment_label: dynamicLabel,
         p_payout: payout,
         p_random_outcome: {
           source: "server",
-          mode: "demo-credits"
+          mode: "demo-credits",
+          stake,
+          multiplier: segment.multiplier
         }
       }
     );
@@ -286,6 +312,11 @@ app.post("/api/spin", spinLimiter, async (req, res) => {
 
     return res.json({
       ...data,
+      stake,
+      multiplier: segment.multiplier,
+      segment_key: segment.key,
+      segment_label: dynamicLabel,
+      payout,
       mode: "demo-credits",
       notice: "Demo credits have no monetary value."
     });
@@ -301,7 +332,7 @@ app.post("/api/spin", spinLimiter, async (req, res) => {
   }
 });
 
-// Return the signed-in player's latest 20 spins.
+// PLAYER SPIN HISTORY
 app.post("/api/spin-history", historyLimiter, async (req, res) => {
   try {
     const player = await getActivePlayer(req.body?.initData);
@@ -331,7 +362,7 @@ app.post("/api/spin-history", historyLimiter, async (req, res) => {
   }
 });
 
-// PRIVATE ADMIN DASHBOARD API.
+// PRIVATE ADMIN DASHBOARD
 app.post("/api/admin/overview", adminLimiter, async (req, res) => {
   try {
     const { profile, admin } = await requireAdmin(req.body?.initData);
@@ -394,7 +425,6 @@ app.post("/api/admin/overview", adminLimiter, async (req, res) => {
       }
     }));
 
-    // Calculate total wallet credits using paginated reads.
     let totalWalletCredits = 0;
 
     for (let from = 0; ; from += 1000) {
@@ -412,8 +442,6 @@ app.post("/api/admin/overview", adminLimiter, async (req, res) => {
       }
 
       if (page.length < 1000) break;
-
-      // Safety limit for this initial dashboard implementation.
       if (from >= 99000) break;
     }
 
@@ -480,7 +508,7 @@ app.post("/api/admin/overview", adminLimiter, async (req, res) => {
   }
 });
 
-// General error handler.
+// GENERAL ERROR HANDLER
 app.use((error, _req, res, _next) => {
   console.error("Request error:", error.message);
 
