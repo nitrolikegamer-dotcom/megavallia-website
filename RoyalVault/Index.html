@@ -16,9 +16,7 @@
   --muted: #aaa9ba;
 }
 
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -47,9 +45,7 @@ main {
   font-size: 15px;
 }
 
-.brand span {
-  color: var(--gold);
-}
+.brand span { color: var(--gold); }
 
 .tag {
   font-size: 11px;
@@ -105,10 +101,12 @@ h1 {
   padding: 6px 8px;
 }
 
+/* WHEEL */
+
 .wheel-wrap {
   display: grid;
   place-items: center;
-  padding: 6px 0 22px;
+  padding: 12px 0 28px;
 }
 
 .wheel-shell {
@@ -116,9 +114,21 @@ h1 {
   aspect-ratio: 1;
   border-radius: 50%;
   padding: 12px;
-  background: linear-gradient(145deg,#f4d68c,#765324 45%,#f0ce7a);
-  box-shadow: 0 18px 55px #0009;
+  background: linear-gradient(145deg,#fff0b8,#b9873e 35%,#60421f 65%,#f0ce7a);
+  box-shadow:
+    0 18px 55px #0009,
+    0 0 0 3px #3b2b25,
+    0 0 24px #e7bd6830;
   position: relative;
+}
+
+.wheel-shell:after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  border: 2px solid #fff0bd88;
+  pointer-events: none;
 }
 
 .wheel {
@@ -137,7 +147,9 @@ h1 {
     #9c4c42 315deg 360deg
   );
   position: relative;
+  overflow: hidden;
   transition: transform 5s cubic-bezier(.12,.72,.08,1);
+  will-change: transform;
 }
 
 .wheel:before {
@@ -146,6 +158,26 @@ h1 {
   inset: 17%;
   border-radius: 50%;
   border: 2px solid #e9c87888;
+  box-shadow: 0 0 15px #e9c87822;
+  pointer-events: none;
+}
+
+.segment-label {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 74px;
+  margin-left: -37px;
+  margin-top: -11px;
+  text-align: center;
+  font-size: 10px;
+  font-weight: 900;
+  color: #fff5df;
+  text-shadow: 0 2px 3px #000;
+  transform:
+    rotate(var(--a))
+    translateY(-105px)
+    rotate(calc(-1 * var(--a)));
   pointer-events: none;
 }
 
@@ -165,39 +197,53 @@ h1 {
   color: #2b1b20;
   font-weight: 950;
   font-size: 12px;
+  box-shadow: 0 3px 12px #0009;
+  transition: box-shadow .3s;
 }
 
 .pointer {
   position: absolute;
-  top: -6px;
+  top: -7px;
   left: 50%;
   transform: translateX(-50%);
-  z-index: 3;
+  z-index: 4;
   width: 0;
   height: 0;
   border-left: 15px solid transparent;
   border-right: 15px solid transparent;
-  border-top: 30px solid #fff0bd;
+  border-top: 32px solid #fff0bd;
+  filter: drop-shadow(0 3px 3px #0009);
 }
 
-.segment-label {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 74px;
-  margin-left: -37px;
-  margin-top: -11px;
-  text-align: center;
-  font-size: 10px;
-  font-weight: 850;
-  color: #fff5df;
-  text-shadow: 0 2px 3px #000;
-  transform:
-    rotate(var(--a))
-    translateY(-105px)
-    rotate(calc(-1 * var(--a)));
-  pointer-events: none;
+.wheel-shell.is-spinning .pointer {
+  animation: pointerBounce .16s infinite alternate;
 }
+
+.wheel-shell.is-spinning .wheel-center {
+  box-shadow: 0 0 25px #f3d28b99;
+  animation: centerPulse .8s infinite alternate;
+}
+
+.wheel-shell.is-spinning {
+  animation: shellGlow 1.2s infinite alternate;
+}
+
+@keyframes pointerBounce {
+  from { transform: translateX(-50%) rotate(-3deg); }
+  to { transform: translateX(-50%) rotate(3deg); }
+}
+
+@keyframes centerPulse {
+  from { box-shadow: 0 0 8px #f3d28b55; }
+  to { box-shadow: 0 0 27px #f3d28bcc; }
+}
+
+@keyframes shellGlow {
+  from { box-shadow: 0 18px 55px #0009,0 0 0 3px #3b2b25; }
+  to { box-shadow: 0 18px 55px #0009,0 0 22px #e7bd6877; }
+}
+
+/* PANELS */
 
 .panel {
   background: #171725;
@@ -232,6 +278,12 @@ h1 {
   cursor: pointer;
   text-align: center;
   text-decoration: none;
+  transition: transform .15s,filter .15s,opacity .15s;
+}
+
+.action:not(:disabled):active {
+  transform: scale(.98);
+  filter: brightness(1.12);
 }
 
 .action:disabled {
@@ -267,6 +319,18 @@ h1 {
   font-size: 12px;
   color: var(--muted);
 }
+
+.result.show-result {
+  animation: resultPop .45s ease-out;
+}
+
+@keyframes resultPop {
+  0% { opacity: 0; transform: scale(.88) translateY(8px); }
+  70% { transform: scale(1.04); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* HISTORY */
 
 .history {
   margin-top: 18px;
@@ -306,11 +370,15 @@ h1 {
   padding: 11px;
   background: #202031;
   border-radius: 10px;
+  animation: historyAppear .3s ease-out;
 }
 
-.history-main {
-  min-width: 0;
+@keyframes historyAppear {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
 }
+
+.history-main { min-width: 0; }
 
 .history-label {
   font-size: 13px;
@@ -330,13 +398,8 @@ h1 {
   white-space: nowrap;
 }
 
-.win {
-  color: #e7bd68;
-}
-
-.loss {
-  color: #d99a9a;
-}
+.win { color: #e7bd68; }
+.loss { color: #d99a9a; }
 
 .empty-history {
   font-size: 12px;
@@ -352,8 +415,16 @@ h1 {
   line-height: 1.7;
 }
 
-.hidden {
-  display: none !important;
+.hidden { display: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *:before, *:after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+
+  .wheel { transition-duration: .01ms !important; }
 }
 </style>
 </head>
@@ -386,7 +457,7 @@ h1 {
 </section>
 
 <div class="wheel-wrap">
-  <div class="wheel-shell">
+  <div class="wheel-shell" id="wheelShell">
     <div class="pointer"></div>
 
     <div class="wheel" id="wheel">
@@ -429,12 +500,7 @@ h1 {
     <span id="resultDetail"></span>
   </div>
 
-  <div
-    class="status"
-    id="status"
-    role="status"
-    aria-live="polite"
-  >
+  <div class="status" id="status" role="status" aria-live="polite">
     Waiting for Telegram…
   </div>
 </section>
@@ -478,6 +544,7 @@ h1 {
   const balanceEl = document.getElementById("balance");
   const rollButton = document.getElementById("rollButton");
   const wheel = document.getElementById("wheel");
+  const wheelShell = document.getElementById("wheelShell");
 
   const resultBox = document.getElementById("result");
   const resultTitle = document.getElementById("resultTitle");
@@ -511,7 +578,6 @@ h1 {
     if (!Number.isFinite(amount)) return;
 
     balanceEl.replaceChildren();
-
     balanceEl.appendChild(
       document.createTextNode(amount.toLocaleString())
     );
@@ -633,6 +699,44 @@ h1 {
     showBalance(data.wallet.demo_balance);
   }
 
+  function animateWheel(index) {
+    return new Promise(function(resolve) {
+      const target =
+        (360 - (index * 45 + 22.5) + 360) % 360;
+
+      const current = rotation % 360;
+      const delta = (target - current + 360) % 360;
+
+      rotation += 360 * 6 + delta;
+
+      let finished = false;
+
+      function finish() {
+        if (finished) return;
+        finished = true;
+        wheel.removeEventListener("transitionend", onEnd);
+        resolve();
+      }
+
+      function onEnd(event) {
+        if (event.target === wheel &&
+            event.propertyName === "transform") {
+          finish();
+        }
+      }
+
+      wheel.addEventListener("transitionend", onEnd);
+
+      wheelShell.classList.add("is-spinning");
+      wheel.style.transform = "rotate(" + rotation + "deg)";
+
+      // Fallback in case the browser does not fire transitionend.
+      setTimeout(finish, 5400);
+    }).then(function() {
+      wheelShell.classList.remove("is-spinning");
+    });
+  }
+
   async function connect() {
     rollButton.disabled = true;
 
@@ -693,9 +797,12 @@ h1 {
     rollButton.disabled = true;
 
     resultBox.classList.add("hidden");
+    resultBox.classList.remove("show-result");
+
     status("Spinning…");
 
     try {
+      // The server determines and records the result.
       const data = await post("/api/spin", {
         initData,
         idempotencyKey: uuid()
@@ -708,20 +815,7 @@ h1 {
         throw new Error("The server returned an unknown wheel result.");
       }
 
-      const target =
-        (360 - (index * 45 + 22.5) + 360) % 360;
-
-      const current = rotation % 360;
-      const delta = (target - current + 360) % 360;
-
-      rotation += 360 * 6 + delta;
-
-      wheel.style.transform =
-        "rotate(" + rotation + "deg)";
-
-      await new Promise(function(resolve) {
-        setTimeout(resolve, 5100);
-      });
+      await animateWheel(index);
 
       await refreshWallet();
 
@@ -745,6 +839,10 @@ h1 {
 
       resultBox.classList.remove("hidden");
 
+      // Restart the result animation.
+      void resultBox.offsetWidth;
+      resultBox.classList.add("show-result");
+
       status("Spin complete · Demo credits only");
 
       await loadHistory();
@@ -755,6 +853,8 @@ h1 {
 
     } catch (error) {
       console.error("Spin error:", error);
+
+      wheelShell.classList.remove("is-spinning");
 
       status(error.message || "Spin failed. Please try again.");
 
