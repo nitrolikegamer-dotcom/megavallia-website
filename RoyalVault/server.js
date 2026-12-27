@@ -1,5 +1,7 @@
+
 require("dotenv").config();
 
+const crypto = require("node:crypto");
 const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
@@ -7,7 +9,12 @@ const rateLimit = require("express-rate-limit");
 const { createClient } = require("@supabase/supabase-js");
 const { verifyTelegramInitData } = require("./telegram-auth");
 
-const required = ["SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY", "TELEGRAM_BOT_TOKEN"];
+const required = [
+  "SUPABASE_URL",
+  "SUPABASE_SERVICE_ROLE_KEY",
+  "TELEGRAM_BOT_TOKEN"
+];
+
 for (const key of required) {
   if (!process.env[key]) {
     console.error(`Missing required environment variable: ${key}`);
@@ -18,22 +25,35 @@ for (const key of required) {
 const supabase = createClient(
   process.env.SUPABASE_URL,
   process.env.SUPABASE_SERVICE_ROLE_KEY,
-  { auth: { persistSession: false, autoRefreshToken: false } }
+  {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false
+    }
+  }
 );
 
 const app = express();
+
 app.disable("x-powered-by");
 app.use(helmet({ contentSecurityPolicy: false }));
 app.use(express.json({ limit: "20kb" }));
 
 const allowedOrigins = (process.env.ALLOWED_ORIGINS || "")
-  .split(",").map(value => value.trim()).filter(Boolean);
+  .split(",")
+  .map(value => value.trim())
+  .filter(Boolean);
 
 app.use(cors({
   origin(origin, callback) {
-    if (!origin || allowedOrigins.length === 0 || allowedOrigins.includes(origin)) {
+    if (
+      !origin ||
+      allowedOrigins.length === 0 ||
+      allowedOrigins.includes(origin)
+    ) {
       return callback(null, true);
     }
+
     return callback(new Error("Origin not allowed."));
   }
 }));
@@ -45,28 +65,82 @@ const authLimiter = rateLimit({
   legacyHeaders: false
 });
 
-app.get("/health", (_req, res) => {
-  res.json({ status: "ok", service: "royal-vault-api", mode: "demo-credits" });
+const spinLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 12,
+  standardHeaders: "draft-8",
+  legacyHeaders: false
 });
 
+const WHEEL_SEGMENTS = [
+  { key: "miss1", label: "No prize", multiplier: 0, weight: 20 },
+  { key: "miss2", label: "No prize", multiplier: 0, weight: 20 },
+  { key: "half", label: "5 credits", multiplier: 0.5, weight: 15 },
+  { key: "even", label: "10 credits", multiplier: 1, weight: 15 },
+  { key: "double", label: "20 credits", multiplier: 2, weight: 12 },
+  { key: "bonus15", label: "15 credits", multiplier: 1.5, weight: 10 },
+  { key: "bonus2", label: "20 credits", multiplier: 2, weight: 6 },
+  { key: "jackpot", label: "50 credits", multiplier: 5, weight: 2 }
+];
+
+const SPIN_STAKE = 10;
+
+function chooseWheelSegment() {
+  const number = crypto.randomInt(100);
+  let total = 0;
+
+  for (const segment of WHEEL_SEGMENTS) {
+    total += segment.weight;
+
+    if (number < total) {
+      return segment;
+    }
+  }
+
+  return WHEEL_SEGMENTS[0];
+}
+
+app.get("/health", (_req, res) => {
+  res.json({
+    status: "ok",
+    service: "royal-vault-api",
+    mode: "demo-credits"
+  });
+});
+
+// Telegram Mini App sign-in
 app.post("/api/auth/telegram", authLimiter, async (req, res) => {
   try {
-    const profile = verifyTelegramInitData(req.body?.initData, process.env.TELEGRAM_BOT_TOKEN);
+    const profile = verifyTelegramInitData(
+      req.body?.initData,
+      process.env.TELEGRAM_BOT_TOKEN
+    );
 
     const { data: player, error: playerError } = await supabase
       .from("rv_players")
       .upsert(profile, { onConflict: "telegram_user_id" })
-      .select("id, telegram_user_id, telegram_username, first_name, last_name, photo_url, status, created_at")
+      .select(
+        "id, telegram_user_id, telegram_username, first_name, last_name, photo_url, status, created_at"
+      )
       .single();
 
     if (playerError) throw playerError;
+
     if (player.status !== "active") {
-      return res.status(403).json({ error: "This account is not currently active." });
+      return res.status(403).json({
+        error: "This account is not currently active."
+      });
     }
 
     const { error: walletError } = await supabase
       .from("rv_wallets")
-      .upsert({ player_id: player.id }, { onConflict: "player_id", ignoreDuplicates: true });
+      .upsert(
+        { player_id: player.id },
+        {
+          onConflict: "player_id",
+          ignoreDuplicates: true
+        }
+      );
 
     if (walletError) throw walletError;
 
@@ -78,24 +152,115 @@ app.post("/api/auth/telegram", authLimiter, async (req, res) => {
 
     if (readWalletError) throw readWalletError;
 
-    res.json({
+    return res.json({
       player,
       wallet,
       mode: "demo-credits",
-      notice: "Demo credits have no cash value and cannot be deposited or withdrawn."
+      notice:
+        "Demo credits have no cash value and cannot be deposited or withdrawn."
     });
+
   } catch (error) {
     console.error("Telegram sign-in failed:", error.message);
-    res.status(401).json({ error: error.message || "Unable to sign in with Telegram." });
+
+    return res.status(401).json({
+      error: "Unable to sign in with Telegram."
+    });
   }
 });
 
+// Secure server-controlled demo wheel spin
+app.post("/api/spin", spinLimiter, async (req, res) => {
+  try {
+    const profile = verifyTelegramInitData(
+      req.body?.initData,
+      process.env.TELEGRAM_BOT_TOKEN
+    );
+
+    const idempotencyKey = req.body?.idempotencyKey;
+
+    if (
+      typeof idempotencyKey !== "string" ||
+      !/^[a-f0-9-]{36}$/i.test(idempotencyKey)
+    ) {
+      return res.status(400).json({
+        error: "Invalid spin request."
+      });
+    }
+
+    const { data: player, error: playerError } = await supabase
+      .from("rv_players")
+      .select("id, status")
+      .eq("telegram_user_id", profile.telegram_user_id)
+      .single();
+
+    if (playerError || !player) {
+      return res.status(404).json({
+        error: "Player account not found."
+      });
+    }
+
+    if (player.status !== "active") {
+      return res.status(403).json({
+        error: "This account is not active."
+      });
+    }
+
+    const segment = chooseWheelSegment();
+    const payout = SPIN_STAKE * segment.multiplier;
+
+    const { data, error } = await supabase.rpc(
+      "rv_apply_demo_spin",
+      {
+        p_player_id: player.id,
+        p_idempotency_key: idempotencyKey,
+        p_stake: SPIN_STAKE,
+        p_segment_key: segment.key,
+        p_segment_label: segment.label,
+        p_payout: payout,
+        p_random_outcome: {
+          source: "server",
+          mode: "demo-credits"
+        }
+      }
+    );
+
+    if (error) {
+      if (error.message?.includes("Not enough demo credits")) {
+        return res.status(400).json({
+          error: "Not enough demo credits."
+        });
+      }
+
+      throw error;
+    }
+
+    return res.json({
+      ...data,
+      mode: "demo-credits",
+      notice: "Demo credits have no monetary value."
+    });
+
+  } catch (error) {
+    console.error("Demo spin failed:", error.message);
+
+    return res.status(400).json({
+      error: "Unable to complete the demo spin."
+    });
+  }
+});
+
+// General error handler
 app.use((error, _req, res, _next) => {
   console.error("Request error:", error.message);
-  res.status(400).json({ error: "Request could not be processed." });
+
+  res.status(400).json({
+    error: "Request could not be processed."
+  });
 });
 
 const port = Number(process.env.PORT || 10000);
+
 app.listen(port, "0.0.0.0", () => {
   console.log(`Royal Vault API listening on port ${port}`);
 });
