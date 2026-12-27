@@ -72,6 +72,13 @@ const spinLimiter = rateLimit({
   legacyHeaders: false
 });
 
+const historyLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 30,
+  standardHeaders: "draft-8",
+  legacyHeaders: false
+});
+
 const WHEEL_SEGMENTS = [
   { key: "miss1", label: "No prize", multiplier: 0, weight: 20 },
   { key: "miss2", label: "No prize", multiplier: 0, weight: 20 },
@@ -100,6 +107,29 @@ function chooseWheelSegment() {
   return WHEEL_SEGMENTS[0];
 }
 
+async function getActivePlayer(initData) {
+  const profile = verifyTelegramInitData(
+    initData,
+    process.env.TELEGRAM_BOT_TOKEN
+  );
+
+  const { data: player, error } = await supabase
+    .from("rv_players")
+    .select("id, telegram_user_id, first_name, status")
+    .eq("telegram_user_id", profile.telegram_user_id)
+    .single();
+
+  if (error || !player) {
+    throw new Error("Player account not found.");
+  }
+
+  if (player.status !== "active") {
+    throw new Error("This account is not active.");
+  }
+
+  return player;
+}
+
 app.get("/health", (_req, res) => {
   res.json({
     status: "ok",
@@ -108,7 +138,7 @@ app.get("/health", (_req, res) => {
   });
 });
 
-// Telegram Mini App sign-in
+// Telegram Mini App authentication
 app.post("/api/auth/telegram", authLimiter, async (req, res) => {
   try {
     const profile = verifyTelegramInitData(
@@ -169,14 +199,10 @@ app.post("/api/auth/telegram", authLimiter, async (req, res) => {
   }
 });
 
-// Secure server-controlled demo wheel spin
+// Server-controlled demo wheel spin
 app.post("/api/spin", spinLimiter, async (req, res) => {
   try {
-    const profile = verifyTelegramInitData(
-      req.body?.initData,
-      process.env.TELEGRAM_BOT_TOKEN
-    );
-
+    const player = await getActivePlayer(req.body?.initData);
     const idempotencyKey = req.body?.idempotencyKey;
 
     if (
@@ -185,24 +211,6 @@ app.post("/api/spin", spinLimiter, async (req, res) => {
     ) {
       return res.status(400).json({
         error: "Invalid spin request."
-      });
-    }
-
-    const { data: player, error: playerError } = await supabase
-      .from("rv_players")
-      .select("id, status")
-      .eq("telegram_user_id", profile.telegram_user_id)
-      .single();
-
-    if (playerError || !player) {
-      return res.status(404).json({
-        error: "Player account not found."
-      });
-    }
-
-    if (player.status !== "active") {
-      return res.status(403).json({
-        error: "This account is not active."
       });
     }
 
@@ -245,7 +253,39 @@ app.post("/api/spin", spinLimiter, async (req, res) => {
     console.error("Demo spin failed:", error.message);
 
     return res.status(400).json({
-      error: "Unable to complete the demo spin."
+      error: error.message === "Player account not found."
+        ? error.message
+        : "Unable to complete the demo spin."
+    });
+  }
+});
+
+// Return the signed-in player's latest 20 spins
+app.post("/api/spin-history", historyLimiter, async (req, res) => {
+  try {
+    const player = await getActivePlayer(req.body?.initData);
+
+    const { data: spins, error } = await supabase
+      .from("rv_spins")
+      .select(
+        "id, stake, segment_key, segment_label, payout, net_result, created_at"
+      )
+      .eq("player_id", player.id)
+      .order("created_at", { ascending: false })
+      .limit(20);
+
+    if (error) throw error;
+
+    return res.json({
+      spins: spins || [],
+      mode: "demo-credits"
+    });
+
+  } catch (error) {
+    console.error("Spin history failed:", error.message);
+
+    return res.status(400).json({
+      error: "Unable to load spin history."
     });
   }
 });
