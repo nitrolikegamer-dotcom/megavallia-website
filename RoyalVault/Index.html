@@ -6,503 +6,152 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#10101b">
 <title>Royal Vault — Demo Wheel</title>
-
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
 <style>
 :root {
-  color-scheme: dark;
-  --gold: #e7bd68;
-  --muted: #aaa9ba;
+  color-scheme:dark;
+  --gold:#e7bd68;
+  --muted:#aaa9ba;
 }
-
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  background: radial-gradient(ellipse at 50% -10%,#29213b,#10101b 48%,#0c0c15);
-  color: #f7f4ed;
-  font-family: Inter,system-ui,sans-serif;
-  min-height: 100vh;
+*{box-sizing:border-box}
+body{
+  margin:0;
+  min-height:100vh;
+  background:radial-gradient(ellipse at 50% -10%,#29213b,#10101b 48%,#0c0c15);
+  color:#f7f4ed;
+  font-family:Inter,system-ui,sans-serif;
 }
-
-main {
-  width: min(100% - 28px,560px);
-  margin: auto;
-  padding: 28px 0 44px;
-}
-
-.top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 26px;
-}
-
-.brand {
-  font-weight: 850;
-  letter-spacing: .16em;
-  font-size: 15px;
-}
-
-.brand span { color: var(--gold); }
-
-.tag {
-  font-size: 11px;
-  color: #d6c18f;
-  border: 1px solid #665434;
-  border-radius: 99px;
-  padding: 7px 10px;
-}
-
-h1 {
-  font-size: clamp(32px,8vw,48px);
-  line-height: 1.02;
-  margin: 0 0 10px;
-}
-
-.sub {
-  color: var(--muted);
-  line-height: 1.6;
-  margin: 0 0 24px;
-  font-size: 14px;
-}
-
-.wallet {
-  background: linear-gradient(135deg,#242033,#171725);
-  border: 1px solid #494052;
-  border-radius: 18px;
-  padding: 17px 19px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 26px;
-}
-
-.wallet small {
-  display: block;
-  color: var(--muted);
-  font-size: 11px;
-  text-transform: uppercase;
-}
-
-.balance {
-  font-size: 26px;
-  font-weight: 800;
-  color: var(--gold);
-  margin-top: 4px;
-}
-
-.demo {
-  font-size: 10px;
-  border-radius: 7px;
-  background: #3b3020;
-  color: #f3d28b;
-  padding: 6px 8px;
-}
-
-/* WHEEL */
-
-.wheel-wrap {
-  display: grid;
-  place-items: center;
-  padding: 12px 0 28px;
-}
-
-.wheel-shell {
-  width: min(78vw,330px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  padding: 12px;
-  background: linear-gradient(145deg,#fff0b8,#b9873e 35%,#60421f 65%,#f0ce7a);
-  box-shadow:
-    0 18px 55px #0009,
-    0 0 0 3px #3b2b25,
-    0 0 24px #e7bd6830;
-  position: relative;
-}
-
-.wheel-shell:after {
-  content: "";
-  position: absolute;
-  inset: 4px;
-  border-radius: 50%;
-  border: 2px solid #fff0bd88;
-  pointer-events: none;
-}
-
-.wheel {
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  border: 5px solid #211a2b;
-  background: conic-gradient(
-    #542b58 0 45deg,
-    #b57c35 45deg 90deg,
-    #283b55 90deg 135deg,
-    #9c4c42 135deg 180deg,
-    #542b58 180deg 225deg,
-    #b57c35 225deg 270deg,
-    #283b55 270deg 315deg,
-    #9c4c42 315deg 360deg
-  );
-  position: relative;
-  overflow: hidden;
-  transition: transform 5s cubic-bezier(.12,.72,.08,1);
-  will-change: transform;
-}
-
-.wheel:before {
-  content: "";
-  position: absolute;
-  inset: 17%;
-  border-radius: 50%;
-  border: 2px solid #e9c87888;
-  box-shadow: 0 0 15px #e9c87822;
-  pointer-events: none;
-}
-
-.segment-label {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 74px;
-  margin-left: -37px;
-  margin-top: -11px;
-  text-align: center;
-  font-size: 10px;
-  font-weight: 900;
-  color: #fff5df;
-  text-shadow: 0 2px 3px #000;
-  transform:
-    rotate(var(--a))
-    translateY(-105px)
-    rotate(calc(-1 * var(--a)));
-  pointer-events: none;
-}
-
-.wheel-center {
-  position: absolute;
-  z-index: 2;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%,-50%);
-  width: 31%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 28%,#fff0c2,#c28d3e 48%,#65421f);
-  border: 5px solid #302033;
-  display: grid;
-  place-items: center;
-  color: #2b1b20;
-  font-weight: 950;
-  font-size: 12px;
-  box-shadow: 0 3px 12px #0009;
-  transition: box-shadow .3s;
-}
-
-.pointer {
-  position: absolute;
-  top: -7px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 4;
-  width: 0;
-  height: 0;
-  border-left: 15px solid transparent;
-  border-right: 15px solid transparent;
-  border-top: 32px solid #fff0bd;
-  filter: drop-shadow(0 3px 3px #0009);
-}
-
-.wheel-shell.is-spinning .pointer {
-  animation: pointerBounce .16s infinite alternate;
-}
-
-.wheel-shell.is-spinning .wheel-center {
-  box-shadow: 0 0 25px #f3d28b99;
-  animation: centerPulse .8s infinite alternate;
-}
-
-.wheel-shell.is-spinning {
-  animation: shellGlow 1.2s infinite alternate;
-}
-
-@keyframes pointerBounce {
-  from { transform: translateX(-50%) rotate(-3deg); }
-  to { transform: translateX(-50%) rotate(3deg); }
-}
-
-@keyframes centerPulse {
-  from { box-shadow: 0 0 8px #f3d28b55; }
-  to { box-shadow: 0 0 27px #f3d28bcc; }
-}
-
-@keyframes shellGlow {
-  from { box-shadow: 0 18px 55px #0009,0 0 0 3px #3b2b25; }
-  to { box-shadow: 0 18px 55px #0009,0 0 22px #e7bd6877; }
-}
-
-/* PANELS */
-
-.panel {
-  background: #171725;
-  border: 1px solid #303044;
-  border-radius: 16px;
-  padding: 18px;
-}
-
-.panel h2 {
-  font-size: 16px;
-  margin: 0 0 8px;
-}
-
-.panel p {
-  font-size: 13px;
-  line-height: 1.55;
-  color: var(--muted);
-  margin: 0;
-}
-
-.action {
-  display: block;
-  width: 100%;
-  border: 0;
-  border-radius: 12px;
-  background: linear-gradient(100deg,#e9c979,#b9873e);
-  color: #241a18;
-  font-size: 15px;
-  font-weight: 850;
-  padding: 15px;
-  margin-top: 17px;
-  cursor: pointer;
-  text-align: center;
-  text-decoration: none;
-  transition: transform .15s,filter .15s,opacity .15s;
-}
-
-.action:not(:disabled):active {
-  transform: scale(.98);
-  filter: brightness(1.12);
-}
-
-.action:disabled {
-  opacity: .48;
-  cursor: not-allowed;
-}
-
-.status {
-  font-size: 13px;
-  color: var(--muted);
-  text-align: center;
-  min-height: 22px;
-  margin-top: 12px;
-}
-
-.result {
-  margin-top: 12px;
-  padding: 13px;
-  border: 1px solid #665434;
-  background: #211d29;
-  border-radius: 12px;
-  text-align: center;
-}
-
-.result strong {
-  display: block;
-  color: var(--gold);
-  font-size: 20px;
-  margin-bottom: 4px;
-}
-
-.result span {
-  font-size: 12px;
-  color: var(--muted);
-}
-
-.result.show-result {
-  animation: resultPop .45s ease-out;
-}
-
-@keyframes resultPop {
-  0% { opacity: 0; transform: scale(.88) translateY(8px); }
-  70% { transform: scale(1.04); }
-  100% { opacity: 1; transform: scale(1) translateY(0); }
-}
-
-/* HISTORY */
-
-.history {
-  margin-top: 18px;
-  padding: 18px;
-  background: #171725;
-  border: 1px solid #303044;
-  border-radius: 16px;
-}
-
-.history-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 12px;
-}
-
-.history h2 {
-  font-size: 17px;
-  margin: 0;
-}
-
-.history-note {
-  font-size: 10px;
-  color: var(--muted);
-}
-
-.history-list {
-  display: grid;
-  gap: 9px;
-}
-
-.history-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  padding: 11px;
-  background: #202031;
-  border-radius: 10px;
-  animation: historyAppear .3s ease-out;
-}
-
-@keyframes historyAppear {
-  from { opacity: 0; transform: translateY(5px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.history-main { min-width: 0; }
-
-.history-label {
-  font-size: 13px;
-  font-weight: 750;
-}
-
-.history-date {
-  font-size: 10px;
-  color: var(--muted);
-  margin-top: 4px;
-}
-
-.history-amount {
-  text-align: right;
-  font-size: 13px;
-  font-weight: 800;
-  white-space: nowrap;
-}
-
-.win { color: #e7bd68; }
-.loss { color: #d99a9a; }
-
-.empty-history {
-  font-size: 12px;
-  color: var(--muted);
-  padding: 12px 0;
-}
-
-.footer {
-  text-align: center;
-  color: #777589;
-  font-size: 11px;
-  margin-top: 24px;
-  line-height: 1.7;
-}
-
-.hidden { display: none !important; }
-
-@media (prefers-reduced-motion: reduce) {
-  *, *:before, *:after {
-    animation-duration: .01ms !important;
-    animation-iteration-count: 1 !important;
-    scroll-behavior: auto !important;
-  }
-
-  .wheel { transition-duration: .01ms !important; }
-}
+main{width:min(100% - 28px,560px);margin:auto;padding:28px 0 44px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px}
+.brand{font-weight:850;letter-spacing:.16em;font-size:15px}
+.brand span{color:var(--gold)}
+.tag{font-size:11px;color:#d6c18f;border:1px solid #665434;border-radius:99px;padding:7px 10px}
+h1{font-size:clamp(32px,8vw,48px);line-height:1.02;margin:0 0 10px}
+.sub{color:var(--muted);line-height:1.6;margin:0 0 24px;font-size:14px}
+.wallet{background:linear-gradient(135deg,#242033,#171725);border:1px solid #494052;border-radius:18px;padding:17px 19px;display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+.wallet small{display:block;color:var(--muted);font-size:11px;text-transform:uppercase}
+.balance{font-size:26px;font-weight:800;color:var(--gold);margin-top:4px}
+.demo{font-size:10px;border-radius:7px;background:#3b3020;color:#f3d28b;padding:6px 8px}
+.stake-panel{background:#171725;border:1px solid #303044;border-radius:16px;padding:17px;margin-bottom:18px}
+.stake-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.stake-head strong{font-size:14px}
+.stake-value{color:var(--gold);font-size:20px;font-weight:850}
+input[type=range]{width:100%;accent-color:var(--gold);margin:18px 0 8px}
+.range-labels{display:flex;justify-content:space-between;color:var(--muted);font-size:11px}
+.stake-note{font-size:11px;color:var(--muted);line-height:1.5;margin-top:12px}
+.preview{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.preview div{background:#222032;border-radius:9px;padding:9px;text-align:center}
+.preview small{display:block;color:var(--muted);font-size:10px}
+.preview strong{display:block;color:var(--gold);font-size:14px;margin-top:4px}
+.wheel-wrap{display:grid;place-items:center;padding:12px 0 28px}
+.wheel-shell{width:min(78vw,330px);aspect-ratio:1;border-radius:50%;padding:12px;background:linear-gradient(145deg,#fff0b8,#b9873e 35%,#60421f 65%,#f0ce7a);box-shadow:0 18px 55px #0009,0 0 0 3px #3b2b25,0 0 24px #e7bd6830;position:relative}
+.wheel-shell:after{content:"";position:absolute;inset:4px;border-radius:50%;border:2px solid #fff0bd88;pointer-events:none}
+.wheel{width:100%;height:100%;border-radius:50%;border:5px solid #211a2b;background:conic-gradient(#542b58 0 45deg,#b57c35 45deg 90deg,#283b55 90deg 135deg,#9c4c42 135deg 180deg,#542b58 180deg 225deg,#b57c35 225deg 270deg,#283b55 270deg 315deg,#9c4c42 315deg 360deg);position:relative;overflow:hidden;transition:transform 5s cubic-bezier(.12,.72,.08,1);will-change:transform}
+.wheel:before{content:"";position:absolute;inset:17%;border-radius:50%;border:2px solid #e9c87888;pointer-events:none}
+.segment-label{position:absolute;left:50%;top:50%;width:74px;margin-left:-37px;margin-top:-11px;text-align:center;font-size:11px;font-weight:900;color:#fff5df;text-shadow:0 2px 3px #000;transform:rotate(var(--a)) translateY(-105px) rotate(calc(-1 * var(--a)));pointer-events:none}
+.wheel-center{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);width:31%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 28%,#fff0c2,#c28d3e 48%,#65421f);border:5px solid #302033;display:grid;place-items:center;color:#2b1b20;font-weight:950;font-size:12px;box-shadow:0 3px 12px #0009}
+.pointer{position:absolute;top:-7px;left:50%;transform:translateX(-50%);z-index:4;width:0;height:0;border-left:15px solid transparent;border-right:15px solid transparent;border-top:32px solid #fff0bd;filter:drop-shadow(0 3px 3px #0009)}
+.wheel-shell.is-spinning .pointer{animation:pointerBounce .16s infinite alternate}
+.wheel-shell.is-spinning .wheel-center{animation:centerPulse .8s infinite alternate}
+.wheel-shell.is-spinning{animation:shellGlow 1.2s infinite alternate}
+@keyframes pointerBounce{from{transform:translateX(-50%) rotate(-3deg)}to{transform:translateX(-50%) rotate(3deg)}}
+@keyframes centerPulse{from{box-shadow:0 0 8px #f3d28b55}to{box-shadow:0 0 27px #f3d28bcc}}
+@keyframes shellGlow{from{box-shadow:0 18px 55px #0009,0 0 0 3px #3b2b25}to{box-shadow:0 18px 55px #0009,0 0 22px #e7bd6877}}
+.panel,.history{background:#171725;border:1px solid #303044;border-radius:16px;padding:18px}
+.panel h2{font-size:16px;margin:0 0 8px}
+.panel p{font-size:13px;line-height:1.55;color:var(--muted);margin:0}
+.action{display:block;width:100%;border:0;border-radius:12px;background:linear-gradient(100deg,#e9c979,#b9873e);color:#241a18;font-size:15px;font-weight:850;padding:15px;margin-top:17px;cursor:pointer;text-align:center;text-decoration:none}
+.action:disabled{opacity:.48;cursor:not-allowed}
+.secondary{background:#29263a;color:#f3d28b;border:1px solid #665434}
+.status{font-size:13px;color:var(--muted);text-align:center;min-height:22px;margin-top:12px}
+.result{margin-top:12px;padding:13px;border:1px solid #665434;background:#211d29;border-radius:12px;text-align:center}
+.result strong{display:block;color:var(--gold);font-size:20px;margin-bottom:4px}
+.result span{font-size:12px;color:var(--muted)}
+.show-result{animation:resultPop .45s ease-out}
+@keyframes resultPop{0%{opacity:0;transform:scale(.88) translateY(8px)}70%{transform:scale(1.04)}100%{opacity:1;transform:scale(1) translateY(0)}}
+.history{margin-top:18px}
+.history-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.history h2{font-size:17px;margin:0}
+.history-note{font-size:10px;color:var(--muted)}
+.history-list{display:grid;gap:9px}
+.history-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px;background:#202031;border-radius:10px}
+.history-main{min-width:0}
+.history-label{font-size:13px;font-weight:750}
+.history-date{font-size:10px;color:var(--muted);margin-top:4px}
+.history-amount{text-align:right;font-size:13px;font-weight:800;white-space:nowrap}
+.win{color:#e7bd68}.loss{color:#d99a9a}
+.empty-history{font-size:12px;color:var(--muted);padding:12px 0}
+.footer{text-align:center;color:#777589;font-size:11px;margin-top:24px;line-height:1.7}
+.hidden{display:none!important}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important}.wheel{transition-duration:.01ms!important}}
 </style>
 </head>
 
 <body>
 <main>
-
 <header class="top">
   <div class="brand">ROYAL <span>VAULT</span></div>
   <div class="tag">DEMO MODE</div>
 </header>
 
-<h1>
-  Fortune<br>
-  <span style="color:var(--gold)">awaits.</span>
-</h1>
-
-<p class="sub">
-  A Telegram wheel experience. Sign in with Telegram to play using demo credits only.
-</p>
+<h1>Fortune<br><span style="color:var(--gold)">awaits.</span></h1>
+<p class="sub">A Telegram wheel experience. Choose your demo stake and spin. Demo credits have no monetary value.</p>
 
 <section class="wallet">
   <div>
     <small>Demo wallet balance</small>
-    <div class="balance" id="balance">
-      — <span style="font-size:12px">credits</span>
-    </div>
+    <div class="balance" id="balance">— <span style="font-size:12px">credits</span></div>
   </div>
   <span class="demo">NO CASH VALUE</span>
+</section>
+
+<section class="stake-panel">
+  <div class="stake-head">
+    <strong>Choose your demo stake</strong>
+    <span class="stake-value"><span id="stakeValue">10</span> credits</span>
+  </div>
+  <input id="stakeInput" type="range" min="5" max="100" step="1" value="10" disabled>
+  <div class="range-labels"><span>5 credits</span><span>100 credits</span></div>
+  <div class="stake-note">A higher stake produces a higher demo prize when a multiplier is landed. Your selected stake is deducted for each spin.</div>
+  <div class="preview">
+    <div><small>2× result</small><strong id="doublePreview">20</strong></div>
+    <div><small>1× result</small><strong id="evenPreview">10</strong></div>
+    <div><small>5× jackpot</small><strong id="jackpotPreview">50</strong></div>
+  </div>
 </section>
 
 <div class="wheel-wrap">
   <div class="wheel-shell" id="wheelShell">
     <div class="pointer"></div>
-
     <div class="wheel" id="wheel">
-      <div class="segment-label" style="--a:22.5deg">NO PRIZE</div>
-      <div class="segment-label" style="--a:67.5deg">NO PRIZE</div>
-      <div class="segment-label" style="--a:112.5deg">5 CREDITS</div>
-      <div class="segment-label" style="--a:157.5deg">10 CREDITS</div>
-      <div class="segment-label" style="--a:202.5deg">20 CREDITS</div>
-      <div class="segment-label" style="--a:247.5deg">15 CREDITS</div>
-      <div class="segment-label" style="--a:292.5deg">20 CREDITS</div>
-      <div class="segment-label" style="--a:337.5deg">50 CREDITS</div>
+      <div class="segment-label" style="--a:22.5deg">0×</div>
+      <div class="segment-label" style="--a:67.5deg">0×</div>
+      <div class="segment-label" style="--a:112.5deg">0.5×</div>
+      <div class="segment-label" style="--a:157.5deg">1×</div>
+      <div class="segment-label" style="--a:202.5deg">2×</div>
+      <div class="segment-label" style="--a:247.5deg">1.5×</div>
+      <div class="segment-label" style="--a:292.5deg">2×</div>
+      <div class="segment-label" style="--a:337.5deg">5×</div>
     </div>
-
     <div class="wheel-center">ROYAL</div>
   </div>
 </div>
 
 <section class="panel">
   <h2 id="panelTitle">Connect your Telegram</h2>
+  <p id="panelText">Open this page from the Royal Vault bot's Mini App button. Telegram securely supplies your sign-in data.</p>
 
-  <p id="panelText">
-    Open this page from the Royal Vault bot's Mini App button.
-    Telegram securely supplies your sign-in data.
-  </p>
+  <a class="action" id="openBot" href="https://t.me/RoyalVaultWheelBot">OPEN TELEGRAM BOT</a>
+  <a class="action secondary hidden" id="adminDashboard" href="https://www.megavallia.com/RoyalVault/Admin.html">OPEN ADMIN DASHBOARD</a>
 
-  <a
-    class="action"
-    id="openBot"
-    href="https://t.me/RoyalVaultWheelBot"
-  >
-    OPEN TELEGRAM BOT
-  </a>
-
-  <button class="action" id="rollButton" disabled>
-    SPIN · 10 DEMO CREDITS
-  </button>
+  <button class="action" id="rollButton" disabled>SPIN · 10 DEMO CREDITS</button>
 
   <div id="result" class="result hidden" aria-live="polite">
     <strong id="resultTitle"></strong>
     <span id="resultDetail"></span>
   </div>
-
-  <div class="status" id="status" role="status" aria-live="polite">
-    Waiting for Telegram…
-  </div>
+  <div class="status" id="status" role="status" aria-live="polite">Waiting for Telegram…</div>
 </section>
 
 <section class="history">
@@ -510,379 +159,283 @@ h1 {
     <h2>Recent spins</h2>
     <span class="history-note">LATEST 20</span>
   </div>
-
   <div class="history-list" id="historyList">
-    <div class="empty-history">
-      Sign in to view your spin history.
-    </div>
+    <div class="empty-history">Sign in to view your spin history.</div>
   </div>
 </section>
 
 <section class="panel" style="margin-top:16px">
-  <h2>Demo credits</h2>
-  <p>
-    These credits are for demonstration only. They have no monetary
-    value and cannot be deposited, sold, transferred or withdrawn.
-  </p>
+  <h2>Demo credits only</h2>
+  <p>Credits are for demonstration only. They have no monetary value and cannot be deposited, sold, transferred or withdrawn.</p>
 </section>
 
-<div class="footer">
-  Royal Vault · Demo credits only<br>
-  Each spin costs 10 demo credits.
-</div>
-
+<div class="footer">Royal Vault · Demo credits only<br>Choose a stake from 5 to 100 demo credits.</div>
 </main>
 
 <script>
-(function() {
-  "use strict";
+(function(){
+"use strict";
 
-  const API = "https://royal-vault-api.onrender.com";
-  const tg = window.Telegram && window.Telegram.WebApp;
+const API="https://royal-vault-api.onrender.com";
+const tg=window.Telegram&&window.Telegram.WebApp;
 
-  const statusEl = document.getElementById("status");
-  const balanceEl = document.getElementById("balance");
-  const rollButton = document.getElementById("rollButton");
-  const wheel = document.getElementById("wheel");
-  const wheelShell = document.getElementById("wheelShell");
+const $=id=>document.getElementById(id);
+const statusEl=$("status");
+const balanceEl=$("balance");
+const rollButton=$("rollButton");
+const wheel=$("wheel");
+const wheelShell=$("wheelShell");
+const resultBox=$("result");
+const resultTitle=$("resultTitle");
+const resultDetail=$("resultDetail");
+const historyList=$("historyList");
+const stakeInput=$("stakeInput");
+const stakeValue=$("stakeValue");
+const adminDashboard=$("adminDashboard");
 
-  const resultBox = document.getElementById("result");
-  const resultTitle = document.getElementById("resultTitle");
-  const resultDetail = document.getElementById("resultDetail");
+let initData="";
+let spinning=false;
+let rotation=0;
+let authenticated=false;
 
-  const historyList = document.getElementById("historyList");
+const segmentOrder=[
+  "miss1","miss2","half","even",
+  "double","bonus15","bonus2","jackpot"
+];
 
-  let initData = "";
-  let spinning = false;
-  let rotation = 0;
-  let authenticated = false;
+function status(message){statusEl.textContent=message;}
 
-  const segmentOrder = [
-    "miss1",
-    "miss2",
-    "half",
-    "even",
-    "double",
-    "bonus15",
-    "bonus2",
-    "jackpot"
-  ];
+function getStake(){
+  const value=Number(stakeInput.value);
+  return Number.isInteger(value)&&value>=5&&value<=100?value:10;
+}
 
-  function status(message) {
-    statusEl.textContent = message;
+function updateStake(){
+  const stake=getStake();
+  stakeValue.textContent=stake;
+  $("doublePreview").textContent=stake*2;
+  $("evenPreview").textContent=stake;
+  $("jackpotPreview").textContent=stake*5;
+  rollButton.textContent="SPIN · "+stake+" DEMO CREDITS";
+}
+
+stakeInput.addEventListener("input",updateStake);
+
+function showBalance(value){
+  const amount=Number(value);
+  if(!Number.isFinite(amount))return;
+  balanceEl.replaceChildren();
+  balanceEl.appendChild(document.createTextNode(amount.toLocaleString()));
+  const suffix=document.createElement("span");
+  suffix.style.fontSize="12px";
+  suffix.textContent=" credits";
+  balanceEl.appendChild(suffix);
+}
+
+function uuid(){
+  if(window.crypto&&typeof window.crypto.randomUUID==="function"){
+    return window.crypto.randomUUID();
+  }
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{
+    const r=Math.random()*16|0;
+    return(c==="x"?r:(r&3|8)).toString(16);
+  });
+}
+
+async function post(path,payload){
+  const response=await fetch(API+path,{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify(payload)
+  });
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||"Request failed. Please try again.");
+  return data;
+}
+
+function renderHistory(spins){
+  historyList.replaceChildren();
+  if(!Array.isArray(spins)||spins.length===0){
+    const empty=document.createElement("div");
+    empty.className="empty-history";
+    empty.textContent="No spins yet. Your completed demo spins will appear here.";
+    historyList.appendChild(empty);
+    return;
   }
 
-  function showBalance(value) {
-    const amount = Number(value);
+  spins.forEach(spin=>{
+    const row=document.createElement("div");
+    row.className="history-row";
+    const main=document.createElement("div");
+    main.className="history-main";
+    const label=document.createElement("div");
+    label.className="history-label";
+    label.textContent=spin.segment_label||"Spin";
+    const date=document.createElement("div");
+    date.className="history-date";
+    const parsed=new Date(spin.created_at);
+    date.textContent=Number.isNaN(parsed.getTime())?"Date unavailable":parsed.toLocaleString();
+    const amount=document.createElement("div");
+    const net=Number(spin.net_result||0);
+    amount.className="history-amount "+(net>=0?"win":"loss");
+    amount.textContent=(net>0?"+":"")+net+" credits";
+    main.append(label,date);
+    row.append(main,amount);
+    historyList.appendChild(row);
+  });
+}
 
-    if (!Number.isFinite(amount)) return;
-
-    balanceEl.replaceChildren();
-    balanceEl.appendChild(
-      document.createTextNode(amount.toLocaleString())
-    );
-
-    const suffix = document.createElement("span");
-    suffix.style.fontSize = "12px";
-    suffix.textContent = " credits";
-
-    balanceEl.appendChild(suffix);
+async function loadHistory(){
+  if(!initData||!authenticated)return;
+  try{
+    const data=await post("/api/spin-history",{initData});
+    renderHistory(data.spins);
+  }catch(error){
+    console.error("History error:",error);
+    historyList.textContent="Unable to load spin history. Refresh to try again.";
   }
+}
 
-  function uuid() {
-    if (
-      window.crypto &&
-      typeof window.crypto.randomUUID === "function"
-    ) {
-      return window.crypto.randomUUID();
+async function refreshWallet(){
+  const data=await post("/api/auth/telegram",{initData});
+  showBalance(data.wallet.demo_balance);
+}
+
+function animateWheel(index){
+  return new Promise(resolve=>{
+    const target=(360-(index*45+22.5)+360)%360;
+    const current=rotation%360;
+    const delta=(target-current+360)%360;
+    rotation+=360*6+delta;
+    let finished=false;
+    function finish(){
+      if(finished)return;
+      finished=true;
+      wheel.removeEventListener("transitionend",onEnd);
+      resolve();
     }
-
-    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(
-      /[xy]/g,
-      function(c) {
-        const r = Math.random() * 16 | 0;
-        return (c === "x" ? r : (r & 3 | 8)).toString(16);
-      }
-    );
-  }
-
-  async function post(path, payload) {
-    const response = await fetch(API + path, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify(payload)
-    });
-
-    const data = await response.json().catch(() => ({}));
-
-    if (!response.ok) {
-      throw new Error(
-        data.error || "Request failed. Please try again."
-      );
+    function onEnd(event){
+      if(event.target===wheel&&event.propertyName==="transform")finish();
     }
+    wheel.addEventListener("transitionend",onEnd);
+    wheelShell.classList.add("is-spinning");
+    wheel.style.transform="rotate("+rotation+"deg)";
+    setTimeout(finish,5400);
+  }).then(()=>wheelShell.classList.remove("is-spinning"));
+}
 
-    return data;
+async function checkAdmin(){
+  try{
+    await post("/api/admin/overview",{initData});
+    adminDashboard.classList.remove("hidden");
+  }catch(error){
+    adminDashboard.classList.add("hidden");
+    console.log("Admin dashboard not available for this account.");
+  }
+}
+
+async function connect(){
+  rollButton.disabled=true;
+  stakeInput.disabled=true;
+
+  if(!tg){
+    status("Open Royal Vault inside Telegram to sign in.");
+    return;
   }
 
-  function renderHistory(spins) {
-    historyList.replaceChildren();
+  tg.ready();
+  tg.expand();
+  initData=tg.initData||"";
 
-    if (!Array.isArray(spins) || spins.length === 0) {
-      const empty = document.createElement("div");
-      empty.className = "empty-history";
-      empty.textContent =
-        "No spins yet. Your completed demo spins will appear here.";
-
-      historyList.appendChild(empty);
-      return;
-    }
-
-    spins.forEach(function(spin) {
-      const row = document.createElement("div");
-      row.className = "history-row";
-
-      const main = document.createElement("div");
-      main.className = "history-main";
-
-      const label = document.createElement("div");
-      label.className = "history-label";
-      label.textContent = spin.segment_label || "Spin";
-
-      const date = document.createElement("div");
-      date.className = "history-date";
-
-      const parsedDate = new Date(spin.created_at);
-
-      date.textContent = Number.isNaN(parsedDate.getTime())
-        ? "Date unavailable"
-        : parsedDate.toLocaleString();
-
-      const amount = document.createElement("div");
-      const net = Number(spin.net_result || 0);
-
-      amount.className =
-        "history-amount " + (net >= 0 ? "win" : "loss");
-
-      amount.textContent =
-        (net > 0 ? "+" : "") + net + " credits";
-
-      main.append(label, date);
-      row.append(main, amount);
-      historyList.appendChild(row);
-    });
+  if(!initData){
+    status("No Telegram sign-in data found. Open the Mini App using the bot.");
+    return;
   }
 
-  async function loadHistory() {
-    if (!initData || !authenticated) return;
+  status("Verifying your Telegram account…");
 
-    try {
-      const data = await post("/api/spin-history", {
-        initData
-      });
+  try{
+    const data=await post("/api/auth/telegram",{initData});
+    authenticated=true;
 
-      renderHistory(data.spins);
-
-    } catch (error) {
-      console.error("History error:", error);
-      historyList.textContent =
-        "Unable to load spin history. Refresh to try again.";
-    }
-  }
-
-  async function refreshWallet() {
-    const data = await post("/api/auth/telegram", {
-      initData
-    });
+    $("panelTitle").textContent="Welcome, "+(data.player.first_name||"Player");
+    $("panelText").textContent="Your Telegram account is verified. Choose your demo stake and spin.";
+    $("openBot").classList.add("hidden");
 
     showBalance(data.wallet.demo_balance);
+    stakeInput.disabled=false;
+    rollButton.disabled=false;
+    updateStake();
+
+    status("Connected securely · Demo credits only");
+
+    await Promise.all([loadHistory(),checkAdmin()]);
+  }catch(error){
+    authenticated=false;
+    rollButton.disabled=true;
+    status(error.message||"Unable to connect. Please try again.");
   }
+}
 
-  function animateWheel(index) {
-    return new Promise(function(resolve) {
-      const target =
-        (360 - (index * 45 + 22.5) + 360) % 360;
+async function spin(){
+  if(spinning||!authenticated||!initData)return;
 
-      const current = rotation % 360;
-      const delta = (target - current + 360) % 360;
+  const stake=getStake();
+  spinning=true;
+  rollButton.disabled=true;
+  stakeInput.disabled=true;
+  resultBox.classList.add("hidden");
+  resultBox.classList.remove("show-result");
+  status("Spinning…");
 
-      rotation += 360 * 6 + delta;
-
-      let finished = false;
-
-      function finish() {
-        if (finished) return;
-        finished = true;
-        wheel.removeEventListener("transitionend", onEnd);
-        resolve();
-      }
-
-      function onEnd(event) {
-        if (event.target === wheel &&
-            event.propertyName === "transform") {
-          finish();
-        }
-      }
-
-      wheel.addEventListener("transitionend", onEnd);
-
-      wheelShell.classList.add("is-spinning");
-      wheel.style.transform = "rotate(" + rotation + "deg)";
-
-      // Fallback in case the browser does not fire transitionend.
-      setTimeout(finish, 5400);
-    }).then(function() {
-      wheelShell.classList.remove("is-spinning");
+  try{
+    // The server must validate the stake and determine the result.
+    const data=await post("/api/spin",{
+      initData,
+      stake,
+      idempotencyKey:uuid()
     });
+
+    const index=segmentOrder.indexOf(data.segment_key);
+    if(index<0)throw new Error("The server returned an unknown wheel result.");
+
+    await animateWheel(index);
+    await refreshWallet();
+
+    const payout=Number(data.payout||0);
+    const net=Number(data.net_result!==undefined?data.net_result:payout-stake);
+
+    resultTitle.textContent=data.segment_label||"Spin complete";
+    resultDetail.textContent=
+      "Stake: "+stake+" · Prize: "+payout+
+      " demo credits · Net "+(net>=0?"+":"")+net+" demo credits";
+
+    resultBox.classList.remove("hidden");
+    void resultBox.offsetWidth;
+    resultBox.classList.add("show-result");
+
+    status("Spin complete · Demo credits only");
+    await loadHistory();
+
+    if(tg&&tg.HapticFeedback){
+      tg.HapticFeedback.notificationOccurred("success");
+    }
+  }catch(error){
+    console.error("Spin error:",error);
+    wheelShell.classList.remove("is-spinning");
+    status(error.message||"Spin failed. Please try again.");
+    try{await refreshWallet();}catch(_){}
+  }finally{
+    spinning=false;
+    stakeInput.disabled=!authenticated;
+    rollButton.disabled=!authenticated;
   }
+}
 
-  async function connect() {
-    rollButton.disabled = true;
-
-    if (!tg) {
-      status("Open Royal Vault inside Telegram to sign in.");
-      return;
-    }
-
-    tg.ready();
-    tg.expand();
-
-    initData = tg.initData || "";
-
-    if (!initData) {
-      status(
-        "No Telegram sign-in data found. Open the Mini App using the bot."
-      );
-      return;
-    }
-
-    status("Verifying your Telegram account…");
-
-    try {
-      const data = await post("/api/auth/telegram", {
-        initData
-      });
-
-      authenticated = true;
-
-      document.getElementById("panelTitle").textContent =
-        "Welcome, " + (data.player.first_name || "Player");
-
-      document.getElementById("panelText").textContent =
-        "Your Telegram account is verified. You can spin using demo credits.";
-
-      document.getElementById("openBot").classList.add("hidden");
-
-      showBalance(data.wallet.demo_balance);
-
-      rollButton.disabled = false;
-
-      status("Connected securely · Demo credits only");
-
-      await loadHistory();
-
-    } catch (error) {
-      authenticated = false;
-      rollButton.disabled = true;
-
-      status(error.message || "Unable to connect. Please try again.");
-    }
-  }
-
-  async function spin() {
-    if (spinning || !authenticated || !initData) return;
-
-    spinning = true;
-    rollButton.disabled = true;
-
-    resultBox.classList.add("hidden");
-    resultBox.classList.remove("show-result");
-
-    status("Spinning…");
-
-    try {
-      // The server determines and records the result.
-      const data = await post("/api/spin", {
-        initData,
-        idempotencyKey: uuid()
-      });
-
-      const key = data.segment_key;
-      const index = segmentOrder.indexOf(key);
-
-      if (index < 0) {
-        throw new Error("The server returned an unknown wheel result.");
-      }
-
-      await animateWheel(index);
-
-      await refreshWallet();
-
-      const payout = Number(data.payout || 0);
-
-      const net = Number(
-        data.net_result !== undefined
-          ? data.net_result
-          : payout - Number(data.stake || 10)
-      );
-
-      resultTitle.textContent =
-        data.segment_label || "Spin complete";
-
-      resultDetail.textContent =
-        (payout > 0
-          ? "Prize: " + payout + " demo credits · "
-          : "No prize · ") +
-        (net >= 0 ? "Net +" : "Net ") +
-        net + " demo credits";
-
-      resultBox.classList.remove("hidden");
-
-      // Restart the result animation.
-      void resultBox.offsetWidth;
-      resultBox.classList.add("show-result");
-
-      status("Spin complete · Demo credits only");
-
-      await loadHistory();
-
-      if (tg && tg.HapticFeedback) {
-        tg.HapticFeedback.notificationOccurred("success");
-      }
-
-    } catch (error) {
-      console.error("Spin error:", error);
-
-      wheelShell.classList.remove("is-spinning");
-
-      status(error.message || "Spin failed. Please try again.");
-
-      if (
-        error.message &&
-        error.message.toLowerCase().includes("not enough")
-      ) {
-        try {
-          await refreshWallet();
-        } catch (_) {}
-
-        rollButton.disabled = true;
-      }
-
-    } finally {
-      spinning = false;
-
-      if (authenticated) {
-        rollButton.disabled = false;
-      }
-    }
-  }
-
-  rollButton.addEventListener("click", spin);
-
-  connect();
+rollButton.addEventListener("click",spin);
+updateStake();
+connect();
 })();
 </script>
-
 </body>
 </html>
