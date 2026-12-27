@@ -15,12 +15,13 @@ function verifyTelegramInitData(initData, botToken) {
   }
 
   const nowSeconds = Math.floor(Date.now() / 1000);
+
   if (authDate > nowSeconds + 30 || nowSeconds - authDate > 60 * 60 * 24) {
     throw new Error("Telegram login has expired. Reopen the Mini App.");
   }
 
+  // Exclude hash only. Keep signature if Telegram supplied it.
   params.delete("hash");
-  params.delete("signature");
 
   const dataCheckString = [...params.entries()]
     .sort(([a], [b]) => a.localeCompare(b))
@@ -40,11 +41,15 @@ function verifyTelegramInitData(initData, botToken) {
   const expected = Buffer.from(calculatedHash, "hex");
   const received = Buffer.from(receivedHash, "hex");
 
-  if (expected.length !== received.length || !crypto.timingSafeEqual(expected, received)) {
+  if (
+    expected.length !== received.length ||
+    !crypto.timingSafeEqual(expected, received)
+  ) {
     throw new Error("Telegram identity could not be verified.");
   }
 
   let user;
+
   try {
     user = JSON.parse(userValue);
   } catch {
@@ -57,10 +62,13 @@ function verifyTelegramInitData(initData, botToken) {
 
   return {
     telegram_user_id: Number(user.id),
-    telegram_username: typeof user.username === "string" ? user.username.slice(0, 64) : null,
+    telegram_username:
+      typeof user.username === "string" ? user.username.slice(0, 64) : null,
     first_name: String(user.first_name || "Telegram user").slice(0, 128),
-    last_name: typeof user.last_name === "string" ? user.last_name.slice(0, 128) : null,
-    photo_url: typeof user.photo_url === "string" ? user.photo_url.slice(0, 1000) : null
+    last_name:
+      typeof user.last_name === "string" ? user.last_name.slice(0, 128) : null,
+    photo_url:
+      typeof user.photo_url === "string" ? user.photo_url.slice(0, 1000) : null
   };
 }
 
