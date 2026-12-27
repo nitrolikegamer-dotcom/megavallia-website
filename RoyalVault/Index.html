@@ -1,60 +1,290 @@
+
 <!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#10101b">
-<title>Royal Vault — Wheel</title>
+<title>Royal Vault — Demo Wheel</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{color-scheme:dark;--bg:#0c0c15;--panel:#171725;--gold:#e7bd68;--muted:#aaa9ba;--line:#303044}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#29213b 0,#10101b 48%,#0c0c15 100%);color:#f7f4ed;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
-main{width:min(100% - 28px,560px);margin:auto;padding:28px 0 44px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px}.brand{font-weight:850;letter-spacing:.16em;font-size:15px}.brand span{color:var(--gold)}.tag{font-size:11px;color:#d6c18f;border:1px solid #665434;border-radius:99px;padding:7px 10px;letter-spacing:.1em}
-h1{font-size:clamp(32px,8vw,48px);line-height:1.02;margin:0 0 10px;letter-spacing:-.045em}.sub{color:var(--muted);line-height:1.6;margin:0 0 24px;font-size:14px}
-.wallet{background:linear-gradient(135deg,#242033,#171725);border:1px solid #494052;border-radius:18px;padding:17px 19px;display:flex;justify-content:space-between;align-items:center;margin-bottom:26px}.wallet small{display:block;color:var(--muted);font-size:11px;letter-spacing:.12em;text-transform:uppercase}.balance{font-size:26px;font-weight:800;color:var(--gold);margin-top:4px}.demo{font-size:10px;border-radius:7px;background:#3b3020;color:#f3d28b;padding:6px 8px}
-.wheel-wrap{display:grid;place-items:center;padding:6px 0 22px}.wheel-shell{width:min(78vw,330px);aspect-ratio:1;border-radius:50%;padding:12px;background:linear-gradient(145deg,#f4d68c,#765324 45%,#f0ce7a);box-shadow:0 18px 55px #0009,0 0 0 5px #31243a}.wheel{width:100%;height:100%;border-radius:50%;border:5px solid #211a2b;background:conic-gradient(#542b58 0 45deg,#b57c35 45deg 90deg,#283b55 90deg 135deg,#9c4c42 135deg 180deg,#542b58 180deg 225deg,#b57c35 225deg 270deg,#283b55 270deg 315deg,#9c4c42 315deg 360deg);position:relative;display:grid;place-items:center}.wheel:before{content:"";position:absolute;inset:17%;border-radius:50%;border:2px solid #e9c87888;box-shadow:inset 0 0 0 5px #120f1d55}.wheel-center{z-index:1;width:31%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 28%,#fff0c2,#c28d3e 48%,#65421f);border:5px solid #302033;display:grid;place-items:center;color:#2b1b20;font-weight:950;font-size:12px;letter-spacing:.12em}.pointer{position:absolute;top:-6px;left:50%;transform:translateX(-50%);z-index:2;width:0;height:0;border-left:15px solid transparent;border-right:15px solid transparent;border-top:30px solid #fff0bd;filter:drop-shadow(0 3px 3px #0008)}
-.panel{background:#171725;border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:6px}.panel h2{font-size:16px;margin:0 0 8px}.panel p{font-size:13px;line-height:1.55;color:var(--muted);margin:0}.action{display:block;width:100%;border:0;border-radius:12px;background:linear-gradient(100deg,#e9c979,#b9873e);color:#241a18;font-size:15px;font-weight:850;padding:15px;margin-top:17px;text-decoration:none;text-align:center}.action.secondary{background:#282638;color:#f4e7c7;border:1px solid #51465a}.action:disabled{opacity:.55}
-.status{font-size:13px;color:var(--muted);text-align:center;min-height:22px;margin-top:12px}.footer{text-align:center;color:#777589;font-size:11px;margin-top:24px;line-height:1.7}.footer a{color:#d9bd7c}.hidden{display:none!important}
+:root{color-scheme:dark;--gold:#e7bd68;--muted:#aaa9ba}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% -10%,#29213b,#10101b 48%,#0c0c15);color:#f7f4ed;font-family:Inter,system-ui,sans-serif;min-height:100vh}
+main{width:min(100% - 28px,560px);margin:auto;padding:28px 0 44px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px}
+.brand{font-weight:850;letter-spacing:.16em;font-size:15px}
+.brand span{color:var(--gold)}
+.tag{font-size:11px;color:#d6c18f;border:1px solid #665434;border-radius:99px;padding:7px 10px}
+h1{font-size:clamp(32px,8vw,48px);line-height:1.02;margin:0 0 10px}
+.sub{color:var(--muted);line-height:1.6;margin:0 0 24px;font-size:14px}
+.wallet{background:linear-gradient(135deg,#242033,#171725);border:1px solid #494052;border-radius:18px;padding:17px 19px;display:flex;justify-content:space-between;align-items:center;margin-bottom:26px}
+.wallet small{display:block;color:var(--muted);font-size:11px;text-transform:uppercase}
+.balance{font-size:26px;font-weight:800;color:var(--gold);margin-top:4px}
+.demo{font-size:10px;border-radius:7px;background:#3b3020;color:#f3d28b;padding:6px 8px}
+.wheel-wrap{display:grid;place-items:center;padding:6px 0 22px}
+.wheel-shell{width:min(78vw,330px);aspect-ratio:1;border-radius:50%;padding:12px;background:linear-gradient(145deg,#f4d68c,#765324 45%,#f0ce7a);box-shadow:0 18px 55px #0009;position:relative}
+.wheel{width:100%;height:100%;border-radius:50%;border:5px solid #211a2b;background:conic-gradient(#542b58 0 45deg,#b57c35 45deg 90deg,#283b55 90deg 135deg,#9c4c42 135deg 180deg,#542b58 180deg 225deg,#b57c35 225deg 270deg,#283b55 270deg 315deg,#9c4c42 315deg 360deg);position:relative;transition:transform 5s cubic-bezier(.12,.72,.08,1)}
+.wheel:before{content:"";position:absolute;inset:17%;border-radius:50%;border:2px solid #e9c87888;pointer-events:none}
+.wheel-center{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);width:31%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 28%,#fff0c2,#c28d3e 48%,#65421f);border:5px solid #302033;display:grid;place-items:center;color:#2b1b20;font-weight:950;font-size:12px}
+.pointer{position:absolute;top:-6px;left:50%;transform:translateX(-50%);z-index:3;width:0;height:0;border-left:15px solid transparent;border-right:15px solid transparent;border-top:30px solid #fff0bd}
+.segment-label{position:absolute;left:50%;top:50%;width:74px;margin-left:-37px;margin-top:-11px;text-align:center;font-size:10px;font-weight:850;color:#fff5df;text-shadow:0 2px 3px #000;transform:rotate(var(--a)) translateY(-105px) rotate(calc(-1 * var(--a)));pointer-events:none}
+.panel{background:#171725;border:1px solid #303044;border-radius:16px;padding:18px}
+.panel h2{font-size:16px;margin:0 0 8px}
+.panel p{font-size:13px;line-height:1.55;color:var(--muted);margin:0}
+.action{display:block;width:100%;border:0;border-radius:12px;background:linear-gradient(100deg,#e9c979,#b9873e);color:#241a18;font-size:15px;font-weight:850;padding:15px;margin-top:17px;cursor:pointer}
+.action.secondary{background:#282638;color:#f4e7c7;border:1px solid #51465a}
+.action:disabled{opacity:.48;cursor:not-allowed}
+.status{font-size:13px;color:var(--muted);text-align:center;min-height:22px;margin-top:12px}
+.result{margin-top:12px;padding:13px;border:1px solid #665434;background:#211d29;border-radius:12px;text-align:center}
+.result strong{display:block;color:var(--gold);font-size:20px;margin-bottom:4px}
+.result span{font-size:12px;color:var(--muted)}
+.footer{text-align:center;color:#777589;font-size:11px;margin-top:24px;line-height:1.7}
+.hidden{display:none!important}
 </style>
 </head>
 <body>
 <main>
-<header class="top"><div class="brand">ROYAL <span>VAULT</span></div><div class="tag">DEMO MODE</div></header>
+<header class="top">
+  <div class="brand">ROYAL <span>VAULT</span></div>
+  <div class="tag">DEMO MODE</div>
+</header>
+
 <h1>Fortune<br><span style="color:var(--gold)">awaits.</span></h1>
-<p class="sub">A Telegram wheel experience. Sign in with your Telegram account to view your demo wallet.</p>
-<section class="wallet"><div><small>Demo wallet balance</small><div class="balance" id="balance">— <span style="font-size:12px">credits</span></div></div><span class="demo">NO CASH VALUE</span></section>
-<div class="wheel-wrap"><div class="wheel-shell"><div class="wheel"><div class="pointer"></div><div class="wheel-center">ROYAL</div></div></div></div>
-<section class="panel">
-<h2 id="panelTitle">Connect your Telegram</h2>
-<p id="panelText">Open this page from the Royal Vault bot's Mini App button. Telegram securely supplies your sign-in data; your profile is verified by our server.</p>
-<a class="action" id="openBot" href="https://t.me/RoyalVaultWheelBot">OPEN TELEGRAM BOT</a>
-<button class="action secondary" id="rollButton" disabled>WHEEL PLAY COMING NEXT</button>
-<div class="status" id="status" role="status" aria-live="polite">Waiting for Telegram…</div>
+<p class="sub">A Telegram wheel experience. Sign in with Telegram to play using demo credits only.</p>
+
+<section class="wallet">
+  <div>
+    <small>Demo wallet balance</small>
+    <div class="balance" id="balance">— <span style="font-size:12px">credits</span></div>
+  </div>
+  <span class="demo">NO CASH VALUE</span>
 </section>
-<div class="footer">Royal Vault · Demo credits only<br>Demo credits have no monetary value and cannot be deposited, sold, or withdrawn.</div>
+
+<div class="wheel-wrap">
+  <div class="wheel-shell">
+    <div class="pointer"></div>
+    <div class="wheel" id="wheel">
+      <div class="segment-label" style="--a:22.5deg">NO PRIZE</div>
+      <div class="segment-label" style="--a:67.5deg">NO PRIZE</div>
+      <div class="segment-label" style="--a:112.5deg">5 CREDITS</div>
+      <div class="segment-label" style="--a:157.5deg">10 CREDITS</div>
+      <div class="segment-label" style="--a:202.5deg">20 CREDITS</div>
+      <div class="segment-label" style="--a:247.5deg">15 CREDITS</div>
+      <div class="segment-label" style="--a:292.5deg">20 CREDITS</div>
+      <div class="segment-label" style="--a:337.5deg">50 CREDITS</div>
+    </div>
+    <div class="wheel-center">ROYAL</div>
+  </div>
+</div>
+
+<section class="panel">
+  <h2 id="panelTitle">Connect your Telegram</h2>
+  <p id="panelText">Open this page from the Royal Vault bot's Mini App button. Telegram securely supplies your sign-in data; your profile is verified by our server.</p>
+
+  <a class="action" id="openBot" href="https://t.me/RoyalVaultWheelBot">OPEN TELEGRAM BOT</a>
+
+  <button class="action" id="rollButton" disabled>SPIN · 10 DEMO CREDITS</button>
+
+  <div id="result" class="result hidden" aria-live="polite">
+    <strong id="resultTitle"></strong>
+    <span id="resultDetail"></span>
+  </div>
+
+  <div class="status" id="status" role="status" aria-live="polite">Waiting for Telegram…</div>
+</section>
+
+<div class="footer">
+  Royal Vault · Demo credits only<br>
+  Each spin costs 10 demo credits. Demo credits have no monetary value and cannot be deposited, sold, or withdrawn.
+</div>
 </main>
+
 <script>
 (function(){
- const API="https://royal-vault-api.onrender.com";
- const tg=window.Telegram&&window.Telegram.WebApp;
- const status=document.getElementById("status");
- const setStatus=(message)=>{status.textContent=message};
- if(!tg){setStatus("Open Royal Vault inside Telegram to sign in.");return}
- tg.ready();tg.expand();
- const initData=tg.initData;
- if(!initData){setStatus("No Telegram sign-in data found. Open the Mini App using the bot.");return}
- setStatus("Verifying your Telegram account…");
- fetch(API+"/api/auth/telegram",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData})})
- .then(async response=>{const data=await response.json();if(!response.ok)throw new Error(data.error||"Sign-in failed");return data})
- .then(data=>{
-   const name=data.player.first_name||"Player";
-   document.getElementById("panelTitle").textContent="Welcome, "+name;
-   document.getElementById("panelText").textContent="Your Telegram account is verified. Your demo wallet is ready.";
-   document.getElementById("openBot").classList.add("hidden");
-   document.getElementById("balance").innerHTML=Number(data.wallet.demo_balance).toLocaleString()+" <span style='font-size:12px'>credits</span>";
-   setStatus("Connected securely · Demo credits only");
- })
- .catch(error=>setStatus(error.message||"Unable to connect. Please try again."));
+  "use strict";
+
+  const API = "https://royal-vault-api.onrender.com";
+  const tg = window.Telegram && window.Telegram.WebApp;
+
+  const statusEl = document.getElementById("status");
+  const balanceEl = document.getElementById("balance");
+  const rollButton = document.getElementById("rollButton");
+  const wheel = document.getElementById("wheel");
+  const resultBox = document.getElementById("result");
+  const resultTitle = document.getElementById("resultTitle");
+  const resultDetail = document.getElementById("resultDetail");
+
+  let initData = "";
+  let spinning = false;
+  let rotation = 0;
+
+  const segmentOrder = [
+    "miss1","miss2","half","even",
+    "double","bonus15","bonus2","jackpot"
+  ];
+
+  function status(message){
+    statusEl.textContent = message;
+  }
+
+  function showBalance(value){
+    const amount = Number(value);
+    if(Number.isFinite(amount)){
+      balanceEl.innerHTML =
+        amount.toLocaleString() +
+        " <span style='font-size:12px'>credits</span>";
+    }
+  }
+
+  function uuid(){
+    if(window.crypto && crypto.randomUUID){
+      return crypto.randomUUID();
+    }
+
+    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{
+      const r = Math.random()*16|0;
+      return (c==="x"?r:(r&3|8)).toString(16);
+    });
+  }
+
+  async function post(path,payload){
+    const response = await fetch(API+path,{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(payload)
+    });
+
+    const data = await response.json().catch(()=>({}));
+
+    if(!response.ok){
+      throw new Error(data.error || "Request failed. Please try again.");
+    }
+
+    return data;
+  }
+
+  async function connect(){
+    if(!tg){
+      status("Open Royal Vault inside Telegram to sign in.");
+      return;
+    }
+
+    tg.ready();
+    tg.expand();
+
+    initData = tg.initData || "";
+
+    if(!initData){
+      status("No Telegram sign-in data found. Open the Mini App using the bot.");
+      return;
+    }
+
+    status("Verifying your Telegram account…");
+
+    try{
+      const data = await post("/api/auth/telegram",{initData});
+
+      document.getElementById("panelTitle").textContent =
+        "Welcome, " + (data.player.first_name || "Player");
+
+      document.getElementById("panelText").textContent =
+        "Your Telegram account is verified. You can spin using demo credits.";
+
+      document.getElementById("openBot").classList.add("hidden");
+
+      showBalance(data.wallet.demo_balance);
+      rollButton.disabled = false;
+
+      status("Connected securely · Demo credits only");
+
+    }catch(error){
+      status(error.message || "Unable to connect. Please try again.");
+    }
+  }
+
+  async function spin(){
+    if(spinning || !initData) return;
+
+    spinning = true;
+    rollButton.disabled = true;
+    resultBox.classList.add("hidden");
+    status("Spinning…");
+
+    try{
+      const data = await post("/api/spin",{
+        initData,
+        idempotencyKey:uuid()
+      });
+
+      const key = data.segment_key;
+      const index = segmentOrder.indexOf(key);
+
+      if(index < 0){
+        throw new Error("The server returned an unknown wheel result.");
+      }
+
+      const target = (360 - (index*45 + 22.5) + 360) % 360;
+      const current = rotation % 360;
+      const delta = (target - current + 360) % 360;
+
+      rotation += 360*6 + delta;
+      wheel.style.transform = "rotate(" + rotation + "deg)";
+
+      await new Promise(resolve=>setTimeout(resolve,5100));
+
+      const balance =
+        data.balance ??
+        data.balance_after ??
+        data.wallet_balance;
+
+      if(balance !== undefined){
+        showBalance(balance);
+      }else{
+        const refreshed = await post("/api/auth/telegram",{initData});
+        showBalance(refreshed.wallet.demo_balance);
+      }
+
+      const payout = Number(data.payout || 0);
+      const net = Number(
+        data.net_result ?? (payout - Number(data.stake || 10))
+      );
+
+      resultTitle.textContent = data.segment_label || "Spin complete";
+
+      resultDetail.textContent =
+        (payout > 0
+          ? "Prize: " + payout + " demo credits · "
+          : "No prize · ") +
+        (net >= 0 ? "Net +" : "Net ") +
+        net + " demo credits";
+
+      resultBox.classList.remove("hidden");
+      status("Spin complete · Demo credits only");
+
+      if(tg && tg.HapticFeedback){
+        tg.HapticFeedback.notificationOccurred("success");
+      }
+
+    }catch(error){
+      status(error.message || "Spin failed. Please try again.");
+
+      if(error.message &&
+         error.message.toLowerCase().includes("not enough")){
+        rollButton.disabled = true;
+      }
+
+    }finally{
+      spinning = false;
+
+      if(initData && !rollButton.disabled){
+        rollButton.disabled = false;
+      }
+    }
+  }
+
+  rollButton.addEventListener("click",spin);
+  connect();
 })();
 </script>
 </body>
