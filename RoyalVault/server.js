@@ -79,6 +79,13 @@ const historyLimiter = rateLimit({
   legacyHeaders: false
 });
 
+const adminLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 30,
+  standardHeaders: "draft-8",
+  legacyHeaders: false
+});
+
 const WHEEL_SEGMENTS = [
   { key: "miss1", label: "No prize", multiplier: 0, weight: 20 },
   { key: "miss2", label: "No prize", multiplier: 0, weight: 20 },
@@ -130,6 +137,40 @@ async function getActivePlayer(initData) {
   return player;
 }
 
+// Verify Telegram identity and registered admin role.
+async function requireAdmin(initData) {
+  const profile = verifyTelegramInitData(
+    initData,
+    process.env.TELEGRAM_BOT_TOKEN
+  );
+
+  const { data: admin, error } = await supabase
+    .from("rv_admins")
+    .select("telegram_user_id, role")
+    .eq("telegram_user_id", profile.telegram_user_id)
+    .maybeSingle();
+
+  if (error) throw error;
+
+  if (!admin || !["owner", "admin"].includes(admin.role)) {
+    const denied = new Error("Admin access required.");
+    denied.status = 403;
+    throw denied;
+  }
+
+  return { profile, admin };
+}
+
+async function countRows(table) {
+  const { count, error } = await supabase
+    .from(table)
+    .select("*", { count: "exact", head: true });
+
+  if (error) throw error;
+
+  return count || 0;
+}
+
 app.get("/health", (_req, res) => {
   res.json({
     status: "ok",
@@ -138,7 +179,7 @@ app.get("/health", (_req, res) => {
   });
 });
 
-// Telegram Mini App authentication
+// Telegram Mini App authentication.
 app.post("/api/auth/telegram", authLimiter, async (req, res) => {
   try {
     const profile = verifyTelegramInitData(
@@ -199,7 +240,7 @@ app.post("/api/auth/telegram", authLimiter, async (req, res) => {
   }
 });
 
-// Server-controlled demo wheel spin
+// Server-controlled demo wheel spin.
 app.post("/api/spin", spinLimiter, async (req, res) => {
   try {
     const player = await getActivePlayer(req.body?.initData);
@@ -260,7 +301,7 @@ app.post("/api/spin", spinLimiter, async (req, res) => {
   }
 });
 
-// Return the signed-in player's latest 20 spins
+// Return the signed-in player's latest 20 spins.
 app.post("/api/spin-history", historyLimiter, async (req, res) => {
   try {
     const player = await getActivePlayer(req.body?.initData);
@@ -290,7 +331,156 @@ app.post("/api/spin-history", historyLimiter, async (req, res) => {
   }
 });
 
-// General error handler
+// PRIVATE ADMIN DASHBOARD API.
+app.post("/api/admin/overview", adminLimiter, async (req, res) => {
+  try {
+    const { profile, admin } = await requireAdmin(req.body?.initData);
+
+    const [
+      playerCount,
+      spinCount,
+      playersResult,
+      recentSpinsResult
+    ] = await Promise.all([
+      countRows("rv_players"),
+      countRows("rv_spins"),
+
+      supabase
+        .from("rv_players")
+        .select(
+          "id, telegram_user_id, telegram_username, first_name, last_name, status, created_at"
+        )
+        .order("created_at", { ascending: false })
+        .limit(200),
+
+      supabase
+        .from("rv_spins")
+        .select(
+          "id, player_id, stake, segment_key, segment_label, payout, net_result, created_at"
+        )
+        .order("created_at", { ascending: false })
+        .limit(50)
+    ]);
+
+    if (playersResult.error) throw playersResult.error;
+    if (recentSpinsResult.error) throw recentSpinsResult.error;
+
+    const players = playersResult.data || [];
+    const playerIds = players.map(player => player.id);
+
+    let wallets = [];
+
+    if (playerIds.length > 0) {
+      const { data, error } = await supabase
+        .from("rv_wallets")
+        .select("player_id, demo_balance, currency_label, updated_at")
+        .in("player_id", playerIds);
+
+      if (error) throw error;
+
+      wallets = data || [];
+    }
+
+    const walletByPlayer = new Map(
+      wallets.map(wallet => [wallet.player_id, wallet])
+    );
+
+    const playerRows = players.map(player => ({
+      ...player,
+      wallet: walletByPlayer.get(player.id) || {
+        demo_balance: 0,
+        currency_label: "demo credits",
+        updated_at: null
+      }
+    }));
+
+    // Calculate total wallet credits using paginated reads.
+    let totalWalletCredits = 0;
+
+    for (let from = 0; ; from += 1000) {
+      const { data, error } = await supabase
+        .from("rv_wallets")
+        .select("demo_balance")
+        .range(from, from + 999);
+
+      if (error) throw error;
+
+      const page = data || [];
+
+      for (const wallet of page) {
+        totalWalletCredits += Number(wallet.demo_balance || 0);
+      }
+
+      if (page.length < 1000) break;
+
+      // Safety limit for this initial dashboard implementation.
+      if (from >= 99000) break;
+    }
+
+    const recentSpins = recentSpinsResult.data || [];
+    const recentPrizeDistribution = {};
+
+    for (const spin of recentSpins) {
+      const label = spin.segment_label || spin.segment_key || "Unknown";
+
+      recentPrizeDistribution[label] =
+        (recentPrizeDistribution[label] || 0) + 1;
+    }
+
+    const nameByPlayer = new Map(
+      players.map(player => [
+        player.id,
+        [player.first_name, player.last_name]
+          .filter(Boolean)
+          .join(" ") ||
+          (player.telegram_username
+            ? "@" + player.telegram_username
+            : "Telegram player")
+      ])
+    );
+
+    return res.json({
+      mode: "demo-credits",
+
+      admin: {
+        telegram_user_id: profile.telegram_user_id,
+        role: admin.role
+      },
+
+      stats: {
+        totalPlayers: playerCount,
+        totalSpins: spinCount,
+        totalWalletDemoCredits: totalWalletCredits,
+        playersShown: playerRows.length,
+        recentSpinsShown: recentSpins.length
+      },
+
+      players: playerRows,
+
+      recentSpins: recentSpins.map(spin => ({
+        ...spin,
+        player_name: nameByPlayer.get(spin.player_id) || "Player"
+      })),
+
+      recentPrizeDistribution
+    });
+
+  } catch (error) {
+    if (error.status === 403) {
+      return res.status(403).json({
+        error: "Admin access required."
+      });
+    }
+
+    console.error("Admin overview failed:", error.message);
+
+    return res.status(401).json({
+      error: "Unable to verify admin access or load dashboard."
+    });
+  }
+});
+
+// General error handler.
 app.use((error, _req, res, _next) => {
   console.error("Request error:", error.message);
 
