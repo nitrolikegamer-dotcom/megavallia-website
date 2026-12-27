@@ -1,0 +1,479 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Royal Vault Admin</title>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #100d18;
+  --panel: #1c1728;
+  --gold: #e8bd69;
+  --muted: #a99fb8;
+  --line: #352b43;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: radial-gradient(circle at top, #30213c 0, #100d18 42%);
+  color: #f8f2ff;
+  font-family: system-ui, sans-serif;
+}
+
+main {
+  max-width: 1100px;
+  margin: auto;
+  padding: 22px 16px 50px;
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  color: var(--gold);
+  font-weight: 900;
+  letter-spacing: .16em;
+}
+
+.tag {
+  border: 1px solid #84663a;
+  color: var(--gold);
+  border-radius: 30px;
+  padding: 7px 12px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+
+h1 {
+  font-size: clamp(27px, 5vw, 42px);
+  margin: 25px 0 4px;
+}
+
+.sub {
+  color: var(--muted);
+  margin: 0 0 22px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+}
+
+.card,
+.panel {
+  background: linear-gradient(145deg, #241d31, #181421);
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  padding: 17px;
+}
+
+.k {
+  font-size: 12px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: .1em;
+}
+
+.v {
+  font-size: 30px;
+  font-weight: 800;
+  color: var(--gold);
+  margin-top: 7px;
+}
+
+.panel {
+  margin-top: 18px;
+  overflow: hidden;
+}
+
+.panel h2 {
+  font-size: 17px;
+  margin: 0 0 14px;
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 650px;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 11px 10px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+
+th {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+small,
+.muted {
+  color: var(--muted);
+}
+
+.error {
+  color: #ff9e9e;
+}
+
+.empty {
+  padding: 18px;
+  color: var(--muted);
+  text-align: center;
+}
+
+#message {
+  margin: 18px 0;
+  color: var(--muted);
+}
+
+.foot {
+  margin-top: 22px;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}
+</style>
+</head>
+
+<body>
+
+<main>
+
+<header class="top">
+  <div class="brand">ROYAL VAULT</div>
+  <div class="tag">PRIVATE ADMIN · DEMO MODE</div>
+</header>
+
+<h1>Control room</h1>
+
+<p class="sub">
+  Telegram-verified administration.
+  Demo credits have no monetary value.
+</p>
+
+<div id="message">
+  Verifying your Telegram admin access…
+</div>
+
+<section class="cards" id="stats" hidden>
+
+  <div class="card">
+    <div class="k">Registered players</div>
+    <div class="v" id="playersCount">—</div>
+  </div>
+
+  <div class="card">
+    <div class="k">All-time spins</div>
+    <div class="v" id="spinsCount">—</div>
+  </div>
+
+  <div class="card">
+    <div class="k">Demo credits in wallets</div>
+    <div class="v" id="creditsCount">—</div>
+  </div>
+
+</section>
+
+<section class="panel" id="playersPanel" hidden>
+
+  <h2>
+    Registered players
+    <small>(latest 200)</small>
+  </h2>
+
+  <div class="scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>Player</th>
+          <th>Telegram ID</th>
+          <th>Status</th>
+          <th>Demo balance</th>
+          <th>Joined</th>
+        </tr>
+      </thead>
+
+      <tbody id="playersBody"></tbody>
+    </table>
+  </div>
+
+</section>
+
+<section class="panel" id="distributionPanel" hidden>
+
+  <h2>
+    Recent prize distribution
+    <small>(latest 50 spins)</small>
+  </h2>
+
+  <div id="distribution"></div>
+
+</section>
+
+<section class="panel" id="activityPanel" hidden>
+
+  <h2>
+    Recent activity
+    <small>(latest 50 spins)</small>
+  </h2>
+
+  <div class="scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>Player</th>
+          <th>Result</th>
+          <th>Stake</th>
+          <th>Payout</th>
+          <th>Net</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+
+      <tbody id="activityBody"></tbody>
+    </table>
+  </div>
+
+</section>
+
+<div class="foot">
+  Royal Vault is currently demo-only.
+  No monetary deposits, real-money bets, or cash withdrawals are available.
+</div>
+
+</main>
+
+<script>
+(function () {
+
+  const tg = window.Telegram && window.Telegram.WebApp;
+
+  const message = document.getElementById("message");
+
+  const api = "https://royal-vault-api.onrender.com";
+
+  const fmt = number =>
+    Number(number || 0).toLocaleString(undefined, {
+      maximumFractionDigits: 2
+    });
+
+  const date = value =>
+    value ? new Date(value).toLocaleString() : "—";
+
+  function fail(text) {
+    message.className = "error";
+    message.textContent = text;
+  }
+
+  function escapeHTML(value) {
+    return String(value == null ? "" : value).replace(
+      /[&<>"']/g,
+      character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[character]
+    );
+  }
+
+  if (!tg || !tg.initData) {
+    fail(
+      "Open this page from the Royal Vault Telegram bot Mini App."
+    );
+    return;
+  }
+
+  tg.ready();
+  tg.expand();
+
+  fetch(api + "/api/admin/overview", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      initData: tg.initData
+    })
+  })
+
+  .then(async response => {
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Admin access denied.");
+    }
+
+    return data;
+  })
+
+  .then(data => {
+
+    const telegramName =
+      tg.initDataUnsafe &&
+      tg.initDataUnsafe.user
+        ? tg.initDataUnsafe.user.first_name
+        : "Telegram admin";
+
+    message.textContent =
+      "Signed in as " +
+      telegramName +
+      " · " +
+      data.admin.role;
+
+    // Summary cards.
+    document.getElementById("stats").hidden = false;
+
+    document.getElementById("playersCount").textContent =
+      fmt(data.stats.totalPlayers);
+
+    document.getElementById("spinsCount").textContent =
+      fmt(data.stats.totalSpins);
+
+    document.getElementById("creditsCount").textContent =
+      fmt(data.stats.totalWalletDemoCredits);
+
+    // Players.
+    document.getElementById("playersPanel").hidden = false;
+
+    document.getElementById("playersBody").innerHTML =
+      (data.players || []).map(player => {
+
+        const playerName =
+          [
+            player.first_name,
+            player.last_name
+          ].filter(Boolean).join(" ") ||
+          (
+            player.telegram_username
+              ? "@" + player.telegram_username
+              : "Telegram player"
+          );
+
+        return `
+          <tr>
+            <td>
+              ${escapeHTML(playerName)}
+              ${
+                player.telegram_username
+                  ? `<br><small>@${escapeHTML(player.telegram_username)}</small>`
+                  : ""
+              }
+            </td>
+
+            <td>${escapeHTML(player.telegram_user_id)}</td>
+
+            <td>${escapeHTML(player.status)}</td>
+
+            <td>
+              ${fmt(
+                player.wallet &&
+                player.wallet.demo_balance
+              )}
+            </td>
+
+            <td>${date(player.created_at)}</td>
+          </tr>
+        `;
+
+      }).join("") ||
+      `
+        <tr>
+          <td colspan="5" class="empty">
+            No players yet.
+          </td>
+        </tr>
+      `;
+
+    // Recent prize distribution.
+    document.getElementById("distributionPanel").hidden = false;
+
+    const distribution = data.recentPrizeDistribution || {};
+
+    document.getElementById("distribution").innerHTML =
+      Object.keys(distribution).length
+        ? Object.entries(distribution).map(([label, count]) => `
+            <p>
+              ${escapeHTML(label)}
+              <strong style="float:right;color:var(--gold)">
+                ${fmt(count)}
+              </strong>
+            </p>
+          `).join("")
+        : `
+            <p class="muted">
+              No spins recorded yet.
+            </p>
+          `;
+
+    // Recent activity.
+    document.getElementById("activityPanel").hidden = false;
+
+    document.getElementById("activityBody").innerHTML =
+      (data.recentSpins || []).map(spin => {
+
+        const net = Number(spin.net_result || 0);
+
+        return `
+          <tr>
+            <td>${escapeHTML(spin.player_name)}</td>
+
+            <td>${escapeHTML(spin.segment_label)}</td>
+
+            <td>${fmt(spin.stake)}</td>
+
+            <td>${fmt(spin.payout)}</td>
+
+            <td>
+              ${net > 0 ? "+" : ""}${fmt(net)}
+            </td>
+
+            <td>${date(spin.created_at)}</td>
+          </tr>
+        `;
+
+      }).join("") ||
+      `
+        <tr>
+          <td colspan="6" class="empty">
+            No activity yet.
+          </td>
+        </tr>
+      `;
+
+  })
+
+  .catch(error => {
+    fail(error.message);
+  });
+
+})();
+</script>
+
+</body>
+</html>
