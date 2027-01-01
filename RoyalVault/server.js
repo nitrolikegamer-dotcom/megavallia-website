@@ -686,6 +686,195 @@ app.post("/api/family/admin/payments/review", adminLimiter, async (req, res) => 
   }
 });
 
+
+// ADMIN: LOAD FAMILY WALLET REQUESTS AND MEMBER BALANCES
+app.post("/api/family/admin/requests", adminLimiter, async (req, res) => {
+  try {
+    const { profile, admin } = await requireAdmin(req.body?.initData);
+
+    const [paymentsResult, withdrawalsResult, walletsResult] =
+      await Promise.all([
+        supabase
+          .from("rv_family_payment_requests")
+          .select("*")
+          .order("created_at", { ascending: false })
+          .limit(100),
+
+        supabase
+          .from("rv_family_withdrawal_requests")
+          .select("*")
+          .order("created_at", { ascending: false })
+          .limit(100),
+
+        supabase
+          .from("rv_family_wallets")
+          .select("player_id, balance, currency, updated_at")
+          .order("updated_at", { ascending: false })
+          .limit(500)
+      ]);
+
+    for (const result of [
+      paymentsResult,
+      withdrawalsResult,
+      walletsResult
+    ]) {
+      if (result.error) throw result.error;
+    }
+
+    const rows = [
+      ...(paymentsResult.data || []),
+      ...(withdrawalsResult.data || [])
+    ];
+
+    const playerIds = [...new Set([
+      ...rows.map(row => row.player_id),
+      ...(walletsResult.data || []).map(row => row.player_id)
+    ])];
+
+    let players = [];
+
+    if (playerIds.length) {
+      const { data, error } = await supabase
+        .from("rv_players")
+        .select(
+          "id, telegram_user_id, telegram_username, first_name, last_name"
+        )
+        .in("id", playerIds);
+
+      if (error) throw error;
+      players = data || [];
+    }
+
+    const playerMap = new Map(
+      players.map(player => [
+        player.id,
+        {
+          player_id: player.id,
+          telegram_user_id: player.telegram_user_id,
+          telegram_username: player.telegram_username,
+          player_name:
+            [player.first_name, player.last_name]
+              .filter(Boolean)
+              .join(" ") ||
+            (player.telegram_username
+              ? "@" + player.telegram_username
+              : "Telegram member")
+        }
+      ])
+    );
+
+    const attachPlayer = row => ({
+      ...row,
+      ...(playerMap.get(row.player_id) || {
+        player_name: "Unknown member",
+        telegram_username: null,
+        telegram_user_id: null
+      })
+    });
+
+    return res.json({
+      admin: {
+        telegram_user_id: profile.telegram_user_id,
+        role: admin.role
+      },
+      payments: (paymentsResult.data || []).map(attachPlayer),
+      withdrawals: (withdrawalsResult.data || []).map(attachPlayer),
+      wallets: (walletsResult.data || []).map(wallet => ({
+        ...wallet,
+        ...(playerMap.get(wallet.player_id) || {
+          player_name: "Unknown member"
+        })
+      }))
+    });
+
+  } catch (error) {
+    if (error.status === 403) {
+      return res.status(403).json({
+        error: "Admin access required."
+      });
+    }
+
+    console.error("Family admin queue failed:", error.message);
+
+    return res.status(400).json({
+      error: "Unable to load family wallet requests."
+    });
+  }
+});
+
+
+// ADMIN: APPROVE, REJECT OR MARK WITHDRAWAL AS PAID
+app.post(
+  "/api/family/admin/withdrawals/review",
+  adminLimiter,
+  async (req, res) => {
+    try {
+      const { profile } = await requireAdmin(req.body?.initData);
+
+      const { requestId, action, adminNote } = req.body || {};
+
+      if (
+        typeof requestId !== "string" ||
+        !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestId) ||
+        !["approve", "reject", "paid"].includes(action)
+      ) {
+        return res.status(400).json({
+          error: "Invalid withdrawal review request."
+        });
+      }
+
+      if (
+        adminNote != null &&
+        (typeof adminNote !== "string" || adminNote.length > 500)
+      ) {
+        return res.status(400).json({
+          error: "Admin note is too long."
+        });
+      }
+
+      const { data, error } = await supabase.rpc(
+        "rv_admin_review_family_withdrawal",
+        {
+          p_request_id: requestId,
+          p_action: action,
+          p_admin_telegram_user_id: String(profile.telegram_user_id),
+          p_admin_note: adminNote?.trim() || null
+        }
+      );
+
+      if (error) throw error;
+
+      return res.json({
+        result: data,
+        message:
+          action === "paid"
+            ? "Withdrawal marked paid and wallet debited."
+            : action === "approve"
+              ? "Withdrawal approved. Funds remain reserved."
+              : "Withdrawal rejected. Reserved funds released."
+      });
+
+    } catch (error) {
+      if (error.status === 403) {
+        return res.status(403).json({
+          error: "Admin access required."
+        });
+      }
+
+      console.error("Family withdrawal review failed:", error.message);
+
+      return res.status(400).json({
+        error:
+          error.message?.includes("already") ||
+          error.message?.includes("Only ")
+            ? error.message
+            : "Unable to process withdrawal request."
+      });
+    }
+  }
+);
+
+
 // PRIVATE ADMIN DASHBOARD
 app.post("/api/admin/overview", adminLimiter, async (req, res) => {
   try {
