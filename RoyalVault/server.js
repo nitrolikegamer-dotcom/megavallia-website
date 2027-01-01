@@ -362,6 +362,330 @@ app.post("/api/spin-history", historyLimiter, async (req, res) => {
   }
 });
 
+// FAMILY WALLET RATE LIMIT
+const familyLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 20,
+  standardHeaders: "draft-8",
+  legacyHeaders: false
+});
+
+// GET INDIVIDUAL FAMILY WALLET AND HISTORY
+app.post("/api/family/wallet", familyLimiter, async (req, res) => {
+  try {
+    const player = await getActivePlayer(req.body?.initData);
+
+    const { error: createError } = await supabase
+      .from("rv_family_wallets")
+      .upsert(
+        { player_id: player.id },
+        { onConflict: "player_id", ignoreDuplicates: true }
+      );
+
+    if (createError) throw createError;
+
+    const [walletResult, paymentsResult, ledgerResult, withdrawalsResult] =
+      await Promise.all([
+        supabase
+          .from("rv_family_wallets")
+          .select("id, balance, currency, updated_at")
+          .eq("player_id", player.id)
+          .single(),
+
+        supabase
+          .from("rv_family_payment_requests")
+          .select("id, provider, amount, currency, provider_reference, status, admin_note, created_at")
+          .eq("player_id", player.id)
+          .order("created_at", { ascending: false })
+          .limit(20),
+
+        supabase
+          .from("rv_family_ledger")
+          .select("id, entry_type, amount, balance_after, description, created_at")
+          .eq("player_id", player.id)
+          .order("created_at", { ascending: false })
+          .limit(30),
+
+        supabase
+          .from("rv_family_withdrawal_requests")
+          .select("id, amount, currency, payout_method, status, admin_note, created_at, paid_at")
+          .eq("player_id", player.id)
+          .order("created_at", { ascending: false })
+          .limit(20)
+      ]);
+
+    for (const result of [
+      walletResult,
+      paymentsResult,
+      ledgerResult,
+      withdrawalsResult
+    ]) {
+      if (result.error) throw result.error;
+    }
+
+    return res.json({
+      wallet: walletResult.data,
+      payments: paymentsResult.data || [],
+      transactions: ledgerResult.data || [],
+      withdrawals: withdrawalsResult.data || [],
+      currency: "KES",
+      mode: "family-wallet"
+    });
+
+  } catch (error) {
+    console.error("Family wallet failed:", error.message);
+    return res.status(400).json({
+      error: "Unable to load family wallet."
+    });
+  }
+});
+
+// SUBMIT A FAMILY CONTRIBUTION PAYMENT
+// This does NOT credit the wallet. Admin approval is required.
+app.post("/api/family/payments/request", familyLimiter, async (req, res) => {
+  try {
+    const player = await getActivePlayer(req.body?.initData);
+
+    const {
+      provider,
+      amount,
+      payerPhone,
+      providerReference,
+      note
+    } = req.body || {};
+
+    const allowedProviders = [
+      "airtel_money",
+      "mpesa",
+      "bank_transfer",
+      "other"
+    ];
+
+    if (!allowedProviders.includes(provider)) {
+      return res.status(400).json({
+        error: "Choose a valid payment method."
+      });
+    }
+
+    if (
+      typeof amount !== "number" ||
+      !Number.isFinite(amount) ||
+      amount < 1 ||
+      amount > 1000000
+    ) {
+      return res.status(400).json({
+        error: "Enter a valid contribution amount in KSh."
+      });
+    }
+
+    if (
+      payerPhone != null &&
+      (typeof payerPhone !== "string" || payerPhone.length > 40)
+    ) {
+      return res.status(400).json({
+        error: "Invalid phone number."
+      });
+    }
+
+    if (
+      providerReference != null &&
+      (typeof providerReference !== "string" ||
+        providerReference.trim().length > 120)
+    ) {
+      return res.status(400).json({
+        error: "Invalid payment reference."
+      });
+    }
+
+    if (
+      note != null &&
+      (typeof note !== "string" || note.length > 500)
+    ) {
+      return res.status(400).json({
+        error: "Your note is too long."
+      });
+    }
+
+    const { data, error } = await supabase
+      .from("rv_family_payment_requests")
+      .insert({
+        player_id: player.id,
+        provider,
+        amount: Number(amount.toFixed(2)),
+        currency: "KES",
+        payer_phone: payerPhone?.trim() || null,
+        provider_reference: providerReference?.trim() || null,
+        player_note: note?.trim() || null
+      })
+      .select("id, provider, amount, currency, status, created_at")
+      .single();
+
+    if (error) {
+      if (error.code === "23505") {
+        return res.status(409).json({
+          error: "That payment reference has already been submitted."
+        });
+      }
+      throw error;
+    }
+
+    return res.status(201).json({
+      request: data,
+      message: "Payment submitted for manual verification. Your wallet has not yet been credited."
+    });
+
+  } catch (error) {
+    console.error("Family payment request failed:", error.message);
+    return res.status(400).json({
+      error: "Unable to submit payment request."
+    });
+  }
+});
+
+// REQUEST A FAMILY WALLET WITHDRAWAL
+// This records a request; it does not send money.
+app.post("/api/family/withdrawals/request", familyLimiter, async (req, res) => {
+  try {
+    const player = await getActivePlayer(req.body?.initData);
+
+    const {
+      amount,
+      payoutMethod,
+      payoutPhone,
+      payoutAccount,
+      note
+    } = req.body || {};
+
+    if (
+      typeof amount !== "number" ||
+      !Number.isFinite(amount) ||
+      amount < 1 ||
+      amount > 1000000
+    ) {
+      return res.status(400).json({
+        error: "Enter a valid withdrawal amount."
+      });
+    }
+
+    if (
+      !["airtel_money", "mpesa", "bank_transfer"].includes(payoutMethod)
+    ) {
+      return res.status(400).json({
+        error: "Choose a valid payout method."
+      });
+    }
+
+    for (const value of [payoutPhone, payoutAccount]) {
+      if (value != null && (typeof value !== "string" || value.length > 150)) {
+        return res.status(400).json({
+          error: "Invalid payout details."
+        });
+      }
+    }
+
+    if (note != null && (typeof note !== "string" || note.length > 500)) {
+      return res.status(400).json({
+        error: "Your note is too long."
+      });
+    }
+
+    const { data, error } = await supabase.rpc(
+      "rv_request_family_withdrawal",
+      {
+        p_player_id: player.id,
+        p_amount: Number(amount.toFixed(2)),
+        p_payout_method: payoutMethod,
+        p_payout_phone: payoutPhone?.trim() || null,
+        p_payout_account: payoutAccount?.trim() || null,
+        p_player_note: note?.trim() || null
+      }
+    );
+
+    if (error) {
+      if (error.message?.includes("Insufficient available")) {
+        return res.status(400).json({
+          error: "Insufficient available family wallet balance."
+        });
+      }
+      throw error;
+    }
+
+    return res.status(201).json({
+      request: data,
+      message: "Withdrawal request submitted for manual processing."
+    });
+
+  } catch (error) {
+    console.error("Family withdrawal request failed:", error.message);
+    return res.status(400).json({
+      error: "Unable to submit withdrawal request."
+    });
+  }
+});
+
+// ADMIN: REVIEW A FAMILY CONTRIBUTION
+app.post("/api/family/admin/payments/review", adminLimiter, async (req, res) => {
+  try {
+    const { profile } = await requireAdmin(req.body?.initData);
+
+    const {
+      requestId,
+      approved,
+      adminNote
+    } = req.body || {};
+
+    if (
+      typeof requestId !== "string" ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestId) ||
+      typeof approved !== "boolean"
+    ) {
+      return res.status(400).json({
+        error: "Invalid payment review request."
+      });
+    }
+
+    if (
+      adminNote != null &&
+      (typeof adminNote !== "string" || adminNote.length > 500)
+    ) {
+      return res.status(400).json({
+        error: "Admin note is too long."
+      });
+    }
+
+    const { data, error } = await supabase.rpc(
+      "rv_review_family_payment",
+      {
+        p_request_id: requestId,
+        p_approved: approved,
+        p_admin_telegram_user_id: String(profile.telegram_user_id),
+        p_admin_note: adminNote?.trim() || null
+      }
+    );
+
+    if (error) throw error;
+
+    return res.json({
+      result: data,
+      message: approved
+        ? "Contribution approved and family wallet credited."
+        : "Contribution rejected."
+    });
+
+  } catch (error) {
+    if (error.status === 403) {
+      return res.status(403).json({
+        error: "Admin access required."
+      });
+    }
+
+    console.error("Family payment review failed:", error.message);
+    return res.status(400).json({
+      error: "Unable to review payment request."
+    });
+  }
+});
+
 // PRIVATE ADMIN DASHBOARD
 app.post("/api/admin/overview", adminLimiter, async (req, res) => {
   try {
