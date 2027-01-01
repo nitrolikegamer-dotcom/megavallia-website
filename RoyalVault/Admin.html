@@ -3,477 +3,548 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Royal Vault Admin</title>
-
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
 <style>
 :root {
   color-scheme: dark;
-  --bg: #100d18;
-  --panel: #1c1728;
-  --gold: #e8bd69;
-  --muted: #a99fb8;
-  --line: #352b43;
+  --bg:#100d18;
+  --panel:#1c1728;
+  --gold:#e8bd69;
+  --muted:#a99fb8;
+  --line:#352b43;
+  --green:#65d6a0;
+  --red:#ff9292;
 }
-
-* {
-  box-sizing: border-box;
-}
-
+* { box-sizing:border-box; }
 body {
-  margin: 0;
-  background: radial-gradient(circle at top, #30213c 0, #100d18 42%);
-  color: #f8f2ff;
-  font-family: system-ui, sans-serif;
+  margin:0;
+  background:radial-gradient(circle at top,#30213c 0,#100d18 42%);
+  color:#f8f2ff;
+  font-family:system-ui,sans-serif;
 }
-
 main {
-  max-width: 1100px;
-  margin: auto;
-  padding: 22px 16px 50px;
+  max-width:1100px;
+  margin:auto;
+  padding:22px 14px 50px;
 }
-
 .top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
 }
-
 .brand {
-  color: var(--gold);
-  font-weight: 900;
-  letter-spacing: .16em;
+  color:var(--gold);
+  font-weight:900;
+  letter-spacing:.16em;
 }
-
 .tag {
-  border: 1px solid #84663a;
-  color: var(--gold);
-  border-radius: 30px;
-  padding: 7px 12px;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: .12em;
+  border:1px solid #84663a;
+  color:var(--gold);
+  border-radius:30px;
+  padding:7px 12px;
+  font-size:11px;
+  font-weight:800;
 }
-
-h1 {
-  font-size: clamp(27px, 5vw, 42px);
-  margin: 25px 0 4px;
-}
-
-.sub {
-  color: var(--muted);
-  margin: 0 0 22px;
-}
-
+h1 { font-size:clamp(27px,5vw,42px); margin:25px 0 4px; }
+h2 { font-size:17px; margin:0 0 14px; }
+.sub,.muted,small { color:var(--muted); }
 .cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-  gap: 12px;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+  gap:12px;
 }
-
-.card,
-.panel {
-  background: linear-gradient(145deg, #241d31, #181421);
-  border: 1px solid var(--line);
-  border-radius: 17px;
-  padding: 17px;
+.card,.panel {
+  background:linear-gradient(145deg,#241d31,#181421);
+  border:1px solid var(--line);
+  border-radius:17px;
+  padding:16px;
 }
-
+.panel { margin-top:18px; overflow:hidden; }
 .k {
-  font-size: 12px;
-  color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: .1em;
+  font-size:12px;
+  color:var(--muted);
+  text-transform:uppercase;
+  letter-spacing:.1em;
 }
-
 .v {
-  font-size: 30px;
-  font-weight: 800;
-  color: var(--gold);
-  margin-top: 7px;
+  font-size:28px;
+  font-weight:800;
+  color:var(--gold);
+  margin-top:7px;
 }
-
-.panel {
-  margin-top: 18px;
-  overflow: hidden;
-}
-
-.panel h2 {
-  font-size: 17px;
-  margin: 0 0 14px;
-}
-
-.scroll {
-  overflow-x: auto;
-}
-
+.scroll { overflow-x:auto; }
 table {
-  border-collapse: collapse;
-  width: 100%;
-  min-width: 650px;
+  border-collapse:collapse;
+  width:100%;
+  min-width:720px;
 }
-
-th,
-td {
-  text-align: left;
-  padding: 11px 10px;
-  border-bottom: 1px solid var(--line);
-  font-size: 13px;
+th,td {
+  text-align:left;
+  padding:11px 9px;
+  border-bottom:1px solid var(--line);
+  font-size:12px;
+  vertical-align:top;
 }
-
-th {
-  color: var(--muted);
-  font-weight: 600;
+th { color:var(--muted); font-weight:600; }
+button {
+  border:0;
+  border-radius:9px;
+  padding:9px 12px;
+  font-weight:800;
+  cursor:pointer;
+  margin:3px 2px;
 }
-
-small,
-.muted {
-  color: var(--muted);
+.approve { background:#235d45; color:#c8ffe4; }
+.reject { background:#633039; color:#ffd5d5; }
+.paid { background:#84632e; color:#fff0c8; }
+.refresh { background:#44365c; color:white; }
+.status {
+  display:inline-block;
+  padding:4px 8px;
+  border-radius:20px;
+  background:#342b43;
+  font-size:11px;
 }
-
-.error {
-  color: #ff9e9e;
-}
-
-.empty {
-  padding: 18px;
-  color: var(--muted);
-  text-align: center;
-}
-
-#message {
-  margin: 18px 0;
-  color: var(--muted);
-}
-
+.status.pending { color:#f4d48e; }
+.status.approved { color:var(--green); }
+.status.rejected { color:var(--red); }
+.status.paid { color:#a9c8ff; }
+.empty { padding:18px; color:var(--muted); text-align:center; }
+.error { color:var(--red); }
+#message { margin:18px 0; color:var(--muted); }
 .foot {
-  margin-top: 22px;
-  color: var(--muted);
-  font-size: 12px;
-  text-align: center;
+  margin-top:25px;
+  color:var(--muted);
+  font-size:12px;
+  text-align:center;
+}
+.note {
+  width:100%;
+  max-width:420px;
+  padding:10px;
+  border:1px solid var(--line);
+  background:#100d18;
+  color:white;
+  border-radius:8px;
+  margin:8px 0;
 }
 </style>
 </head>
 
 <body>
-
 <main>
 
 <header class="top">
   <div class="brand">ROYAL VAULT</div>
-  <div class="tag">PRIVATE ADMIN · DEMO MODE</div>
+  <div class="tag">PRIVATE ADMIN</div>
 </header>
 
 <h1>Control room</h1>
-
 <p class="sub">
   Telegram-verified administration.
-  Demo credits have no monetary value.
+  Demo credits and family KSh wallets are separate.
 </p>
 
-<div id="message">
-  Verifying your Telegram admin access…
-</div>
+<div id="message">Verifying your Telegram admin access…</div>
 
 <section class="cards" id="stats" hidden>
-
   <div class="card">
     <div class="k">Registered players</div>
     <div class="v" id="playersCount">—</div>
   </div>
-
   <div class="card">
-    <div class="k">All-time spins</div>
+    <div class="k">All-time demo spins</div>
     <div class="v" id="spinsCount">—</div>
   </div>
-
   <div class="card">
-    <div class="k">Demo credits in wallets</div>
+    <div class="k">Demo credits</div>
     <div class="v" id="creditsCount">—</div>
   </div>
-
 </section>
 
 <section class="panel" id="playersPanel" hidden>
-
-  <h2>
-    Registered players
-    <small>(latest 200)</small>
-  </h2>
-
+  <h2>Registered players <small>(latest 200)</small></h2>
   <div class="scroll">
     <table>
       <thead>
         <tr>
-          <th>Player</th>
-          <th>Telegram ID</th>
-          <th>Status</th>
-          <th>Demo balance</th>
-          <th>Joined</th>
+          <th>Player</th><th>Telegram ID</th>
+          <th>Status</th><th>Demo balance</th><th>Joined</th>
         </tr>
       </thead>
-
       <tbody id="playersBody"></tbody>
     </table>
   </div>
-
 </section>
 
 <section class="panel" id="distributionPanel" hidden>
-
-  <h2>
-    Recent prize distribution
-    <small>(latest 50 spins)</small>
-  </h2>
-
+  <h2>Recent demo prize distribution</h2>
   <div id="distribution"></div>
-
 </section>
 
 <section class="panel" id="activityPanel" hidden>
-
-  <h2>
-    Recent activity
-    <small>(latest 50 spins)</small>
-  </h2>
-
+  <h2>Recent demo activity</h2>
   <div class="scroll">
     <table>
       <thead>
         <tr>
-          <th>Player</th>
-          <th>Result</th>
-          <th>Stake</th>
-          <th>Payout</th>
-          <th>Net</th>
-          <th>Date</th>
+          <th>Player</th><th>Result</th><th>Stake</th>
+          <th>Payout</th><th>Net</th><th>Date</th>
         </tr>
       </thead>
-
       <tbody id="activityBody"></tbody>
     </table>
   </div>
+</section>
 
+<!-- FAMILY WALLET ADMIN -->
+<section class="panel" id="familyPanel" hidden>
+  <h2>Family wallet management</h2>
+  <p class="muted">
+    These are separate KSh wallet records. Verify payments yourself
+    before approving contributions. Process payouts manually before
+    marking withdrawals as paid.
+  </p>
+
+  <button class="refresh" id="refreshFamily">Refresh family requests</button>
+  <div id="familyMessage" class="muted"></div>
+
+  <h2 style="margin-top:22px">Member wallet balances</h2>
+  <div class="scroll">
+    <table>
+      <thead>
+        <tr><th>Member</th><th>Telegram ID</th><th>Balance</th><th>Updated</th></tr>
+      </thead>
+      <tbody id="familyWallets"></tbody>
+    </table>
+  </div>
+
+  <h2 style="margin-top:25px">Contribution requests</h2>
+  <div class="scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>Member</th><th>Method</th><th>Amount</th>
+          <th>Phone</th><th>Reference</th><th>Status</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="familyPayments"></tbody>
+    </table>
+  </div>
+
+  <h2 style="margin-top:25px">Withdrawal requests</h2>
+  <div class="scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>Member</th><th>Method</th><th>Amount</th>
+          <th>Payout details</th><th>Status</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="familyWithdrawals"></tbody>
+    </table>
+  </div>
 </section>
 
 <div class="foot">
-  Royal Vault is currently demo-only.
-  No monetary deposits, real-money bets, or cash withdrawals are available.
+  Demo credits have no monetary value.
+  Family wallet contributions require manual verification.
+  Withdrawal payouts are processed manually.
 </div>
 
 </main>
 
 <script>
 (function () {
-
   const tg = window.Telegram && window.Telegram.WebApp;
-
-  const message = document.getElementById("message");
-
   const api = "https://royal-vault-api.onrender.com";
+  const message = document.getElementById("message");
+  const familyMessage = document.getElementById("familyMessage");
 
-  const fmt = number =>
-    Number(number || 0).toLocaleString(undefined, {
-      maximumFractionDigits: 2
-    });
+  const fmt = n => Number(n || 0).toLocaleString(undefined,{
+    minimumFractionDigits:2,
+    maximumFractionDigits:2
+  });
 
-  const date = value =>
-    value ? new Date(value).toLocaleString() : "—";
+  const date = v => v ? new Date(v).toLocaleString() : "—";
+
+  function escapeHTML(value) {
+    return String(value == null ? "" : value).replace(
+      /[&<>"']/g,
+      c => ({
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#39;"
+      })[c]
+    );
+  }
 
   function fail(text) {
     message.className = "error";
     message.textContent = text;
   }
 
-  function escapeHTML(value) {
-    return String(value == null ? "" : value).replace(
-      /[&<>"']/g,
-      character => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-      })[character]
-    );
+  async function post(path, body = {}) {
+    const response = await fetch(api + path,{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        initData:tg.initData,
+        ...body
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Request failed.");
+    }
+    return data;
   }
 
+  function statusBadge(status) {
+    return `<span class="status ${escapeHTML(status)}">${escapeHTML(status)}</span>`;
+  }
+
+  async function loadFamily() {
+    familyMessage.textContent = "Loading family wallet records…";
+
+    try {
+      const data = await post("/api/family/admin/requests");
+
+      document.getElementById("familyPanel").hidden = false;
+
+      document.getElementById("familyWallets").innerHTML =
+        (data.wallets || []).map(w => `
+          <tr>
+            <td>${escapeHTML(w.player_name)}
+              ${w.telegram_username ? "<br><small>@"+escapeHTML(w.telegram_username)+"</small>" : ""}
+            </td>
+            <td>${escapeHTML(w.telegram_user_id)}</td>
+            <td><strong>KSh ${fmt(w.balance)}</strong></td>
+            <td>${date(w.updated_at)}</td>
+          </tr>
+        `).join("") ||
+        `<tr><td colspan="4" class="empty">No family wallets yet.</td></tr>`;
+
+      document.getElementById("familyPayments").innerHTML =
+        (data.payments || []).map(p => `
+          <tr>
+            <td>${escapeHTML(p.player_name)}
+              ${p.telegram_username ? "<br><small>@"+escapeHTML(p.telegram_username)+"</small>" : ""}
+              <br><small>${date(p.created_at)}</small>
+            </td>
+            <td>${escapeHTML(p.provider)}</td>
+            <td>KSh ${fmt(p.amount)}</td>
+            <td>${escapeHTML(p.payer_phone || "—")}</td>
+            <td>${escapeHTML(p.provider_reference || "—")}
+              ${p.player_note ? "<br><small>"+escapeHTML(p.player_note)+"</small>" : ""}
+            </td>
+            <td>${statusBadge(p.status)}</td>
+            <td>
+              ${p.status === "pending" ? `
+                <button class="approve" data-payment="${escapeHTML(p.id)}" data-action="approve">Approve</button>
+                <button class="reject" data-payment="${escapeHTML(p.id)}" data-action="reject">Reject</button>
+              ` : escapeHTML(p.admin_note || "Reviewed")}
+            </td>
+          </tr>
+        `).join("") ||
+        `<tr><td colspan="7" class="empty">No contribution requests.</td></tr>`;
+
+      document.getElementById("familyWithdrawals").innerHTML =
+        (data.withdrawals || []).map(w => `
+          <tr>
+            <td>${escapeHTML(w.player_name)}
+              ${w.telegram_username ? "<br><small>@"+escapeHTML(w.telegram_username)+"</small>" : ""}
+              <br><small>${date(w.created_at)}</small>
+            </td>
+            <td>${escapeHTML(w.payout_method)}</td>
+            <td>KSh ${fmt(w.amount)}</td>
+            <td>
+              ${escapeHTML(w.payout_phone || w.payout_account || "—")}
+              ${w.player_note ? "<br><small>"+escapeHTML(w.player_note)+"</small>" : ""}
+            </td>
+            <td>${statusBadge(w.status)}
+              ${w.paid_at ? "<br><small>"+date(w.paid_at)+"</small>" : ""}
+            </td>
+            <td>
+              ${w.status === "pending" ? `
+                <button class="approve" data-withdrawal="${escapeHTML(w.id)}" data-action="approve">Approve</button>
+                <button class="reject" data-withdrawal="${escapeHTML(w.id)}" data-action="reject">Reject</button>
+              ` : ""}
+              ${w.status === "approved" ? `
+                <button class="paid" data-withdrawal="${escapeHTML(w.id)}" data-action="paid">Mark paid</button>
+                <button class="reject" data-withdrawal="${escapeHTML(w.id)}" data-action="reject">Reject</button>
+              ` : ""}
+              ${["paid","rejected"].includes(w.status) ? escapeHTML(w.admin_note || "Completed") : ""}
+            </td>
+          </tr>
+        `).join("") ||
+        `<tr><td colspan="6" class="empty">No withdrawal requests.</td></tr>`;
+
+      familyMessage.textContent = "Family wallet data loaded.";
+
+    } catch (error) {
+      familyMessage.className = "error";
+      familyMessage.textContent = error.message;
+    }
+  }
+
+  document.getElementById("refreshFamily").addEventListener("click",loadFamily);
+
+  document.getElementById("familyPayments").addEventListener("click",async e => {
+    const btn = e.target.closest("button[data-payment]");
+    if (!btn) return;
+
+    const approved = btn.dataset.action === "approve";
+    const note = prompt("Optional admin note:");
+
+    if (note === null) return;
+
+    if (!confirm(
+      approved
+        ? "Approve this contribution? Verify that the money was received first."
+        : "Reject this contribution request?"
+    )) return;
+
+    try {
+      btn.disabled = true;
+      await post("/api/family/admin/payments/review",{
+        requestId:btn.dataset.payment,
+        approved,
+        adminNote:note
+      });
+      alert(approved ? "Contribution approved." : "Contribution rejected.");
+      await loadFamily();
+    } catch (error) {
+      alert(error.message);
+      btn.disabled = false;
+    }
+  });
+
+  document.getElementById("familyWithdrawals").addEventListener("click",async e => {
+    const btn = e.target.closest("button[data-withdrawal]");
+    if (!btn) return;
+
+    const action = btn.dataset.action;
+    let confirmText = "";
+
+    if (action === "approve") {
+      confirmText = "Approve this withdrawal? The money will remain reserved.";
+    } else if (action === "reject") {
+      confirmText = "Reject this withdrawal and release the reserved funds?";
+    } else {
+      confirmText = "Have you already sent the money to the member? Marking paid will debit their wallet.";
+    }
+
+    const note = prompt("Optional admin note:");
+    if (note === null) return;
+    if (!confirm(confirmText)) return;
+
+    try {
+      btn.disabled = true;
+      await post("/api/family/admin/withdrawals/review",{
+        requestId:btn.dataset.withdrawal,
+        action,
+        adminNote:note
+      });
+
+      alert(
+        action === "paid"
+          ? "Withdrawal marked paid. Wallet debited."
+          : action === "approve"
+            ? "Withdrawal approved."
+            : "Withdrawal rejected."
+      );
+
+      await loadFamily();
+
+    } catch (error) {
+      alert(error.message);
+      btn.disabled = false;
+    }
+  });
+
   if (!tg || !tg.initData) {
-    fail(
-      "Open this page from the Royal Vault Telegram bot Mini App."
-    );
+    fail("Open this page from the Royal Vault Telegram bot Mini App.");
     return;
   }
 
   tg.ready();
   tg.expand();
 
-  fetch(api + "/api/admin/overview", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-      initData: tg.initData
-    })
-  })
+  post("/api/admin/overview")
+    .then(data => {
+      const name =
+        tg.initDataUnsafe?.user?.first_name || "Telegram admin";
 
-  .then(async response => {
-    const data = await response.json();
+      message.textContent = "Signed in as " + name + " · " + data.admin.role;
 
-    if (!response.ok) {
-      throw new Error(data.error || "Admin access denied.");
-    }
+      document.getElementById("stats").hidden = false;
+      document.getElementById("playersPanel").hidden = false;
+      document.getElementById("distributionPanel").hidden = false;
+      document.getElementById("activityPanel").hidden = false;
 
-    return data;
-  })
+      document.getElementById("playersCount").textContent =
+        Number(data.stats.totalPlayers || 0).toLocaleString();
 
-  .then(data => {
+      document.getElementById("spinsCount").textContent =
+        Number(data.stats.totalSpins || 0).toLocaleString();
 
-    const telegramName =
-      tg.initDataUnsafe &&
-      tg.initDataUnsafe.user
-        ? tg.initDataUnsafe.user.first_name
-        : "Telegram admin";
+      document.getElementById("creditsCount").textContent =
+        fmt(data.stats.totalWalletDemoCredits);
 
-    message.textContent =
-      "Signed in as " +
-      telegramName +
-      " · " +
-      data.admin.role;
+      document.getElementById("playersBody").innerHTML =
+        (data.players || []).map(p => {
+          const playerName =
+            [p.first_name,p.last_name].filter(Boolean).join(" ") ||
+            (p.telegram_username ? "@"+p.telegram_username : "Telegram player");
 
-    // Summary cards.
-    document.getElementById("stats").hidden = false;
-
-    document.getElementById("playersCount").textContent =
-      fmt(data.stats.totalPlayers);
-
-    document.getElementById("spinsCount").textContent =
-      fmt(data.stats.totalSpins);
-
-    document.getElementById("creditsCount").textContent =
-      fmt(data.stats.totalWalletDemoCredits);
-
-    // Players.
-    document.getElementById("playersPanel").hidden = false;
-
-    document.getElementById("playersBody").innerHTML =
-      (data.players || []).map(player => {
-
-        const playerName =
-          [
-            player.first_name,
-            player.last_name
-          ].filter(Boolean).join(" ") ||
-          (
-            player.telegram_username
-              ? "@" + player.telegram_username
-              : "Telegram player"
-          );
-
-        return `
-          <tr>
-            <td>
-              ${escapeHTML(playerName)}
-              ${
-                player.telegram_username
-                  ? `<br><small>@${escapeHTML(player.telegram_username)}</small>`
-                  : ""
-              }
-            </td>
-
-            <td>${escapeHTML(player.telegram_user_id)}</td>
-
-            <td>${escapeHTML(player.status)}</td>
-
-            <td>
-              ${fmt(
-                player.wallet &&
-                player.wallet.demo_balance
-              )}
-            </td>
-
-            <td>${date(player.created_at)}</td>
-          </tr>
-        `;
-
-      }).join("") ||
-      `
-        <tr>
-          <td colspan="5" class="empty">
-            No players yet.
-          </td>
-        </tr>
-      `;
-
-    // Recent prize distribution.
-    document.getElementById("distributionPanel").hidden = false;
-
-    const distribution = data.recentPrizeDistribution || {};
-
-    document.getElementById("distribution").innerHTML =
-      Object.keys(distribution).length
-        ? Object.entries(distribution).map(([label, count]) => `
-            <p>
-              ${escapeHTML(label)}
-              <strong style="float:right;color:var(--gold)">
-                ${fmt(count)}
-              </strong>
-            </p>
-          `).join("")
-        : `
-            <p class="muted">
-              No spins recorded yet.
-            </p>
+          return `
+            <tr>
+              <td>${escapeHTML(playerName)}</td>
+              <td>${escapeHTML(p.telegram_user_id)}</td>
+              <td>${escapeHTML(p.status)}</td>
+              <td>${fmt(p.wallet?.demo_balance)}</td>
+              <td>${date(p.created_at)}</td>
+            </tr>
           `;
+        }).join("") ||
+        `<tr><td colspan="5" class="empty">No players yet.</td></tr>`;
 
-    // Recent activity.
-    document.getElementById("activityPanel").hidden = false;
+      const distribution = data.recentPrizeDistribution || {};
 
-    document.getElementById("activityBody").innerHTML =
-      (data.recentSpins || []).map(spin => {
+      document.getElementById("distribution").innerHTML =
+        Object.entries(distribution).map(([label,count]) => `
+          <p>${escapeHTML(label)}
+          <strong style="float:right;color:var(--gold)">${count}</strong></p>
+        `).join("") || `<p class="muted">No spins recorded yet.</p>`;
 
-        const net = Number(spin.net_result || 0);
-
-        return `
+      document.getElementById("activityBody").innerHTML =
+        (data.recentSpins || []).map(s => `
           <tr>
-            <td>${escapeHTML(spin.player_name)}</td>
-
-            <td>${escapeHTML(spin.segment_label)}</td>
-
-            <td>${fmt(spin.stake)}</td>
-
-            <td>${fmt(spin.payout)}</td>
-
-            <td>
-              ${net > 0 ? "+" : ""}${fmt(net)}
-            </td>
-
-            <td>${date(spin.created_at)}</td>
+            <td>${escapeHTML(s.player_name)}</td>
+            <td>${escapeHTML(s.segment_label)}</td>
+            <td>${fmt(s.stake)}</td>
+            <td>${fmt(s.payout)}</td>
+            <td>${fmt(s.net_result)}</td>
+            <td>${date(s.created_at)}</td>
           </tr>
-        `;
+        `).join("") ||
+        `<tr><td colspan="6" class="empty">No activity yet.</td></tr>`;
 
-      }).join("") ||
-      `
-        <tr>
-          <td colspan="6" class="empty">
-            No activity yet.
-          </td>
-        </tr>
-      `;
-
-  })
-
-  .catch(error => {
-    fail(error.message);
-  });
+      loadFamily();
+    })
+    .catch(error => fail(error.message));
 
 })();
 </script>
-
 </body>
 </html>
