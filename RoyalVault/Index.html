@@ -5,14 +5,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#10101b">
-<title>Royal Vault — Demo Wheel</title>
+<title>Royal Vault — Family Wallet & Demo Wheel</title>
+
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
 <style>
-:root {
+:root{
   color-scheme:dark;
   --gold:#e7bd68;
   --muted:#aaa9ba;
+  --panel:#171725;
+  --border:#303044;
 }
 *{box-sizing:border-box}
 body{
@@ -29,11 +32,18 @@ main{width:min(100% - 28px,560px);margin:auto;padding:28px 0 44px}
 .tag{font-size:11px;color:#d6c18f;border:1px solid #665434;border-radius:99px;padding:7px 10px}
 h1{font-size:clamp(32px,8vw,48px);line-height:1.02;margin:0 0 10px}
 .sub{color:var(--muted);line-height:1.6;margin:0 0 24px;font-size:14px}
-.wallet{background:linear-gradient(135deg,#242033,#171725);border:1px solid #494052;border-radius:18px;padding:17px 19px;display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+
+.wallet{
+  background:linear-gradient(135deg,#242033,#171725);
+  border:1px solid #494052;border-radius:18px;padding:17px 19px;
+  display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:22px
+}
 .wallet small{display:block;color:var(--muted);font-size:11px;text-transform:uppercase}
 .balance{font-size:26px;font-weight:800;color:var(--gold);margin-top:4px}
 .demo{font-size:10px;border-radius:7px;background:#3b3020;color:#f3d28b;padding:6px 8px}
-.stake-panel{background:#171725;border:1px solid #303044;border-radius:16px;padding:17px;margin-bottom:18px}
+
+.stake-panel{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:17px;margin-bottom:18px}
 .stake-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .stake-head strong{font-size:14px}
 .stake-value{color:var(--gold);font-size:20px;font-weight:850}
@@ -44,24 +54,70 @@ input[type=range]{width:100%;accent-color:var(--gold);margin:18px 0 8px}
 .preview div{background:#222032;border-radius:9px;padding:9px;text-align:center}
 .preview small{display:block;color:var(--muted);font-size:10px}
 .preview strong{display:block;color:var(--gold);font-size:14px;margin-top:4px}
+
 .wheel-wrap{display:grid;place-items:center;padding:12px 0 28px}
-.wheel-shell{width:min(78vw,330px);aspect-ratio:1;border-radius:50%;padding:12px;background:linear-gradient(145deg,#fff0b8,#b9873e 35%,#60421f 65%,#f0ce7a);box-shadow:0 18px 55px #0009,0 0 0 3px #3b2b25,0 0 24px #e7bd6830;position:relative}
-.wheel-shell:after{content:"";position:absolute;inset:4px;border-radius:50%;border:2px solid #fff0bd88;pointer-events:none}
-.wheel{width:100%;height:100%;border-radius:50%;border:5px solid #211a2b;background:conic-gradient(#542b58 0 45deg,#b57c35 45deg 90deg,#283b55 90deg 135deg,#9c4c42 135deg 180deg,#542b58 180deg 225deg,#b57c35 225deg 270deg,#283b55 270deg 315deg,#9c4c42 315deg 360deg);position:relative;overflow:hidden;transition:transform 5s cubic-bezier(.12,.72,.08,1);will-change:transform}
-.wheel:before{content:"";position:absolute;inset:17%;border-radius:50%;border:2px solid #e9c87888;pointer-events:none}
-.segment-label{position:absolute;left:50%;top:50%;width:74px;margin-left:-37px;margin-top:-11px;text-align:center;font-size:11px;font-weight:900;color:#fff5df;text-shadow:0 2px 3px #000;transform:rotate(var(--a)) translateY(-105px) rotate(calc(-1 * var(--a)));pointer-events:none}
-.wheel-center{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);width:31%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 28%,#fff0c2,#c28d3e 48%,#65421f);border:5px solid #302033;display:grid;place-items:center;color:#2b1b20;font-weight:950;font-size:12px;box-shadow:0 3px 12px #0009}
-.pointer{position:absolute;top:-7px;left:50%;transform:translateX(-50%);z-index:4;width:0;height:0;border-left:15px solid transparent;border-right:15px solid transparent;border-top:32px solid #fff0bd;filter:drop-shadow(0 3px 3px #0009)}
+.wheel-shell{
+  width:min(78vw,330px);aspect-ratio:1;border-radius:50%;padding:12px;
+  background:linear-gradient(145deg,#fff0b8,#b9873e 35%,#60421f 65%,#f0ce7a);
+  box-shadow:0 18px 55px #0009,0 0 0 3px #3b2b25,0 0 24px #e7bd6830;
+  position:relative
+}
+.wheel-shell:after{
+  content:"";position:absolute;inset:4px;border-radius:50%;
+  border:2px solid #fff0bd88;pointer-events:none
+}
+.wheel{
+  width:100%;height:100%;border-radius:50%;border:5px solid #211a2b;
+  background:conic-gradient(
+    #542b58 0 45deg,#b57c35 45deg 90deg,
+    #283b55 90deg 135deg,#9c4c42 135deg 180deg,
+    #542b58 180deg 225deg,#b57c35 225deg 270deg,
+    #283b55 270deg 315deg,#9c4c42 315deg 360deg
+  );
+  position:relative;overflow:hidden;
+  transition:transform 5s cubic-bezier(.12,.72,.08,1);
+  will-change:transform
+}
+.wheel:before{
+  content:"";position:absolute;inset:17%;border-radius:50%;
+  border:2px solid #e9c87888;pointer-events:none
+}
+.segment-label{
+  position:absolute;left:50%;top:50%;width:74px;margin-left:-37px;margin-top:-11px;
+  text-align:center;font-size:11px;font-weight:900;color:#fff5df;
+  text-shadow:0 2px 3px #000;
+  transform:rotate(var(--a)) translateY(-105px) rotate(calc(-1 * var(--a)));
+  pointer-events:none
+}
+.wheel-center{
+  position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:31%;aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle at 35% 28%,#fff0c2,#c28d3e 48%,#65421f);
+  border:5px solid #302033;display:grid;place-items:center;
+  color:#2b1b20;font-weight:950;font-size:12px;box-shadow:0 3px 12px #0009
+}
+.pointer{
+  position:absolute;top:-7px;left:50%;transform:translateX(-50%);z-index:4;
+  width:0;height:0;border-left:15px solid transparent;
+  border-right:15px solid transparent;border-top:32px solid #fff0bd;
+  filter:drop-shadow(0 3px 3px #0009)
+}
 .wheel-shell.is-spinning .pointer{animation:pointerBounce .16s infinite alternate}
 .wheel-shell.is-spinning .wheel-center{animation:centerPulse .8s infinite alternate}
 .wheel-shell.is-spinning{animation:shellGlow 1.2s infinite alternate}
 @keyframes pointerBounce{from{transform:translateX(-50%) rotate(-3deg)}to{transform:translateX(-50%) rotate(3deg)}}
 @keyframes centerPulse{from{box-shadow:0 0 8px #f3d28b55}to{box-shadow:0 0 27px #f3d28bcc}}
 @keyframes shellGlow{from{box-shadow:0 18px 55px #0009,0 0 0 3px #3b2b25}to{box-shadow:0 18px 55px #0009,0 0 22px #e7bd6877}}
-.panel,.history{background:#171725;border:1px solid #303044;border-radius:16px;padding:18px}
+
+.panel,.history{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:18px}
 .panel h2{font-size:16px;margin:0 0 8px}
 .panel p{font-size:13px;line-height:1.55;color:var(--muted);margin:0}
-.action{display:block;width:100%;border:0;border-radius:12px;background:linear-gradient(100deg,#e9c979,#b9873e);color:#241a18;font-size:15px;font-weight:850;padding:15px;margin-top:17px;cursor:pointer;text-align:center;text-decoration:none}
+.action{
+  display:block;width:100%;border:0;border-radius:12px;
+  background:linear-gradient(100deg,#e9c979,#b9873e);
+  color:#241a18;font-size:15px;font-weight:850;padding:15px;
+  margin-top:17px;cursor:pointer;text-align:center;text-decoration:none
+}
 .action:disabled{opacity:.48;cursor:not-allowed}
 .secondary{background:#29263a;color:#f3d28b;border:1px solid #665434}
 .status{font-size:13px;color:var(--muted);text-align:center;min-height:22px;margin-top:12px}
@@ -70,6 +126,7 @@ input[type=range]{width:100%;accent-color:var(--gold);margin:18px 0 8px}
 .result span{font-size:12px;color:var(--muted)}
 .show-result{animation:resultPop .45s ease-out}
 @keyframes resultPop{0%{opacity:0;transform:scale(.88) translateY(8px)}70%{transform:scale(1.04)}100%{opacity:1;transform:scale(1) translateY(0)}}
+
 .history{margin-top:18px}
 .history-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
 .history h2{font-size:17px;margin:0}
@@ -82,22 +139,80 @@ input[type=range]{width:100%;accent-color:var(--gold);margin:18px 0 8px}
 .history-amount{text-align:right;font-size:13px;font-weight:800;white-space:nowrap}
 .win{color:#e7bd68}.loss{color:#d99a9a}
 .empty-history{font-size:12px;color:var(--muted);padding:12px 0}
+
+/* FAMILY WALLET */
+.family-wallet{
+  margin-top:24px;background:linear-gradient(145deg,#211d30,#151522);
+  border:1px solid #665434;border-radius:18px;padding:17px
+}
+.family-heading{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.family-eyebrow{color:var(--gold);font-size:9px;letter-spacing:.15em;font-weight:800}
+.family-heading h2{font-size:23px;margin:7px 0}
+.family-heading p,.family-form p{color:var(--muted);font-size:12px;line-height:1.5;margin:0}
+.family-badge{
+  border:1px solid #80683b;color:var(--gold);padding:8px 12px;
+  border-radius:9px;font-size:12px;font-weight:800
+}
+.family-balance{
+  background:#11111d;border:1px solid #3b3448;padding:18px;
+  border-radius:13px;margin:17px 0
+}
+.family-balance small,.family-balance span{display:block;color:var(--muted);font-size:11px}
+.family-balance strong{display:block;color:var(--gold);font-size:29px;margin:8px 0}
+.family-form{
+  background:#191927;border:1px solid #343044;border-radius:13px;
+  padding:15px;margin-top:13px
+}
+.family-form h3,.family-history h3{font-size:15px;margin:0 0 8px}
+.family-form label{display:block;color:#d4c9b7;font-size:11px;margin:14px 0 6px}
+.family-form input,.family-form select,.family-form textarea{
+  width:100%;background:#10101b;color:#f7f4ed;border:1px solid #393448;
+  border-radius:9px;padding:12px;font:inherit;font-size:13px;outline:none
+}
+.family-form textarea{min-height:65px;resize:vertical}
+.family-form input:focus,.family-form select:focus,.family-form textarea:focus{border-color:var(--gold)}
+.family-message{color:var(--gold);font-size:12px;line-height:1.5;margin-top:10px;min-height:18px}
+.family-history{margin-top:20px}
+.family-list{display:grid;gap:8px;margin-top:10px}
+.family-item{
+  display:flex;justify-content:space-between;gap:10px;align-items:center;
+  background:#202031;padding:11px;border-radius:9px
+}
+.family-item-main{min-width:0}
+.family-item-title{font-size:12px;font-weight:750;overflow-wrap:anywhere}
+.family-item-date{font-size:10px;color:var(--muted);margin-top:4px}
+.family-item-right{text-align:right;font-size:12px;font-weight:800;white-space:nowrap}
+.family-status{display:block;font-size:10px;color:var(--gold);margin-top:4px;white-space:normal}
+.family-empty{color:var(--muted);font-size:12px;padding:8px 0}
+.family-disclaimer{
+  border-top:1px solid #393044;margin:20px 0 0;padding-top:13px;
+  color:var(--muted);font-size:10px;line-height:1.6
+}
+
 .footer{text-align:center;color:#777589;font-size:11px;margin-top:24px;line-height:1.7}
 .hidden{display:none!important}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important}.wheel{transition-duration:.01ms!important}}
+@media(prefers-reduced-motion:reduce){
+  *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important}
+  .wheel{transition-duration:.01ms!important}
+}
 </style>
 </head>
 
 <body>
 <main>
+
 <header class="top">
   <div class="brand">ROYAL <span>VAULT</span></div>
-  <div class="tag">DEMO MODE</div>
+  <div class="tag">TELEGRAM APP</div>
 </header>
 
-<h1>Fortune<br><span style="color:var(--gold)">awaits.</span></h1>
-<p class="sub">A Telegram wheel experience. Choose your demo stake and spin. Demo credits have no monetary value.</p>
+<h1>Welcome to<br><span style="color:var(--gold)">Royal Vault.</span></h1>
+<p class="sub">
+  Your private family wallet and a separate demo wheel experience.
+  Your family wallet uses KSh. Demo credits have no monetary value.
+</p>
 
+<!-- DEMO WALLET -->
 <section class="wallet">
   <div>
     <small>Demo wallet balance</small>
@@ -106,6 +221,7 @@ input[type=range]{width:100%;accent-color:var(--gold);margin:18px 0 8px}
   <span class="demo">NO CASH VALUE</span>
 </section>
 
+<!-- DEMO STAKE -->
 <section class="stake-panel">
   <div class="stake-head">
     <strong>Choose your demo stake</strong>
@@ -113,14 +229,18 @@ input[type=range]{width:100%;accent-color:var(--gold);margin:18px 0 8px}
   </div>
   <input id="stakeInput" type="range" min="5" max="100" step="1" value="10" disabled>
   <div class="range-labels"><span>5 credits</span><span>100 credits</span></div>
-  <div class="stake-note">A higher stake produces a higher demo prize when a multiplier is landed. Your selected stake is deducted for each spin.</div>
+  <div class="stake-note">
+    This is a demo-credit experience. Demo credits cannot be deposited,
+    sold, transferred or withdrawn.
+  </div>
   <div class="preview">
     <div><small>2× result</small><strong id="doublePreview">20</strong></div>
     <div><small>1× result</small><strong id="evenPreview">10</strong></div>
-    <div><small>5× jackpot</small><strong id="jackpotPreview">50</strong></div>
+    <div><small>5× result</small><strong id="jackpotPreview">50</strong></div>
   </div>
 </section>
 
+<!-- DEMO WHEEL -->
 <div class="wheel-wrap">
   <div class="wheel-shell" id="wheelShell">
     <div class="pointer"></div>
@@ -138,20 +258,35 @@ input[type=range]{width:100%;accent-color:var(--gold);margin:18px 0 8px}
   </div>
 </div>
 
+<!-- TELEGRAM CONNECTION AND DEMO SPIN -->
 <section class="panel">
   <h2 id="panelTitle">Connect your Telegram</h2>
-  <p id="panelText">Open this page from the Royal Vault bot's Mini App button. Telegram securely supplies your sign-in data.</p>
+  <p id="panelText">
+    Open this page from the Royal Vault bot's Mini App button.
+    Telegram securely supplies your sign-in data.
+  </p>
 
-  <a class="action" id="openBot" href="https://t.me/RoyalVaultWheelBot">OPEN TELEGRAM BOT</a>
-  <a class="action secondary hidden" id="adminDashboard" href="https://www.megavallia.com/RoyalVault/Admin.html">OPEN ADMIN DASHBOARD</a>
+  <a class="action" id="openBot" href="https://t.me/RoyalVaultWheelBot">
+    OPEN TELEGRAM BOT
+  </a>
 
-  <button class="action" id="rollButton" disabled>SPIN · 10 DEMO CREDITS</button>
+  <a class="action secondary hidden" id="adminDashboard"
+     href="https://www.megavallia.com/RoyalVault/Admin.html">
+    OPEN ADMIN DASHBOARD
+  </a>
+
+  <button class="action" id="rollButton" disabled>
+    SPIN · 10 DEMO CREDITS
+  </button>
 
   <div id="result" class="result hidden" aria-live="polite">
     <strong id="resultTitle"></strong>
     <span id="resultDetail"></span>
   </div>
-  <div class="status" id="status" role="status" aria-live="polite">Waiting for Telegram…</div>
+
+  <div class="status" id="status" role="status" aria-live="polite">
+    Waiting for Telegram…
+  </div>
 </section>
 
 <section class="history">
@@ -164,22 +299,156 @@ input[type=range]{width:100%;accent-color:var(--gold);margin:18px 0 8px}
   </div>
 </section>
 
-<section class="panel" style="margin-top:16px">
-  <h2>Demo credits only</h2>
-  <p>Credits are for demonstration only. They have no monetary value and cannot be deposited, sold, transferred or withdrawn.</p>
+<!-- FAMILY WALLET -->
+<section class="family-wallet">
+
+  <div class="family-heading">
+    <div>
+      <span class="family-eyebrow">PRIVATE FAMILY ACCOUNT</span>
+      <h2>Family Wallet</h2>
+      <p>Your personal KSh balance, contributions and withdrawals.</p>
+    </div>
+    <span class="family-badge">KES</span>
+  </div>
+
+  <div class="family-balance">
+    <small>Available wallet balance</small>
+    <strong id="familyBalance">KSh 0.00</strong>
+    <span id="familyWalletStatus">Waiting for Telegram sign-in…</span>
+  </div>
+
+  <!-- CONTRIBUTION FORM -->
+  <div class="family-form">
+    <h3>Add funds</h3>
+    <p>
+      Make your payment separately, then submit its details for verification.
+      Submitting this form does not transfer money.
+    </p>
+
+    <label for="familyProvider">Payment method</label>
+    <select id="familyProvider">
+      <option value="airtel_money">Airtel Money</option>
+      <option value="mpesa">M-Pesa</option>
+      <option value="bank_transfer">Bank transfer</option>
+      <option value="other">Other</option>
+    </select>
+
+    <label for="familyAmount">Amount (KSh)</label>
+    <input id="familyAmount" type="number" min="1" max="1000000"
+           step="0.01" placeholder="Enter amount">
+
+    <label for="familyPhone">Payment phone number</label>
+    <input id="familyPhone" type="tel" maxlength="40"
+           placeholder="e.g. 07XXXXXXXX">
+
+    <label for="familyReference">Payment reference</label>
+    <input id="familyReference" type="text" maxlength="120"
+           placeholder="Enter transaction reference">
+
+    <label for="familyPaymentNote">Note (optional)</label>
+    <textarea id="familyPaymentNote" maxlength="500"
+              placeholder="Additional information"></textarea>
+
+    <button class="action" id="familyDepositButton" type="button" disabled>
+      SUBMIT CONTRIBUTION
+    </button>
+    <div class="family-message" id="familyDepositStatus" role="status"></div>
+  </div>
+
+  <!-- WITHDRAWAL FORM -->
+  <div class="family-form">
+    <h3>Request withdrawal</h3>
+    <p>
+      Submit a request to receive funds from your available family wallet
+      balance. Requests are manually reviewed and processed.
+    </p>
+
+    <label for="familyWithdrawAmount">Amount (KSh)</label>
+    <input id="familyWithdrawAmount" type="number" min="1" max="1000000"
+           step="0.01" placeholder="Enter amount">
+
+    <label for="familyPayoutMethod">Receive through</label>
+    <select id="familyPayoutMethod">
+      <option value="airtel_money">Airtel Money</option>
+      <option value="mpesa">M-Pesa</option>
+      <option value="bank_transfer">Bank transfer</option>
+    </select>
+
+    <label for="familyPayoutPhone">Mobile number (if applicable)</label>
+    <input id="familyPayoutPhone" type="tel" maxlength="150"
+           placeholder="07XXXXXXXX">
+
+    <label for="familyPayoutAccount">Bank account details (if applicable)</label>
+    <input id="familyPayoutAccount" type="text" maxlength="150"
+           placeholder="Bank name and account details">
+
+    <label for="familyWithdrawNote">Note (optional)</label>
+    <textarea id="familyWithdrawNote" maxlength="500"
+              placeholder="Additional information"></textarea>
+
+    <button class="action secondary" id="familyWithdrawButton"
+            type="button" disabled>
+      REQUEST WITHDRAWAL
+    </button>
+    <div class="family-message" id="familyWithdrawStatus" role="status"></div>
+  </div>
+
+  <!-- CONTRIBUTION HISTORY -->
+  <div class="family-history">
+    <h3>My contribution requests</h3>
+    <div id="familyPaymentsList" class="family-list">
+      <p class="family-empty">Sign in to view requests.</p>
+    </div>
+  </div>
+
+  <!-- WITHDRAWAL HISTORY -->
+  <div class="family-history">
+    <h3>My withdrawal requests</h3>
+    <div id="familyWithdrawalsList" class="family-list">
+      <p class="family-empty">Sign in to view requests.</p>
+    </div>
+  </div>
+
+  <!-- LEDGER -->
+  <div class="family-history">
+    <h3>Transaction history</h3>
+    <div id="familyTransactionsList" class="family-list">
+      <p class="family-empty">Sign in to view transactions.</p>
+    </div>
+  </div>
+
+  <p class="family-disclaimer">
+    Family Wallet is separate from the demo wheel. Demo credits cannot be
+    deposited into or withdrawn from this wallet. Contribution claims require
+    manual verification. Withdrawal requests require manual processing.
+  </p>
 </section>
 
-<div class="footer">Royal Vault · Demo credits only<br>Choose a stake from 5 to 100 demo credits.</div>
+<section class="panel" style="margin-top:16px">
+  <h2>Demo credits only</h2>
+  <p>
+    Demo credits are for demonstration only. They have no monetary value
+    and cannot be deposited, sold, transferred or withdrawn.
+  </p>
+</section>
+
+<div class="footer">
+  Royal Vault · Family Wallet and Demo Experience<br>
+  Family wallet balances are maintained separately from demo credits.
+</div>
+
 </main>
 
 <script>
 (function(){
 "use strict";
 
+/* CONFIGURATION */
 const API="https://royal-vault-api.onrender.com";
 const tg=window.Telegram&&window.Telegram.WebApp;
 
 const $=id=>document.getElementById(id);
+
 const statusEl=$("status");
 const balanceEl=$("balance");
 const rollButton=$("rollButton");
@@ -203,8 +472,28 @@ const segmentOrder=[
   "double","bonus15","bonus2","jackpot"
 ];
 
-function status(message){statusEl.textContent=message;}
+function status(message){
+  statusEl.textContent=message;
+}
 
+/* API REQUEST */
+async function post(path,payload){
+  const response=await fetch(API+path,{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify(payload)
+  });
+
+  const data=await response.json().catch(()=>({}));
+
+  if(!response.ok){
+    throw new Error(data.error||"Request failed. Please try again.");
+  }
+
+  return data;
+}
+
+/* DEMO STAKE */
 function getStake(){
   const value=Number(stakeInput.value);
   return Number.isInteger(value)&&value>=5&&value<=100?value:10;
@@ -212,23 +501,33 @@ function getStake(){
 
 function updateStake(){
   const stake=getStake();
+
   stakeValue.textContent=stake;
   $("doublePreview").textContent=stake*2;
   $("evenPreview").textContent=stake;
   $("jackpotPreview").textContent=stake*5;
+
   rollButton.textContent="SPIN · "+stake+" DEMO CREDITS";
 }
 
 stakeInput.addEventListener("input",updateStake);
 
+/* DEMO BALANCE */
 function showBalance(value){
   const amount=Number(value);
+
   if(!Number.isFinite(amount))return;
+
   balanceEl.replaceChildren();
-  balanceEl.appendChild(document.createTextNode(amount.toLocaleString()));
+
+  balanceEl.appendChild(
+    document.createTextNode(amount.toLocaleString())
+  );
+
   const suffix=document.createElement("span");
   suffix.style.fontSize="12px";
   suffix.textContent=" credits";
+
   balanceEl.appendChild(suffix);
 }
 
@@ -236,25 +535,17 @@ function uuid(){
   if(window.crypto&&typeof window.crypto.randomUUID==="function"){
     return window.crypto.randomUUID();
   }
+
   return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{
     const r=Math.random()*16|0;
     return(c==="x"?r:(r&3|8)).toString(16);
   });
 }
 
-async function post(path,payload){
-  const response=await fetch(API+path,{
-    method:"POST",
-    headers:{"Content-Type":"application/json"},
-    body:JSON.stringify(payload)
-  });
-  const data=await response.json().catch(()=>({}));
-  if(!response.ok)throw new Error(data.error||"Request failed. Please try again.");
-  return data;
-}
-
+/* SPIN HISTORY */
 function renderHistory(spins){
   historyList.replaceChildren();
+
   if(!Array.isArray(spins)||spins.length===0){
     const empty=document.createElement("div");
     empty.className="empty-history";
@@ -266,19 +557,29 @@ function renderHistory(spins){
   spins.forEach(spin=>{
     const row=document.createElement("div");
     row.className="history-row";
+
     const main=document.createElement("div");
     main.className="history-main";
+
     const label=document.createElement("div");
     label.className="history-label";
     label.textContent=spin.segment_label||"Spin";
+
     const date=document.createElement("div");
     date.className="history-date";
+
     const parsed=new Date(spin.created_at);
-    date.textContent=Number.isNaN(parsed.getTime())?"Date unavailable":parsed.toLocaleString();
+
+    date.textContent=Number.isNaN(parsed.getTime())
+      ?"Date unavailable"
+      :parsed.toLocaleString();
+
     const amount=document.createElement("div");
     const net=Number(spin.net_result||0);
+
     amount.className="history-amount "+(net>=0?"win":"loss");
     amount.textContent=(net>0?"+":"")+net+" credits";
+
     main.append(label,date);
     row.append(main,amount);
     historyList.appendChild(row);
@@ -287,6 +588,7 @@ function renderHistory(spins){
 
 async function loadHistory(){
   if(!initData||!authenticated)return;
+
   try{
     const data=await post("/api/spin-history",{initData});
     renderHistory(data.spins);
@@ -301,29 +603,41 @@ async function refreshWallet(){
   showBalance(data.wallet.demo_balance);
 }
 
+/* WHEEL ANIMATION */
 function animateWheel(index){
   return new Promise(resolve=>{
     const target=(360-(index*45+22.5)+360)%360;
     const current=rotation%360;
     const delta=(target-current+360)%360;
+
     rotation+=360*6+delta;
+
     let finished=false;
+
     function finish(){
       if(finished)return;
       finished=true;
       wheel.removeEventListener("transitionend",onEnd);
       resolve();
     }
+
     function onEnd(event){
-      if(event.target===wheel&&event.propertyName==="transform")finish();
+      if(event.target===wheel&&event.propertyName==="transform"){
+        finish();
+      }
     }
+
     wheel.addEventListener("transitionend",onEnd);
     wheelShell.classList.add("is-spinning");
     wheel.style.transform="rotate("+rotation+"deg)";
+
     setTimeout(finish,5400);
-  }).then(()=>wheelShell.classList.remove("is-spinning"));
+  }).then(()=>{
+    wheelShell.classList.remove("is-spinning");
+  });
 }
 
+/* ADMIN VISIBILITY */
 async function checkAdmin(){
   try{
     await post("/api/admin/overview",{initData});
@@ -334,9 +648,367 @@ async function checkAdmin(){
   }
 }
 
+/* DEMO SPIN */
+async function spin(){
+  if(spinning||!authenticated||!initData)return;
+
+  const stake=getStake();
+
+  spinning=true;
+  rollButton.disabled=true;
+  stakeInput.disabled=true;
+
+  resultBox.classList.add("hidden");
+  resultBox.classList.remove("show-result");
+
+  status("Spinning…");
+
+  try{
+    const data=await post("/api/spin",{
+      initData,
+      stake,
+      idempotencyKey:uuid()
+    });
+
+    const index=segmentOrder.indexOf(data.segment_key);
+
+    if(index<0){
+      throw new Error("The server returned an unknown wheel result.");
+    }
+
+    await animateWheel(index);
+    await refreshWallet();
+
+    const payout=Number(data.payout||0);
+    const net=Number(
+      data.net_result!==undefined
+        ?data.net_result
+        :payout-stake
+    );
+
+    resultTitle.textContent=data.segment_label||"Spin complete";
+
+    resultDetail.textContent=
+      "Stake: "+stake+
+      " · Prize: "+payout+
+      " demo credits · Net "+
+      (net>=0?"+":"")+net+" demo credits";
+
+    resultBox.classList.remove("hidden");
+    void resultBox.offsetWidth;
+    resultBox.classList.add("show-result");
+
+    status("Spin complete · Demo credits only");
+
+    await loadHistory();
+
+    if(tg&&tg.HapticFeedback){
+      tg.HapticFeedback.notificationOccurred("success");
+    }
+
+  }catch(error){
+    console.error("Spin error:",error);
+
+    wheelShell.classList.remove("is-spinning");
+    status(error.message||"Spin failed. Please try again.");
+
+    try{
+      await refreshWallet();
+    }catch(_){}
+  }finally{
+    spinning=false;
+    stakeInput.disabled=!authenticated;
+    rollButton.disabled=!authenticated;
+  }
+}
+
+rollButton.addEventListener("click",spin);
+
+/* FAMILY WALLET HELPERS */
+function kes(value){
+  const amount=Number(value||0);
+
+  return "KSh "+amount.toLocaleString("en-KE",{
+    minimumFractionDigits:2,
+    maximumFractionDigits:2
+  });
+}
+
+function familyDate(value){
+  const date=new Date(value);
+
+  return Number.isNaN(date.getTime())
+    ?"Date unavailable"
+    :date.toLocaleString();
+}
+
+function familyEmpty(elementId,message){
+  const container=$(elementId);
+  container.replaceChildren();
+
+  const p=document.createElement("p");
+  p.className="family-empty";
+  p.textContent=message;
+
+  container.appendChild(p);
+}
+
+function familyRow(containerId,title,amount,statusText,date){
+  const container=$(containerId);
+
+  const row=document.createElement("div");
+  row.className="family-item";
+
+  const main=document.createElement("div");
+  main.className="family-item-main";
+
+  const heading=document.createElement("div");
+  heading.className="family-item-title";
+  heading.textContent=title;
+
+  const dateEl=document.createElement("div");
+  dateEl.className="family-item-date";
+  dateEl.textContent=familyDate(date);
+
+  const statusEl=document.createElement("span");
+  statusEl.className="family-status";
+  statusEl.textContent=statusText;
+
+  main.append(heading,dateEl,statusEl);
+
+  const right=document.createElement("div");
+  right.className="family-item-right";
+  right.textContent=kes(amount);
+
+  row.append(main,right);
+  container.appendChild(row);
+}
+
+function renderFamilyWallet(data){
+  const wallet=data.wallet||{};
+
+  $("familyBalance").textContent=kes(wallet.balance);
+  $("familyWalletStatus").textContent=
+    "Personal family wallet · "+(wallet.currency||"KES");
+
+  const payments=data.payments||[];
+
+  if(!payments.length){
+    familyEmpty("familyPaymentsList","No contribution requests yet.");
+  }else{
+    $("familyPaymentsList").replaceChildren();
+
+    payments.forEach(item=>{
+      familyRow(
+        "familyPaymentsList",
+        (item.provider||"Payment").replaceAll("_"," "),
+        item.amount,
+        item.status+(item.admin_note?" · "+item.admin_note:""),
+        item.created_at
+      );
+    });
+  }
+
+  const withdrawals=data.withdrawals||[];
+
+  if(!withdrawals.length){
+    familyEmpty("familyWithdrawalsList","No withdrawal requests yet.");
+  }else{
+    $("familyWithdrawalsList").replaceChildren();
+
+    withdrawals.forEach(item=>{
+      familyRow(
+        "familyWithdrawalsList",
+        (item.payout_method||"Withdrawal").replaceAll("_"," "),
+        item.amount,
+        item.status+(item.admin_note?" · "+item.admin_note:""),
+        item.created_at
+      );
+    });
+  }
+
+  const transactions=data.transactions||[];
+
+  if(!transactions.length){
+    familyEmpty("familyTransactionsList","No completed wallet transactions yet.");
+  }else{
+    $("familyTransactionsList").replaceChildren();
+
+    transactions.forEach(item=>{
+      familyRow(
+        "familyTransactionsList",
+        (item.entry_type||"Transaction").replaceAll("_"," "),
+        item.amount,
+        "Balance after: "+kes(item.balance_after),
+        item.created_at
+      );
+    });
+  }
+}
+
+/* LOAD FAMILY WALLET */
+async function loadFamilyWallet(){
+  if(!initData||!authenticated)return;
+
+  try{
+    const data=await post("/api/family/wallet",{initData});
+
+    renderFamilyWallet(data);
+
+  }catch(error){
+    console.error("Family wallet error:",error);
+
+    $("familyWalletStatus").textContent=
+      "Unable to load family wallet.";
+
+    familyEmpty(
+      "familyPaymentsList",
+      "Unable to load payment requests."
+    );
+
+    familyEmpty(
+      "familyWithdrawalsList",
+      "Unable to load withdrawal requests."
+    );
+
+    familyEmpty(
+      "familyTransactionsList",
+      "Unable to load transactions."
+    );
+  }
+}
+
+/* SUBMIT CONTRIBUTION */
+async function submitFamilyPayment(){
+  const button=$("familyDepositButton");
+  const message=$("familyDepositStatus");
+
+  if(!authenticated||!initData){
+    message.textContent="Connect your Telegram account first.";
+    return;
+  }
+
+  const amount=Number($("familyAmount").value);
+
+  if(!Number.isFinite(amount)||amount<1||amount>1000000){
+    message.textContent="Enter a valid amount between KSh 1 and KSh 1,000,000.";
+    return;
+  }
+
+  button.disabled=true;
+  message.textContent="Submitting contribution…";
+
+  try{
+    const data=await post("/api/family/payments/request",{
+      initData,
+      provider:$("familyProvider").value,
+      amount,
+      payerPhone:$("familyPhone").value.trim(),
+      providerReference:$("familyReference").value.trim(),
+      note:$("familyPaymentNote").value.trim()
+    });
+
+    message.textContent=data.message||
+      "Contribution submitted for verification.";
+
+    $("familyAmount").value="";
+    $("familyPhone").value="";
+    $("familyReference").value="";
+    $("familyPaymentNote").value="";
+
+    await loadFamilyWallet();
+
+  }catch(error){
+    message.textContent=
+      error.message||"Unable to submit contribution.";
+
+  }finally{
+    button.disabled=!authenticated;
+  }
+}
+
+/* SUBMIT WITHDRAWAL */
+async function submitFamilyWithdrawal(){
+  const button=$("familyWithdrawButton");
+  const message=$("familyWithdrawStatus");
+
+  if(!authenticated||!initData){
+    message.textContent="Connect your Telegram account first.";
+    return;
+  }
+
+  const amount=Number($("familyWithdrawAmount").value);
+
+  if(!Number.isFinite(amount)||amount<1||amount>1000000){
+    message.textContent="Enter a valid withdrawal amount.";
+    return;
+  }
+
+  const payoutMethod=$("familyPayoutMethod").value;
+  const payoutPhone=$("familyPayoutPhone").value.trim();
+  const payoutAccount=$("familyPayoutAccount").value.trim();
+
+  if(
+    (payoutMethod==="airtel_money"||payoutMethod==="mpesa")&&
+    !payoutPhone
+  ){
+    message.textContent="Enter the mobile number for your payout.";
+    return;
+  }
+
+  if(payoutMethod==="bank_transfer"&&!payoutAccount){
+    message.textContent="Enter your bank account details.";
+    return;
+  }
+
+  button.disabled=true;
+  message.textContent="Submitting withdrawal request…";
+
+  try{
+    const data=await post("/api/family/withdrawals/request",{
+      initData,
+      amount,
+      payoutMethod,
+      payoutPhone,
+      payoutAccount,
+      note:$("familyWithdrawNote").value.trim()
+    });
+
+    message.textContent=data.message||
+      "Withdrawal request submitted.";
+
+    $("familyWithdrawAmount").value="";
+    $("familyPayoutPhone").value="";
+    $("familyPayoutAccount").value="";
+    $("familyWithdrawNote").value="";
+
+    await loadFamilyWallet();
+
+  }catch(error){
+    message.textContent=
+      error.message||"Unable to submit withdrawal.";
+
+  }finally{
+    button.disabled=!authenticated;
+  }
+}
+
+$("familyDepositButton").addEventListener(
+  "click",
+  submitFamilyPayment
+);
+
+$("familyWithdrawButton").addEventListener(
+  "click",
+  submitFamilyWithdrawal
+);
+
+/* TELEGRAM AUTHENTICATION */
 async function connect(){
   rollButton.disabled=true;
   stakeInput.disabled=true;
+  $("familyDepositButton").disabled=true;
+  $("familyWithdrawButton").disabled=true;
 
   if(!tg){
     status("Open Royal Vault inside Telegram to sign in.");
@@ -345,6 +1017,7 @@ async function connect(){
 
   tg.ready();
   tg.expand();
+
   initData=tg.initData||"";
 
   if(!initData){
@@ -356,85 +1029,51 @@ async function connect(){
 
   try{
     const data=await post("/api/auth/telegram",{initData});
+
     authenticated=true;
 
-    $("panelTitle").textContent="Welcome, "+(data.player.first_name||"Player");
-    $("panelText").textContent="Your Telegram account is verified. Choose your demo stake and spin.";
+    $("panelTitle").textContent=
+      "Welcome, "+(data.player.first_name||"Player");
+
+    $("panelText").textContent=
+      "Your Telegram account is verified. Your demo wallet and family wallet are separate.";
+
     $("openBot").classList.add("hidden");
 
     showBalance(data.wallet.demo_balance);
+
     stakeInput.disabled=false;
     rollButton.disabled=false;
+
+    $("familyDepositButton").disabled=false;
+    $("familyWithdrawButton").disabled=false;
+
     updateStake();
 
     status("Connected securely · Demo credits only");
 
-    await Promise.all([loadHistory(),checkAdmin()]);
+    await Promise.all([
+      loadHistory(),
+      checkAdmin(),
+      loadFamilyWallet()
+    ]);
+
   }catch(error){
     authenticated=false;
+
     rollButton.disabled=true;
+    stakeInput.disabled=true;
+    $("familyDepositButton").disabled=true;
+    $("familyWithdrawButton").disabled=true;
+
     status(error.message||"Unable to connect. Please try again.");
+    $("familyWalletStatus").textContent="Telegram sign-in required.";
   }
 }
 
-async function spin(){
-  if(spinning||!authenticated||!initData)return;
-
-  const stake=getStake();
-  spinning=true;
-  rollButton.disabled=true;
-  stakeInput.disabled=true;
-  resultBox.classList.add("hidden");
-  resultBox.classList.remove("show-result");
-  status("Spinning…");
-
-  try{
-    // The server must validate the stake and determine the result.
-    const data=await post("/api/spin",{
-      initData,
-      stake,
-      idempotencyKey:uuid()
-    });
-
-    const index=segmentOrder.indexOf(data.segment_key);
-    if(index<0)throw new Error("The server returned an unknown wheel result.");
-
-    await animateWheel(index);
-    await refreshWallet();
-
-    const payout=Number(data.payout||0);
-    const net=Number(data.net_result!==undefined?data.net_result:payout-stake);
-
-    resultTitle.textContent=data.segment_label||"Spin complete";
-    resultDetail.textContent=
-      "Stake: "+stake+" · Prize: "+payout+
-      " demo credits · Net "+(net>=0?"+":"")+net+" demo credits";
-
-    resultBox.classList.remove("hidden");
-    void resultBox.offsetWidth;
-    resultBox.classList.add("show-result");
-
-    status("Spin complete · Demo credits only");
-    await loadHistory();
-
-    if(tg&&tg.HapticFeedback){
-      tg.HapticFeedback.notificationOccurred("success");
-    }
-  }catch(error){
-    console.error("Spin error:",error);
-    wheelShell.classList.remove("is-spinning");
-    status(error.message||"Spin failed. Please try again.");
-    try{await refreshWallet();}catch(_){}
-  }finally{
-    spinning=false;
-    stakeInput.disabled=!authenticated;
-    rollButton.disabled=!authenticated;
-  }
-}
-
-rollButton.addEventListener("click",spin);
 updateStake();
 connect();
+
 })();
 </script>
 </body>
